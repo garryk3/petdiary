@@ -1,0 +1,14 @@
+/// Ключ настройки темы в app_settings.
+const themePreferenceSettingKey = 'themePreference';
+
+/// Выбор темы оформления: системная, светлая или тёмная.
+enum AppThemePreference { system, light, dark }
+
+/// Настройки отображения (выбор темы).
+abstract interface class DisplaySettingsRepository {
+  Stream<AppThemePreference> watchThemePreference();
+
+  Future<AppThemePreference> getThemePreference();
+
+  Future<void> setThemePreference(AppThemePreference preference);
+}

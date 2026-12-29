@@ -1,0 +1,2518 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Дневник питомца",
+  "@appTitle": {
+    "description": "appTitle"
+  },
+  "navHome": "Главная",
+  "@navHome": {
+    "description": "navHome"
+  },
+  "navDiary": "Дневник",
+  "@navDiary": {
+    "description": "navDiary"
+  },
+  "navPets": "Питомцы",
+  "@navPets": {
+    "description": "navPets"
+  },
+  "navReminders": "Напоминания",
+  "@navReminders": {
+    "description": "navReminders"
+  },
+  "navAnalytics": "Аналитика",
+  "@navAnalytics": {
+    "description": "navAnalytics"
+  },
+  "navMore": "Ещё",
+  "@navMore": {
+    "description": "navMore"
+  },
+  "commonBack": "Назад",
+  "@commonBack": {
+    "description": "commonBack"
+  },
+  "commonCancel": "Отмена",
+  "@commonCancel": {
+    "description": "commonCancel"
+  },
+  "commonDone": "Готово",
+  "@commonDone": {
+    "description": "commonDone"
+  },
+  "commonDismiss": "Скрыть",
+  "@commonDismiss": {
+    "description": "commonDismiss"
+  },
+  "colorDefault": "По умолчанию",
+  "@colorDefault": {
+    "description": "colorDefault"
+  },
+  "periodDialogTitle": "Период",
+  "@periodDialogTitle": {
+    "description": "periodDialogTitle"
+  },
+  "periodMonth": "Месяц",
+  "@periodMonth": {
+    "description": "periodMonth"
+  },
+  "periodYear": "Год",
+  "@periodYear": {
+    "description": "periodYear"
+  },
+  "periodAll": "Всё время",
+  "@periodAll": {
+    "description": "periodAll"
+  },
+  "commonLoading": "Загрузка…",
+  "@commonLoading": {
+    "description": "commonLoading"
+  },
+  "errorStateTitle": "Не удалось загрузить",
+  "@errorStateTitle": {
+    "description": "errorStateTitle"
+  },
+  "errorStateMessage": "Не удалось загрузить данные. Попробуйте позже.",
+  "@errorStateMessage": {
+    "description": "errorStateMessage"
+  },
+  "retry": "Повторить",
+  "@retry": {
+    "description": "retry"
+  },
+  "errorLabel": "Ошибка",
+  "@errorLabel": {
+    "description": "errorLabel"
+  },
+  "save": "Сохранить",
+  "@save": {
+    "description": "save"
+  },
+  "delete": "Удалить",
+  "@delete": {
+    "description": "delete"
+  },
+  "edit": "Изменить",
+  "@edit": {
+    "description": "edit"
+  },
+  "add": "Добавить",
+  "@add": {
+    "description": "add"
+  },
+  "close": "Закрыть",
+  "@close": {
+    "description": "close"
+  },
+  "homeGreeting": "Привет, {name}!",
+  "@homeGreeting": {
+    "description": "homeGreeting",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingNoPet": "Привет!",
+  "@homeGreetingNoPet": {
+    "description": "homeGreetingNoPet"
+  },
+  "homeSubtitle": "Как прошёл день питомца?",
+  "@homeSubtitle": {
+    "description": "homeSubtitle"
+  },
+  "homeTodaySummary": "Сегодня",
+  "@homeTodaySummary": {
+    "description": "homeTodaySummary"
+  },
+  "homeEntriesToday": "Записей за сегодня",
+  "@homeEntriesToday": {
+    "description": "homeEntriesToday"
+  },
+  "homeWalksToday": "Прогулок сегодня",
+  "@homeWalksToday": {
+    "description": "homeWalksToday"
+  },
+  "homeRemindersActive": "Активных напоминаний",
+  "@homeRemindersActive": {
+    "description": "homeRemindersActive"
+  },
+  "homePetsCount": "Питомцев",
+  "@homePetsCount": {
+    "description": "homePetsCount"
+  },
+  "homeQuickAdd": "Добавить запись",
+  "@homeQuickAdd": {
+    "description": "homeQuickAdd"
+  },
+  "homeAddPet": "Добавить питомца",
+  "@homeAddPet": {
+    "description": "homeAddPet"
+  },
+  "homeRecentEntries": "Последние записи",
+  "@homeRecentEntries": {
+    "description": "homeRecentEntries"
+  },
+  "homeUpcomingReminders": "Напоминания",
+  "@homeUpcomingReminders": {
+    "description": "homeUpcomingReminders"
+  },
+  "homeEmptyTitle": "Дневник пока пуст",
+  "@homeEmptyTitle": {
+    "description": "homeEmptyTitle"
+  },
+  "homeEmptyMessage": "Добавьте питомца и первую запись об уходе.",
+  "@homeEmptyMessage": {
+    "description": "homeEmptyMessage"
+  },
+  "homeEmptyAction": "Добавить питомца",
+  "@homeEmptyAction": {
+    "description": "homeEmptyAction"
+  },
+  "homeNoEntries": "Записей пока нет",
+  "@homeNoEntries": {
+    "description": "homeNoEntries"
+  },
+  "homeNoReminders": "Напоминаний пока нет",
+  "@homeNoReminders": {
+    "description": "homeNoReminders"
+  },
+  "homeSeeAll": "Все",
+  "@homeSeeAll": {
+    "description": "homeSeeAll"
+  },
+  "diaryTitle": "Дневник",
+  "@diaryTitle": {
+    "description": "diaryTitle"
+  },
+  "diaryEmptyTitle": "Пока нет записей",
+  "@diaryEmptyTitle": {
+    "description": "diaryEmptyTitle"
+  },
+  "diaryEmptyMessage": "Запишите прогулку, кормление или визит к врачу.",
+  "@diaryEmptyMessage": {
+    "description": "diaryEmptyMessage"
+  },
+  "diaryAdd": "Новая запись",
+  "@diaryAdd": {
+    "description": "diaryAdd"
+  },
+  "diaryNewTitle": "Новая запись",
+  "@diaryNewTitle": {
+    "description": "diaryNewTitle"
+  },
+  "diaryEditTitle": "Редактировать запись",
+  "@diaryEditTitle": {
+    "description": "diaryEditTitle"
+  },
+  "diaryFilterAll": "Все питомцы",
+  "@diaryFilterAll": {
+    "description": "diaryFilterAll"
+  },
+  "diaryFilterPet": "Питомец",
+  "@diaryFilterPet": {
+    "description": "diaryFilterPet"
+  },
+  "diaryKindLabel": "Тип записи",
+  "@diaryKindLabel": {
+    "description": "diaryKindLabel"
+  },
+  "diaryTitleLabel": "Заголовок",
+  "@diaryTitleLabel": {
+    "description": "diaryTitleLabel"
+  },
+  "diaryTitleHint": "Например, утренняя прогулка",
+  "@diaryTitleHint": {
+    "description": "diaryTitleHint"
+  },
+  "diaryNotesLabel": "Заметки",
+  "@diaryNotesLabel": {
+    "description": "diaryNotesLabel"
+  },
+  "diaryNotesHint": "Что важно запомнить?",
+  "@diaryNotesHint": {
+    "description": "diaryNotesHint"
+  },
+  "diaryDurationLabel": "Длительность, мин",
+  "@diaryDurationLabel": {
+    "description": "diaryDurationLabel"
+  },
+  "diaryDurationHint": "Необязательно",
+  "@diaryDurationHint": {
+    "description": "diaryDurationHint"
+  },
+  "diaryDateTimeLabel": "Когда",
+  "@diaryDateTimeLabel": {
+    "description": "diaryDateTimeLabel"
+  },
+  "diaryPetLabel": "Питомец",
+  "@diaryPetLabel": {
+    "description": "diaryPetLabel"
+  },
+  "diarySaveFailed": "Не удалось сохранить запись",
+  "@diarySaveFailed": {
+    "description": "diarySaveFailed"
+  },
+  "diaryDeleteConfirmTitle": "Удалить запись?",
+  "@diaryDeleteConfirmTitle": {
+    "description": "diaryDeleteConfirmTitle"
+  },
+  "diaryDeleteConfirmMessage": "Запись «{title}» будет удалена без возможности восстановления.",
+  "@diaryDeleteConfirmMessage": {
+    "description": "diaryDeleteConfirmMessage",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryDeleteConfirm": "Удалить",
+  "@diaryDeleteConfirm": {
+    "description": "diaryDeleteConfirm"
+  },
+  "diaryDeleted": "Запись удалена",
+  "@diaryDeleted": {
+    "description": "diaryDeleted"
+  },
+  "diarySaved": "Запись сохранена",
+  "@diarySaved": {
+    "description": "diarySaved"
+  },
+  "diaryDuration": "{minutes} мин",
+  "diaryDurationInvalid": "Введите целое число минут (до 1440)",
+  "@diaryDurationInvalid": {
+    "description": "Ошибка длительности записи."
+  },
+  "@diaryDuration": {
+    "description": "diaryDuration",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryNeedPet": "Сначала добавьте питомца",
+  "@diaryNeedPet": {
+    "description": "diaryNeedPet"
+  },
+  "diaryPetMissing": "Питомец не найден",
+  "@diaryPetMissing": {
+    "description": "diaryPetMissing"
+  },
+  "entryKindWalk": "Прогулка",
+  "@entryKindWalk": {
+    "description": "entryKindWalk"
+  },
+  "entryKindFeeding": "Кормление",
+  "@entryKindFeeding": {
+    "description": "entryKindFeeding"
+  },
+  "entryKindMedication": "Лекарство",
+  "@entryKindMedication": {
+    "description": "entryKindMedication"
+  },
+  "entryKindVet": "Ветклиника",
+  "@entryKindVet": {
+    "description": "entryKindVet"
+  },
+  "entryKindGrooming": "Груминг",
+  "@entryKindGrooming": {
+    "description": "entryKindGrooming"
+  },
+  "entryKindPlay": "Игра",
+  "@entryKindPlay": {
+    "description": "entryKindPlay"
+  },
+  "entryKindTraining": "Дрессировка",
+  "@entryKindTraining": {
+    "description": "entryKindTraining"
+  },
+  "entryKindNote": "Заметка",
+  "@entryKindNote": {
+    "description": "entryKindNote"
+  },
+  "petsTitle": "Питомцы",
+  "@petsTitle": {
+    "description": "petsTitle"
+  },
+  "petsEmptyTitle": "Нет питомцев",
+  "@petsEmptyTitle": {
+    "description": "petsEmptyTitle"
+  },
+  "petsEmptyMessage": "Добавьте профиль собаки, чтобы вести дневник ухода.",
+  "@petsEmptyMessage": {
+    "description": "petsEmptyMessage"
+  },
+  "petsAdd": "Добавить питомца",
+  "@petsAdd": {
+    "description": "petsAdd"
+  },
+  "petNewTitle": "Новый питомец",
+  "@petNewTitle": {
+    "description": "petNewTitle"
+  },
+  "petEditTitle": "Профиль питомца",
+  "@petEditTitle": {
+    "description": "petEditTitle"
+  },
+  "petNameLabel": "Имя",
+  "@petNameLabel": {
+    "description": "petNameLabel"
+  },
+  "petNameHint": "Например, Рекс",
+  "@petNameHint": {
+    "description": "petNameHint"
+  },
+  "petBreedLabel": "Порода",
+  "@petBreedLabel": {
+    "description": "petBreedLabel"
+  },
+  "petBreedHint": "Необязательно",
+  "@petBreedHint": {
+    "description": "petBreedHint"
+  },
+  "petBirthDateLabel": "Дата рождения",
+  "@petBirthDateLabel": {
+    "description": "petBirthDateLabel"
+  },
+  "petBirthDateNotSet": "Не указана",
+  "@petBirthDateNotSet": {
+    "description": "petBirthDateNotSet"
+  },
+  "petWeightLabel": "Вес, кг",
+  "@petWeightLabel": {
+    "description": "petWeightLabel"
+  },
+  "petWeightHint": "Необязательно",
+  "@petWeightHint": {
+    "description": "petWeightHint"
+  },
+  "petNotesLabel": "Заметки",
+  "@petNotesLabel": {
+    "description": "petNotesLabel"
+  },
+  "petNotesHint": "Характер, особенности, аллергии",
+  "@petNotesHint": {
+    "description": "petNotesHint"
+  },
+  "petEmojiLabel": "Эмодзи",
+  "@petEmojiLabel": {
+    "description": "petEmojiLabel"
+  },
+  "petEmojiHint": "🐶",
+  "@petEmojiHint": {
+    "description": "petEmojiHint"
+  },
+  "petNameRequired": "Укажите имя питомца",
+  "@petNameRequired": {
+    "description": "petNameRequired"
+  },
+  "petWeightInvalid": "Введите вес числом",
+  "@petWeightInvalid": {
+    "description": "petWeightInvalid"
+  },
+  "petSaved": "Профиль сохранён",
+  "@petSaved": {
+    "description": "petSaved"
+  },
+  "petSaveFailed": "Не удалось сохранить профиль",
+  "@petSaveFailed": {
+    "description": "petSaveFailed"
+  },
+  "petDeleteConfirmTitle": "Удалить питомца?",
+  "@petDeleteConfirmTitle": {
+    "description": "petDeleteConfirmTitle"
+  },
+  "petDeleteConfirmMessage": "Все записи и напоминания питомца «{name}» будут удалены.",
+  "@petDeleteConfirmMessage": {
+    "description": "petDeleteConfirmMessage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "petDeleteConfirm": "Удалить",
+  "@petDeleteConfirm": {
+    "description": "petDeleteConfirm"
+  },
+  "petDeleted": "Питомец удалён",
+  "@petDeleted": {
+    "description": "petDeleted"
+  },
+  "petAgeYears": "{years} г.",
+  "@petAgeYears": {
+    "description": "petAgeYears",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "petAgeMonths": "{months} мес.",
+  "@petAgeMonths": {
+    "description": "petAgeMonths",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "petAgeUnknown": "Возраст не указан",
+  "@petAgeUnknown": {
+    "description": "petAgeUnknown"
+  },
+  "petWeightValue": "{weight} кг",
+  "@petWeightValue": {
+    "description": "petWeightValue",
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "petBirthdayToday": "Сегодня день рождения!",
+  "@petBirthdayToday": {
+    "description": "petBirthdayToday"
+  },
+  "remindersTitle": "Напоминания",
+  "@remindersTitle": {
+    "description": "remindersTitle"
+  },
+  "remindersEmptyTitle": "Нет напоминаний",
+  "@remindersEmptyTitle": {
+    "description": "remindersEmptyTitle"
+  },
+  "remindersEmptyMessage": "Создайте напоминание о прогулке, кормлении или лекарстве.",
+  "@remindersEmptyMessage": {
+    "description": "remindersEmptyMessage"
+  },
+  "remindersAdd": "Новое напоминание",
+  "@remindersAdd": {
+    "description": "remindersAdd"
+  },
+  "reminderNewTitle": "Новое напоминание",
+  "@reminderNewTitle": {
+    "description": "reminderNewTitle"
+  },
+  "reminderEditTitle": "Редактировать напоминание",
+  "@reminderEditTitle": {
+    "description": "reminderEditTitle"
+  },
+  "reminderTitleLabel": "Название",
+  "@reminderTitleLabel": {
+    "description": "reminderTitleLabel"
+  },
+  "reminderTitleHint": "Например, вечерняя прогулка",
+  "@reminderTitleHint": {
+    "description": "reminderTitleHint"
+  },
+  "reminderTitleRequired": "Укажите название",
+  "@reminderTitleRequired": {
+    "description": "reminderTitleRequired"
+  },
+  "reminderKindLabel": "Тип",
+  "@reminderKindLabel": {
+    "description": "reminderKindLabel"
+  },
+  "reminderPetLabel": "Питомец",
+  "@reminderPetLabel": {
+    "description": "reminderPetLabel"
+  },
+  "reminderNoPet": "Без питомца",
+  "@reminderNoPet": {
+    "description": "reminderNoPet"
+  },
+  "reminderTimeLabel": "Время",
+  "@reminderTimeLabel": {
+    "description": "reminderTimeLabel"
+  },
+  "reminderTimeHint": "ЧЧ:ММ",
+  "@reminderTimeHint": {
+    "description": "reminderTimeHint"
+  },
+  "reminderTimeInvalid": "Введите время в формате ЧЧ:ММ",
+  "@reminderTimeInvalid": {
+    "description": "reminderTimeInvalid"
+  },
+  "reminderDaysLabel": "Дни недели",
+  "@reminderDaysLabel": {
+    "description": "reminderDaysLabel"
+  },
+  "reminderDaysRequired": "Выберите хотя бы один день",
+  "@reminderDaysRequired": {
+    "description": "reminderDaysRequired"
+  },
+  "reminderSaveFailed": "Не удалось сохранить напоминание",
+  "@reminderSaveFailed": {
+    "description": "reminderSaveFailed"
+  },
+  "reminderSaved": "Напоминание сохранено",
+  "@reminderSaved": {
+    "description": "reminderSaved"
+  },
+  "reminderDeleted": "Напоминание удалено",
+  "@reminderDeleted": {
+    "description": "reminderDeleted"
+  },
+  "reminderDeleteConfirmTitle": "Удалить напоминание?",
+  "@reminderDeleteConfirmTitle": {
+    "description": "reminderDeleteConfirmTitle"
+  },
+  "reminderDeleteConfirmMessage": "Напоминание «{title}» будет удалено.",
+  "@reminderDeleteConfirmMessage": {
+    "description": "reminderDeleteConfirmMessage",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderDeleteConfirm": "Удалить",
+  "@reminderDeleteConfirm": {
+    "description": "reminderDeleteConfirm"
+  },
+  "reminderNotificationBody": "Пора позаботиться о питомце",
+  "@reminderNotificationBody": {
+    "description": "reminderNotificationBody"
+  },
+  "reminderEnabled": "Включено",
+  "@reminderEnabled": {
+    "description": "reminderEnabled"
+  },
+  "reminderEveryDay": "Каждый день",
+  "@reminderEveryDay": {
+    "description": "reminderEveryDay"
+  },
+  "reminderWeekdays": "По будням",
+  "@reminderWeekdays": {
+    "description": "reminderWeekdays"
+  },
+  "reminderWeekends": "По выходным",
+  "@reminderWeekends": {
+    "description": "reminderWeekends"
+  },
+  "reminderToggleFailed": "Не удалось изменить напоминание",
+  "@reminderToggleFailed": {
+    "description": "reminderToggleFailed"
+  },
+  "reminderKindOther": "Другое",
+  "@reminderKindOther": {
+    "description": "reminderKindOther"
+  },
+  "weekdayMonShort": "Пн",
+  "@weekdayMonShort": {
+    "description": "weekdayMonShort"
+  },
+  "weekdayTueShort": "Вт",
+  "@weekdayTueShort": {
+    "description": "weekdayTueShort"
+  },
+  "weekdayWedShort": "Ср",
+  "@weekdayWedShort": {
+    "description": "weekdayWedShort"
+  },
+  "weekdayThuShort": "Чт",
+  "@weekdayThuShort": {
+    "description": "weekdayThuShort"
+  },
+  "weekdayFriShort": "Пт",
+  "@weekdayFriShort": {
+    "description": "weekdayFriShort"
+  },
+  "weekdaySatShort": "Сб",
+  "@weekdaySatShort": {
+    "description": "weekdaySatShort"
+  },
+  "weekdaySunShort": "Вс",
+  "@weekdaySunShort": {
+    "description": "weekdaySunShort"
+  },
+  "analyticsTitle": "Аналитика",
+  "@analyticsTitle": {
+    "description": "analyticsTitle"
+  },
+  "analyticsPeriodWeek": "7 дней",
+  "@analyticsPeriodWeek": {
+    "description": "analyticsPeriodWeek"
+  },
+  "analyticsPeriodMonth": "30 дней",
+  "@analyticsPeriodMonth": {
+    "description": "analyticsPeriodMonth"
+  },
+  "analyticsPeriodAll": "Всё время",
+  "@analyticsPeriodAll": {
+    "description": "analyticsPeriodAll"
+  },
+  "analyticsTotalEntries": "Всего записей",
+  "@analyticsTotalEntries": {
+    "description": "analyticsTotalEntries"
+  },
+  "analyticsWalks": "Прогулок",
+  "@analyticsWalks": {
+    "description": "analyticsWalks"
+  },
+  "analyticsFeedings": "Кормлений",
+  "@analyticsFeedings": {
+    "description": "analyticsFeedings"
+  },
+  "analyticsMedications": "Лекарств",
+  "@analyticsMedications": {
+    "description": "analyticsMedications"
+  },
+  "analyticsByKind": "По типам",
+  "@analyticsByKind": {
+    "description": "analyticsByKind"
+  },
+  "analyticsByPet": "По питомцам",
+  "@analyticsByPet": {
+    "description": "analyticsByPet"
+  },
+  "analyticsEmptyTitle": "Нет данных",
+  "@analyticsEmptyTitle": {
+    "description": "analyticsEmptyTitle"
+  },
+  "analyticsEmptyMessage": "Добавьте записи в дневник, чтобы увидеть статистику.",
+  "@analyticsEmptyMessage": {
+    "description": "analyticsEmptyMessage"
+  },
+  "analyticsCount": "{count}",
+  "@analyticsCount": {
+    "description": "analyticsCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsTitle": "Уведомления",
+  "@notificationsTitle": {
+    "description": "notificationsTitle"
+  },
+  "notificationsTooltip": "Уведомления",
+  "@notificationsTooltip": {
+    "description": "notificationsTooltip"
+  },
+  "notificationsTooltipUnread": "Уведомления: {count} непрочитанных",
+  "@notificationsTooltipUnread": {
+    "description": "notificationsTooltipUnread",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsEmptyTitle": "Нет уведомлений",
+  "@notificationsEmptyTitle": {
+    "description": "notificationsEmptyTitle"
+  },
+  "notificationsEmptyMessage": "Здесь появятся события дневника и обновлений.",
+  "@notificationsEmptyMessage": {
+    "description": "notificationsEmptyMessage"
+  },
+  "notificationsMarkAllRead": "Прочитать все",
+  "@notificationsMarkAllRead": {
+    "description": "notificationsMarkAllRead"
+  },
+  "notificationsPetAdded": "Добавлен питомец: {name}",
+  "@notificationsPetAdded": {
+    "description": "notificationsPetAdded",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsEntryAdded": "Новая запись: {title}",
+  "@notificationsEntryAdded": {
+    "description": "notificationsEntryAdded",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsReminderCreated": "Создано напоминание: {title}",
+  "@notificationsReminderCreated": {
+    "description": "notificationsReminderCreated",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsBackupSaved": "Резервная копия сохранена",
+  "@notificationsBackupSaved": {
+    "description": "notificationsBackupSaved"
+  },
+  "notificationsBackupImported": "Данные восстановлены из резервной копии",
+  "@notificationsBackupImported": {
+    "description": "notificationsBackupImported"
+  },
+  "notificationsUpdateAvailable": "Доступно обновление {tag}",
+  "@notificationsUpdateAvailable": {
+    "description": "notificationsUpdateAvailable",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "moreTitle": "Ещё",
+  "@moreTitle": {
+    "description": "moreTitle"
+  },
+  "moreAppSection": "Приложение",
+  "@moreAppSection": {
+    "description": "moreAppSection"
+  },
+  "moreSettings": "Настройки",
+  "@moreSettings": {
+    "description": "moreSettings"
+  },
+  "moreAbout": "О приложении",
+  "@moreAbout": {
+    "description": "moreAbout"
+  },
+  "aboutTitle": "О приложении",
+  "@aboutTitle": {
+    "description": "aboutTitle"
+  },
+  "aboutDescription": "Дневник питомца помогает вести профиль собаки, ветпаспорт, вес и кормление, записывать прогулки и визиты к врачу, а также вовремя напоминать о важных делах.",
+  "@aboutDescription": {
+    "description": "aboutDescription"
+  },
+  "aboutFeaturesTitle": "Что внутри",
+  "@aboutFeaturesTitle": {
+    "description": "aboutFeaturesTitle"
+  },
+  "aboutFeatures": "Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, калькулятор нормы корма, документы, статистика, резервные копии и проверка обновлений.",
+  "@aboutFeatures": {
+    "description": "aboutFeatures"
+  },
+  "aboutDisclaimerTitle": "Важно",
+  "@aboutDisclaimerTitle": {
+    "description": "aboutDisclaimerTitle"
+  },
+  "aboutDisclaimer": "Приложение не заменяет ветеринарного врача. Данные хранятся локально на устройстве; делайте резервные копии.",
+  "@aboutDisclaimer": {
+    "description": "aboutDisclaimer"
+  },
+  "settingsTitle": "Настройки",
+  "@settingsTitle": {
+    "description": "settingsTitle"
+  },
+  "settingsDisplaySection": "Отображение",
+  "@settingsDisplaySection": {
+    "description": "settingsDisplaySection"
+  },
+  "settingsThemeLabel": "Тема",
+  "@settingsThemeLabel": {
+    "description": "settingsThemeLabel"
+  },
+  "settingsThemeSystem": "Как в системе",
+  "@settingsThemeSystem": {
+    "description": "settingsThemeSystem"
+  },
+  "settingsThemeLight": "Светлая",
+  "@settingsThemeLight": {
+    "description": "settingsThemeLight"
+  },
+  "settingsThemeDark": "Тёмная",
+  "@settingsThemeDark": {
+    "description": "settingsThemeDark"
+  },
+  "settingsNotificationsSection": "Уведомления",
+  "@settingsNotificationsSection": {
+    "description": "settingsNotificationsSection"
+  },
+  "settingsNotificationsEnabled": "Уведомления включены",
+  "@settingsNotificationsEnabled": {
+    "description": "settingsNotificationsEnabled"
+  },
+  "settingsNotificationsDisabled": "Уведомления отключены",
+  "@settingsNotificationsDisabled": {
+    "description": "settingsNotificationsDisabled"
+  },
+  "settingsNotificationsUnknown": "Статус уведомлений неизвестен",
+  "@settingsNotificationsUnknown": {
+    "description": "settingsNotificationsUnknown"
+  },
+  "settingsNotificationsExactEnabled": "Точные будильники включены",
+  "@settingsNotificationsExactEnabled": {
+    "description": "settingsNotificationsExactEnabled"
+  },
+  "settingsNotificationsExactDisabled": "Точные будильники отключены",
+  "@settingsNotificationsExactDisabled": {
+    "description": "settingsNotificationsExactDisabled"
+  },
+  "settingsNotificationsRequest": "Разрешить уведомления",
+  "@settingsNotificationsRequest": {
+    "description": "settingsNotificationsRequest"
+  },
+  "settingsNotificationsExactRequest": "Настроить точные будильники",
+  "@settingsNotificationsExactRequest": {
+    "description": "settingsNotificationsExactRequest"
+  },
+  "settingsNotificationsExactHint": "Без точных будильников Android может откладывать напоминания. На Xiaomi, Huawei и Samsung дополнительно отключите оптимизацию батареи.",
+  "@settingsNotificationsExactHint": {
+    "description": "settingsNotificationsExactHint"
+  },
+  "settingsNotificationsBatteryEnabled": "Оптимизация батареи включена",
+  "@settingsNotificationsBatteryEnabled": {
+    "description": "settingsNotificationsBatteryEnabled"
+  },
+  "settingsNotificationsBatteryExempt": "Оптимизация батареи отключена для приложения",
+  "@settingsNotificationsBatteryExempt": {
+    "description": "settingsNotificationsBatteryExempt"
+  },
+  "settingsNotificationsBatteryRequest": "Отключить оптимизацию",
+  "@settingsNotificationsBatteryRequest": {
+    "description": "settingsNotificationsBatteryRequest"
+  },
+  "settingsNotificationsBatteryHint": "Нужно не всем: некоторые прошивки откладывают фоновые напоминания, пока включена оптимизация батареи.",
+  "@settingsNotificationsBatteryHint": {
+    "description": "settingsNotificationsBatteryHint"
+  },
+  "settingsNotificationsErrorCheck": "Не удалось проверить разрешения",
+  "@settingsNotificationsErrorCheck": {
+    "description": "settingsNotificationsErrorCheck"
+  },
+  "settingsNotificationsErrorRequest": "Не удалось запросить разрешение",
+  "@settingsNotificationsErrorRequest": {
+    "description": "settingsNotificationsErrorRequest"
+  },
+  "settingsNotificationsErrorBatteryRequest": "Не удалось запросить исключение из оптимизации батареи",
+  "@settingsNotificationsErrorBatteryRequest": {
+    "description": "settingsNotificationsErrorBatteryRequest"
+  },
+  "settingsNotificationsHint": "Приложение присылает напоминания о прогулках, кормлении и лекарствах, а также сообщения о важных действиях.",
+  "@settingsNotificationsHint": {
+    "description": "settingsNotificationsHint"
+  },
+  "settingsBackupSection": "Резервная копия",
+  "@settingsBackupSection": {
+    "description": "settingsBackupSection"
+  },
+  "settingsBackupWarning": "Файл резервной копии не зашифрован и содержит ваши данные о питомцах. Храните и передавайте его только доверенным способом.",
+  "@settingsBackupWarning": {
+    "description": "settingsBackupWarning"
+  },
+  "backupShare": "Поделиться",
+  "@backupShare": {
+    "description": "backupShare"
+  },
+  "backupSave": "Сохранить файл",
+  "@backupSave": {
+    "description": "backupSave"
+  },
+  "backupImport": "Импортировать",
+  "@backupImport": {
+    "description": "backupImport"
+  },
+  "backupImportConfirmTitle": "Заменить данные?",
+  "@backupImportConfirmTitle": {
+    "description": "backupImportConfirmTitle"
+  },
+  "backupImportConfirmMessage": "Текущие локальные данные будут заменены. Рекомендуется сначала сохранить резервную копию.",
+  "@backupImportConfirmMessage": {
+    "description": "backupImportConfirmMessage"
+  },
+  "backupImportConfirm": "Заменить",
+  "@backupImportConfirm": {
+    "description": "backupImportConfirm"
+  },
+  "backupRestartTitle": "Импорт завершён",
+  "@backupRestartTitle": {
+    "description": "backupRestartTitle"
+  },
+  "backupRestartMessage": "Данные загружены. Приложение будет перезапущено, чтобы открыть новую базу.",
+  "@backupRestartMessage": {
+    "description": "backupRestartMessage"
+  },
+  "backupRestartOk": "Перезапустить",
+  "@backupRestartOk": {
+    "description": "backupRestartOk"
+  },
+  "backupExportShared": "Файл передан системе.",
+  "@backupExportShared": {
+    "description": "backupExportShared"
+  },
+  "backupExportSaved": "Резервная копия сохранена.",
+  "@backupExportSaved": {
+    "description": "backupExportSaved"
+  },
+  "backupShareCancelled": "Отправка отменена.",
+  "@backupShareCancelled": {
+    "description": "backupShareCancelled"
+  },
+  "backupShareUnknown": "Файл подготовлен. Результат отправки неизвестен.",
+  "@backupShareUnknown": {
+    "description": "backupShareUnknown"
+  },
+  "backupSaveCancelled": "Сохранение отменено.",
+  "@backupSaveCancelled": {
+    "description": "backupSaveCancelled"
+  },
+  "backupImportDone": "Импорт выполнен.",
+  "@backupImportDone": {
+    "description": "backupImportDone"
+  },
+  "backupExportFailed": "Не удалось создать резервную копию.",
+  "@backupExportFailed": {
+    "description": "backupExportFailed"
+  },
+  "backupImportFailed": "Импорт не выполнен, прежние данные восстановлены.",
+  "@backupImportFailed": {
+    "description": "backupImportFailed"
+  },
+  "backupRestoreFailed": "Не удалось автоматически восстановить прежние данные. Не вводите новые данные и не повторяйте импорт. Rollback-файл сохранён на устройстве.",
+  "@backupRestoreFailed": {
+    "description": "backupRestoreFailed"
+  },
+  "backupValidationNotDatabase": "Выбранный файл не является базой данных.",
+  "@backupValidationNotDatabase": {
+    "description": "backupValidationNotDatabase"
+  },
+  "backupValidationCorrupted": "Файл резервной копии повреждён.",
+  "@backupValidationCorrupted": {
+    "description": "backupValidationCorrupted"
+  },
+  "backupValidationNewerSchema": "Копия создана более новой версией приложения (схема {schema}, поддерживается {installed}).",
+  "@backupValidationNewerSchema": {
+    "description": "backupValidationNewerSchema",
+    "placeholders": {
+      "schema": {
+        "type": "int"
+      },
+      "installed": {
+        "type": "int"
+      }
+    }
+  },
+  "backupValidationOtherApp": "Файл не является резервной копией Дневника питомца.",
+  "@backupValidationOtherApp": {
+    "description": "backupValidationOtherApp"
+  },
+  "backupValidationReferences": "В резервной копии нарушены ссылки между данными.",
+  "@backupValidationReferences": {
+    "description": "backupValidationReferences"
+  },
+  "settingsAboutSection": "О приложении и обновлениях",
+  "@settingsAboutSection": {
+    "description": "settingsAboutSection"
+  },
+  "settingsUpdateVersion": "Версия {version}",
+  "@settingsUpdateVersion": {
+    "description": "settingsUpdateVersion",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateVersionUnavailable": "Версия недоступна",
+  "@updateVersionUnavailable": {
+    "description": "updateVersionUnavailable"
+  },
+  "updateCheck": "Проверить обновления",
+  "@updateCheck": {
+    "description": "updateCheck"
+  },
+  "updateOpen": "Открыть страницу обновления",
+  "@updateOpen": {
+    "description": "updateOpen"
+  },
+  "updateChecking": "Проверяем обновления…",
+  "@updateChecking": {
+    "description": "updateChecking"
+  },
+  "updateUpToDate": "У вас последняя версия.",
+  "@updateUpToDate": {
+    "description": "updateUpToDate"
+  },
+  "updateAvailableSimple": "Доступно обновление.",
+  "@updateAvailableSimple": {
+    "description": "updateAvailableSimple"
+  },
+  "updateAvailable": "Доступно обновление {tag}.",
+  "@updateAvailable": {
+    "description": "updateAvailable",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNoReleases": "Релизов пока нет.",
+  "@updateNoReleases": {
+    "description": "updateNoReleases"
+  },
+  "updateNetworkError": "Нет соединения с GitHub. Проверьте интернет и повторите.",
+  "@updateNetworkError": {
+    "description": "updateNetworkError"
+  },
+  "updateInvalidResponse": "GitHub вернул неожиданный ответ.",
+  "@updateInvalidResponse": {
+    "description": "updateInvalidResponse"
+  },
+  "updateCheckError": "Не удалось проверить обновления.",
+  "@updateCheckError": {
+    "description": "updateCheckError"
+  },
+  "updateOpenFailed": "Не удалось открыть браузер.",
+  "@updateOpenFailed": {
+    "description": "updateOpenFailed"
+  },
+  "notFoundTitle": "Страница не найдена",
+  "@notFoundTitle": {
+    "description": "notFoundTitle"
+  },
+  "notFoundMessage": "Такой страницы нет. Вернитесь на главную.",
+  "@notFoundMessage": {
+    "description": "notFoundMessage"
+  },
+  "notFoundHome": "На главную",
+  "@notFoundHome": {
+    "description": "notFoundHome"
+  },
+  "actionBackupSavedTitle": "Резервная копия",
+  "@actionBackupSavedTitle": {
+    "description": "actionBackupSavedTitle"
+  },
+  "actionBackupSavedBody": "Файл резервной копии сохранён.",
+  "@actionBackupSavedBody": {
+    "description": "actionBackupSavedBody"
+  },
+  "actionBackupImportedTitle": "Импорт завершён",
+  "@actionBackupImportedTitle": {
+    "description": "actionBackupImportedTitle"
+  },
+  "actionBackupImportedBody": "Данные восстановлены из резервной копии.",
+  "@actionBackupImportedBody": {
+    "description": "actionBackupImportedBody"
+  },
+  "actionUpdateTitle": "Обновление Дневника питомца",
+  "@actionUpdateTitle": {
+    "description": "actionUpdateTitle"
+  },
+  "actionUpdateBody": "Доступна версия {tag}.",
+  "@actionUpdateBody": {
+    "description": "actionUpdateBody",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "petSexLabel": "Пол",
+  "@petSexLabel": {
+    "description": "petSexLabel"
+  },
+  "petSexMale": "Мальчик",
+  "@petSexMale": {
+    "description": "petSexMale"
+  },
+  "petSexFemale": "Девочка",
+  "@petSexFemale": {
+    "description": "petSexFemale"
+  },
+  "petSexUnknown": "Не указан",
+  "@petSexUnknown": {
+    "description": "petSexUnknown"
+  },
+  "petPhotoLabel": "Фото",
+  "@petPhotoLabel": {
+    "description": "petPhotoLabel"
+  },
+  "petPhotoEmpty": "Фото не выбрано",
+  "@petPhotoEmpty": {
+    "description": "petPhotoEmpty"
+  },
+  "petPickPhoto": "Выбрать фото",
+  "@petPickPhoto": {
+    "description": "petPickPhoto"
+  },
+  "petReplacePhoto": "Заменить фото",
+  "@petReplacePhoto": {
+    "description": "petReplacePhoto"
+  },
+  "petRemovePhoto": "Убрать фото",
+  "@petRemovePhoto": {
+    "description": "petRemovePhoto"
+  },
+  "petColorLabel": "Окрас",
+  "@petColorLabel": {
+    "description": "petColorLabel"
+  },
+  "petColorHint": "Например, рыжий с белым",
+  "@petColorHint": {
+    "description": "petColorHint"
+  },
+  "petChipLabel": "Чип / клеймо",
+  "@petChipLabel": {
+    "description": "petChipLabel"
+  },
+  "petChipHint": "Номер микрочипа или клейма",
+  "@petChipHint": {
+    "description": "petChipHint"
+  },
+  "petVetPassportLabel": "Номер ветпаспорта",
+  "@petVetPassportLabel": {
+    "description": "petVetPassportLabel"
+  },
+  "petVetPassportHint": "Номер документа",
+  "@petVetPassportHint": {
+    "description": "petVetPassportHint"
+  },
+  "petSterilizedLabel": "Стерилизован(а)",
+  "@petSterilizedLabel": {
+    "description": "petSterilizedLabel"
+  },
+  "petBirthWeightLabel": "Вес при рождении, кг",
+  "@petBirthWeightLabel": {
+    "description": "petBirthWeightLabel"
+  },
+  "petTargetWeightLabel": "Целевой вес, кг",
+  "@petTargetWeightLabel": {
+    "description": "petTargetWeightLabel"
+  },
+  "petAllergiesLabel": "Аллергии",
+  "@petAllergiesLabel": {
+    "description": "petAllergiesLabel"
+  },
+  "petAllergiesHint": "На что аллергия",
+  "@petAllergiesHint": {
+    "description": "petAllergiesHint"
+  },
+  "petChronicLabel": "Хронические болезни",
+  "@petChronicLabel": {
+    "description": "petChronicLabel"
+  },
+  "petChronicHint": "Диагнозы и особенности",
+  "@petChronicHint": {
+    "description": "petChronicHint"
+  },
+  "petFeedingNotesLabel": "Особенности питания",
+  "@petFeedingNotesLabel": {
+    "description": "petFeedingNotesLabel"
+  },
+  "petFeedingNotesHint": "Корм, ограничения, лакомства",
+  "@petFeedingNotesHint": {
+    "description": "petFeedingNotesHint"
+  },
+  "petOwnerContactLabel": "Контакт владельца",
+  "@petOwnerContactLabel": {
+    "description": "petOwnerContactLabel"
+  },
+  "petOwnerContactHint": "Телефон или мессенджер",
+  "@petOwnerContactHint": {
+    "description": "petOwnerContactHint"
+  },
+  "petVetContactLabel": "Контакт ветеринара",
+  "@petVetContactLabel": {
+    "description": "petVetContactLabel"
+  },
+  "petVetContactHint": "Клиника и телефон",
+  "@petVetContactHint": {
+    "description": "petVetContactHint"
+  },
+  "petMainSection": "Основное",
+  "@petMainSection": {
+    "description": "petMainSection"
+  },
+  "petVetSection": "Ветеринарные данные",
+  "@petVetSection": {
+    "description": "petVetSection"
+  },
+  "petCareSection": "Уход и контакты",
+  "@petCareSection": {
+    "description": "petCareSection"
+  },
+  "attachmentEmpty": "Файл не выбран",
+  "@attachmentEmpty": {
+    "description": "attachmentEmpty"
+  },
+  "attachmentPick": "Выбрать файл",
+  "@attachmentPick": {
+    "description": "attachmentPick"
+  },
+  "attachmentReplace": "Заменить файл",
+  "@attachmentReplace": {
+    "description": "attachmentReplace"
+  },
+  "attachmentRemove": "Убрать файл",
+  "@attachmentRemove": {
+    "description": "attachmentRemove"
+  },
+  "attachmentImageLabel": "Вложение",
+  "@attachmentImageLabel": {
+    "description": "attachmentImageLabel"
+  },
+  "healthTitle": "Ветпаспорт",
+  "@healthTitle": {
+    "description": "healthTitle"
+  },
+  "healthAdd": "Добавить процедуру",
+  "@healthAdd": {
+    "description": "healthAdd"
+  },
+  "healthEmptyTitle": "Ветпаспорт пуст",
+  "@healthEmptyTitle": {
+    "description": "healthEmptyTitle"
+  },
+  "healthEmptyMessage": "Добавьте прививку, дегельминтизацию или осмотр.",
+  "@healthEmptyMessage": {
+    "description": "healthEmptyMessage"
+  },
+  "healthDisclaimer": "Раздел помогает вести записи, но не заменяет ветеринарного врача. Схемы вакцинации и обработок согласуйте с врачом.",
+  "@healthDisclaimer": {
+    "description": "healthDisclaimer"
+  },
+  "healthFormNewTitle": "Новая процедура",
+  "@healthFormNewTitle": {
+    "description": "healthFormNewTitle"
+  },
+  "healthFormEditTitle": "Редактировать процедуру",
+  "@healthFormEditTitle": {
+    "description": "healthFormEditTitle"
+  },
+  "healthKindLabel": "Вид процедуры",
+  "@healthKindLabel": {
+    "description": "healthKindLabel"
+  },
+  "healthKindVaccination": "Прививка",
+  "@healthKindVaccination": {
+    "description": "healthKindVaccination"
+  },
+  "healthKindDeworming": "Дегельминтизация",
+  "@healthKindDeworming": {
+    "description": "healthKindDeworming"
+  },
+  "healthKindParasite": "Обработка от блох и клещей",
+  "@healthKindParasite": {
+    "description": "healthKindParasite"
+  },
+  "healthKindCheckup": "Осмотр",
+  "@healthKindCheckup": {
+    "description": "healthKindCheckup"
+  },
+  "healthKindOther": "Другое",
+  "@healthKindOther": {
+    "description": "healthKindOther"
+  },
+  "healthTitleLabel": "Название",
+  "@healthTitleLabel": {
+    "description": "healthTitleLabel"
+  },
+  "healthTitleHint": "Например, вакцинация от бешенства",
+  "@healthTitleHint": {
+    "description": "healthTitleHint"
+  },
+  "healthTitleRequired": "Укажите название",
+  "@healthTitleRequired": {
+    "description": "healthTitleRequired"
+  },
+  "healthPetLabel": "Питомец",
+  "@healthPetLabel": {
+    "description": "healthPetLabel"
+  },
+  "healthPetRequired": "Выберите питомца",
+  "@healthPetRequired": {
+    "description": "healthPetRequired"
+  },
+  "healthPetMissing": "Питомец не найден",
+  "@healthPetMissing": {
+    "description": "healthPetMissing"
+  },
+  "healthPerformedLabel": "Дата выполнения",
+  "@healthPerformedLabel": {
+    "description": "healthPerformedLabel"
+  },
+  "healthNextEnabled": "Есть следующая дата",
+  "@healthNextEnabled": {
+    "description": "healthNextEnabled"
+  },
+  "healthNextLabel": "Следующая дата",
+  "@healthNextLabel": {
+    "description": "healthNextLabel"
+  },
+  "healthNextBeforePerformed": "Следующая дата не может быть раньше даты выполнения",
+  "@healthNextBeforePerformed": {
+    "description": "healthNextBeforePerformed"
+  },
+  "healthReminderDaysLabel": "Напомнить за, дней",
+  "@healthReminderDaysLabel": {
+    "description": "healthReminderDaysLabel"
+  },
+  "healthReminderDaysInvalid": "Введите число от 0 до 365",
+  "@healthReminderDaysInvalid": {
+    "description": "healthReminderDaysInvalid"
+  },
+  "healthReminderHint": "Уведомление придёт в 09:00 за указанное число дней до следующей даты.",
+  "@healthReminderHint": {
+    "description": "healthReminderHint"
+  },
+  "healthDoseLabel": "Доза / серия",
+  "@healthDoseLabel": {
+    "description": "healthDoseLabel"
+  },
+  "healthDoseHint": "Например, 1 мл или серия 123",
+  "@healthDoseHint": {
+    "description": "healthDoseHint"
+  },
+  "healthClinicLabel": "Клиника",
+  "@healthClinicLabel": {
+    "description": "healthClinicLabel"
+  },
+  "healthClinicHint": "Название ветклиники",
+  "@healthClinicHint": {
+    "description": "healthClinicHint"
+  },
+  "healthDoctorLabel": "Врач",
+  "@healthDoctorLabel": {
+    "description": "healthDoctorLabel"
+  },
+  "healthDoctorHint": "Фамилия и имя врача",
+  "@healthDoctorHint": {
+    "description": "healthDoctorHint"
+  },
+  "healthNotesLabel": "Заметки",
+  "@healthNotesLabel": {
+    "description": "healthNotesLabel"
+  },
+  "healthNotesHint": "Реакции, рекомендации, номер документа",
+  "@healthNotesHint": {
+    "description": "healthNotesHint"
+  },
+  "healthAttachmentLabel": "Фото документа",
+  "@healthAttachmentLabel": {
+    "description": "healthAttachmentLabel"
+  },
+  "healthSaved": "Процедура сохранена",
+  "@healthSaved": {
+    "description": "healthSaved"
+  },
+  "healthSaveFailed": "Не удалось сохранить процедуру",
+  "@healthSaveFailed": {
+    "description": "healthSaveFailed"
+  },
+  "healthDeleted": "Процедура удалена",
+  "@healthDeleted": {
+    "description": "healthDeleted"
+  },
+  "healthDeleteConfirmTitle": "Удалить процедуру?",
+  "@healthDeleteConfirmTitle": {
+    "description": "healthDeleteConfirmTitle"
+  },
+  "healthDeleteConfirmMessage": "Запись «{title}» будет удалена.",
+  "@healthDeleteConfirmMessage": {
+    "description": "healthDeleteConfirmMessage",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "healthDeleteConfirm": "Удалить",
+  "@healthDeleteConfirm": {
+    "description": "healthDeleteConfirm"
+  },
+  "healthStatusDone": "Сделано",
+  "@healthStatusDone": {
+    "description": "healthStatusDone"
+  },
+  "healthStatusUpcoming": "Запланировано",
+  "@healthStatusUpcoming": {
+    "description": "healthStatusUpcoming"
+  },
+  "healthStatusDueSoon": "Скоро",
+  "@healthStatusDueSoon": {
+    "description": "healthStatusDueSoon"
+  },
+  "healthStatusOverdue": "Просрочено",
+  "@healthStatusOverdue": {
+    "description": "healthStatusOverdue"
+  },
+  "healthNextDateValue": "Следующая дата: {date}",
+  "@healthNextDateValue": {
+    "description": "healthNextDateValue",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "healthPerformedDateValue": "Выполнено: {date}",
+  "@healthPerformedDateValue": {
+    "description": "healthPerformedDateValue",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRecordNotificationBody": "Пора выполнить процедуру из ветпаспорта",
+  "@healthRecordNotificationBody": {
+    "description": "healthRecordNotificationBody"
+  },
+  "notificationsHealthAdded": "Добавлена процедура: {title}",
+  "@notificationsHealthAdded": {
+    "description": "notificationsHealthAdded",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "weightTitle": "Вес и рост",
+  "@weightTitle": {
+    "description": "weightTitle"
+  },
+  "weightAdd": "Добавить взвешивание",
+  "@weightAdd": {
+    "description": "weightAdd"
+  },
+  "weightEmptyTitle": "Нет измерений",
+  "@weightEmptyTitle": {
+    "description": "weightEmptyTitle"
+  },
+  "weightEmptyMessage": "Добавьте первое взвешивание, чтобы видеть динамику.",
+  "@weightEmptyMessage": {
+    "description": "weightEmptyMessage"
+  },
+  "weightChartTitle": "Динамика веса",
+  "@weightChartTitle": {
+    "description": "weightChartTitle"
+  },
+  "weightChartSummary": "График веса: {count} измерений, последнее {last}",
+  "@weightChartSummary": {
+    "description": "weightChartSummary",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "weightLatestLabel": "Текущий вес",
+  "@weightLatestLabel": {
+    "description": "weightLatestLabel"
+  },
+  "weightTargetLabel": "Целевой вес",
+  "@weightTargetLabel": {
+    "description": "weightTargetLabel"
+  },
+  "weightChangeLabel": "Изменение",
+  "@weightChangeLabel": {
+    "description": "weightChangeLabel"
+  },
+  "weightTargetNotSet": "Не указан",
+  "@weightTargetNotSet": {
+    "description": "weightTargetNotSet"
+  },
+  "weightFormNewTitle": "Новое взвешивание",
+  "@weightFormNewTitle": {
+    "description": "weightFormNewTitle"
+  },
+  "weightFormEditTitle": "Редактировать взвешивание",
+  "@weightFormEditTitle": {
+    "description": "weightFormEditTitle"
+  },
+  "weightDateLabel": "Дата взвешивания",
+  "@weightDateLabel": {
+    "description": "weightDateLabel"
+  },
+  "weightValueLabel": "Вес, кг",
+  "@weightValueLabel": {
+    "description": "weightValueLabel"
+  },
+  "weightValueHint": "Например, 12.5",
+  "@weightValueHint": {
+    "description": "weightValueHint"
+  },
+  "weightValueInvalid": "Введите вес числом (0–500 кг)",
+  "@weightValueInvalid": {
+    "description": "weightValueInvalid"
+  },
+  "weightNoteLabel": "Заметка",
+  "@weightNoteLabel": {
+    "description": "weightNoteLabel"
+  },
+  "weightNoteHint": "Необязательно",
+  "@weightNoteHint": {
+    "description": "weightNoteHint"
+  },
+  "weightSaved": "Взвешивание сохранено",
+  "@weightSaved": {
+    "description": "weightSaved"
+  },
+  "weightSaveFailed": "Не удалось сохранить взвешивание",
+  "@weightSaveFailed": {
+    "description": "weightSaveFailed"
+  },
+  "weightDeleted": "Взвешивание удалено",
+  "@weightDeleted": {
+    "description": "weightDeleted"
+  },
+  "weightDeleteConfirmTitle": "Удалить взвешивание?",
+  "@weightDeleteConfirmTitle": {
+    "description": "weightDeleteConfirmTitle"
+  },
+  "weightDeleteConfirmMessage": "Измерение от {date} будет удалено.",
+  "@weightDeleteConfirmMessage": {
+    "description": "weightDeleteConfirmMessage",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weightDeleteConfirm": "Удалить",
+  "@weightDeleteConfirm": {
+    "description": "weightDeleteConfirm"
+  },
+  "weightKgValue": "{value} кг",
+  "@weightKgValue": {
+    "description": "weightKgValue",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "feedingTitle": "Кормление",
+  "@feedingTitle": {
+    "description": "feedingTitle"
+  },
+  "feedingDisclaimer": "Норма рассчитана по упрощённой формуле (RER × коэффициент) и является ориентиром. Уточняйте норму у ветеринара и на упаковке корма.",
+  "@feedingDisclaimer": {
+    "description": "feedingDisclaimer"
+  },
+  "feedingPlanSection": "План кормления",
+  "@feedingPlanSection": {
+    "description": "feedingPlanSection"
+  },
+  "feedingFoodKindLabel": "Тип корма",
+  "@feedingFoodKindLabel": {
+    "description": "feedingFoodKindLabel"
+  },
+  "feedingKindDry": "Сухой",
+  "@feedingKindDry": {
+    "description": "feedingKindDry"
+  },
+  "feedingKindWet": "Влажный",
+  "@feedingKindWet": {
+    "description": "feedingKindWet"
+  },
+  "feedingKindNatural": "Натуральный",
+  "@feedingKindNatural": {
+    "description": "feedingKindNatural"
+  },
+  "feedingKindMixed": "Смешанный",
+  "@feedingKindMixed": {
+    "description": "feedingKindMixed"
+  },
+  "feedingActivityLabel": "Активность",
+  "@feedingActivityLabel": {
+    "description": "feedingActivityLabel"
+  },
+  "feedingActivityLow": "Низкая",
+  "@feedingActivityLow": {
+    "description": "feedingActivityLow"
+  },
+  "feedingActivityNormal": "Обычная",
+  "@feedingActivityNormal": {
+    "description": "feedingActivityNormal"
+  },
+  "feedingActivityHigh": "Высокая",
+  "@feedingActivityHigh": {
+    "description": "feedingActivityHigh"
+  },
+  "feedingBrandLabel": "Бренд / корм",
+  "@feedingBrandLabel": {
+    "description": "feedingBrandLabel"
+  },
+  "feedingBrandHint": "Название корма",
+  "@feedingBrandHint": {
+    "description": "feedingBrandHint"
+  },
+  "feedingCaloriesLabel": "Калорийность, ккал/100 г",
+  "@feedingCaloriesLabel": {
+    "description": "feedingCaloriesLabel"
+  },
+  "feedingCaloriesHint": "С упаковки",
+  "@feedingCaloriesHint": {
+    "description": "feedingCaloriesHint"
+  },
+  "feedingCaloriesInvalid": "Введите число больше 0",
+  "@feedingCaloriesInvalid": {
+    "description": "feedingCaloriesInvalid"
+  },
+  "feedingPackageLabel": "Вес упаковки, кг",
+  "@feedingPackageLabel": {
+    "description": "feedingPackageLabel"
+  },
+  "feedingPackageHint": "Необязательно",
+  "@feedingPackageHint": {
+    "description": "feedingPackageHint"
+  },
+  "feedingPackageInvalid": "Введите вес числом",
+  "@feedingPackageInvalid": {
+    "description": "feedingPackageInvalid"
+  },
+  "feedingManualNormLabel": "Ручная норма, г/день",
+  "@feedingManualNormLabel": {
+    "description": "feedingManualNormLabel"
+  },
+  "feedingManualNormHint": "Переопределяет расчёт",
+  "@feedingManualNormHint": {
+    "description": "feedingManualNormHint"
+  },
+  "feedingManualNormInvalid": "Введите число больше 0",
+  "@feedingManualNormInvalid": {
+    "description": "feedingManualNormInvalid"
+  },
+  "feedingNotesLabel": "Заметки о кормлении",
+  "@feedingNotesLabel": {
+    "description": "feedingNotesLabel"
+  },
+  "feedingNotesHint": "Режим, ограничения",
+  "@feedingNotesHint": {
+    "description": "feedingNotesHint"
+  },
+  "feedingSave": "Сохранить план",
+  "@feedingSave": {
+    "description": "feedingSave"
+  },
+  "feedingSaved": "План кормления сохранён",
+  "@feedingSaved": {
+    "description": "feedingSaved"
+  },
+  "feedingSaveFailed": "Не удалось сохранить план",
+  "@feedingSaveFailed": {
+    "description": "feedingSaveFailed"
+  },
+  "feedingDeleted": "План кормления удалён",
+  "@feedingDeleted": {
+    "description": "feedingDeleted"
+  },
+  "feedingDelete": "Удалить план",
+  "@feedingDelete": {
+    "description": "feedingDelete"
+  },
+  "feedingNormSection": "Норма корма",
+  "@feedingNormSection": {
+    "description": "feedingNormSection"
+  },
+  "feedingNormGrams": "{value} г/день",
+  "@feedingNormGrams": {
+    "description": "feedingNormGrams",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "feedingNormKcal": "{value} ккал/день",
+  "@feedingNormKcal": {
+    "description": "feedingNormKcal",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "feedingNormManual": "Используется ручная норма",
+  "@feedingNormManual": {
+    "description": "feedingNormManual"
+  },
+  "feedingNormNoCalories": "Укажите калорийность корма, чтобы получить норму в граммах",
+  "@feedingNormNoCalories": {
+    "description": "feedingNormNoCalories"
+  },
+  "feedingNoWeight": "Укажите вес питомца в профиле или добавьте взвешивание",
+  "@feedingNoWeight": {
+    "description": "feedingNoWeight"
+  },
+  "feedingHistorySection": "Последние кормления",
+  "@feedingHistorySection": {
+    "description": "feedingHistorySection"
+  },
+  "feedingHistoryEmpty": "Записей о кормлении пока нет",
+  "@feedingHistoryEmpty": {
+    "description": "feedingHistoryEmpty"
+  },
+  "feedingCreateReminder": "Создать напоминание",
+  "@feedingCreateReminder": {
+    "description": "feedingCreateReminder"
+  },
+  "feedingNoPet": "Сначала добавьте питомца",
+  "@feedingNoPet": {
+    "description": "feedingNoPet"
+  },
+  "documentsTitle": "Документы",
+  "@documentsTitle": {
+    "description": "documentsTitle"
+  },
+  "documentsAdd": "Добавить документ",
+  "@documentsAdd": {
+    "description": "documentsAdd"
+  },
+  "documentsEmptyTitle": "Документов нет",
+  "@documentsEmptyTitle": {
+    "description": "documentsEmptyTitle"
+  },
+  "documentsEmptyMessage": "Добавьте ветпаспорт, анализы или чеки с фото.",
+  "@documentsEmptyMessage": {
+    "description": "documentsEmptyMessage"
+  },
+  "documentsDisclaimer": "Документы хранятся локально на устройстве. Делайте резервные копии.",
+  "@documentsDisclaimer": {
+    "description": "documentsDisclaimer"
+  },
+  "documentsFormNewTitle": "Новый документ",
+  "@documentsFormNewTitle": {
+    "description": "documentsFormNewTitle"
+  },
+  "documentsFormEditTitle": "Редактировать документ",
+  "@documentsFormEditTitle": {
+    "description": "documentsFormEditTitle"
+  },
+  "documentsKindLabel": "Тип документа",
+  "@documentsKindLabel": {
+    "description": "documentsKindLabel"
+  },
+  "documentsKindPassport": "Ветпаспорт",
+  "@documentsKindPassport": {
+    "description": "documentsKindPassport"
+  },
+  "documentsKindTests": "Анализы",
+  "@documentsKindTests": {
+    "description": "documentsKindTests"
+  },
+  "documentsKindReceipt": "Чек",
+  "@documentsKindReceipt": {
+    "description": "documentsKindReceipt"
+  },
+  "documentsKindOther": "Другое",
+  "@documentsKindOther": {
+    "description": "documentsKindOther"
+  },
+  "documentsTitleLabel": "Название",
+  "@documentsTitleLabel": {
+    "description": "documentsTitleLabel"
+  },
+  "documentsTitleHint": "Например, биохимия крови",
+  "@documentsTitleHint": {
+    "description": "documentsTitleHint"
+  },
+  "documentsTitleRequired": "Укажите название",
+  "@documentsTitleRequired": {
+    "description": "documentsTitleRequired"
+  },
+  "documentsPetLabel": "Питомец",
+  "@documentsPetLabel": {
+    "description": "documentsPetLabel"
+  },
+  "documentsPetMissing": "Питомец не найден",
+  "@documentsPetMissing": {
+    "description": "documentsPetMissing"
+  },
+  "documentsDateLabel": "Дата документа",
+  "@documentsDateLabel": {
+    "description": "documentsDateLabel"
+  },
+  "documentsExpiresEnabled": "Есть срок действия",
+  "@documentsExpiresEnabled": {
+    "description": "documentsExpiresEnabled"
+  },
+  "documentsExpiresLabel": "Действует до",
+  "@documentsExpiresLabel": {
+    "description": "documentsExpiresLabel"
+  },
+  "documentsExpiresInvalid": "Срок не может быть раньше даты документа",
+  "@documentsExpiresInvalid": {
+    "description": "documentsExpiresInvalid"
+  },
+  "documentsFileLabel": "Файл / фото",
+  "@documentsFileLabel": {
+    "description": "documentsFileLabel"
+  },
+  "documentsNotesLabel": "Заметки",
+  "@documentsNotesLabel": {
+    "description": "documentsNotesLabel"
+  },
+  "documentsNotesHint": "Комментарий к документу",
+  "@documentsNotesHint": {
+    "description": "documentsNotesHint"
+  },
+  "documentsSaved": "Документ сохранён",
+  "@documentsSaved": {
+    "description": "documentsSaved"
+  },
+  "documentsSaveFailed": "Не удалось сохранить документ",
+  "@documentsSaveFailed": {
+    "description": "documentsSaveFailed"
+  },
+  "documentsDeleted": "Документ удалён",
+  "@documentsDeleted": {
+    "description": "documentsDeleted"
+  },
+  "documentsDeleteConfirmTitle": "Удалить документ?",
+  "@documentsDeleteConfirmTitle": {
+    "description": "documentsDeleteConfirmTitle"
+  },
+  "documentsDeleteConfirmMessage": "Документ «{title}» будет удалён.",
+  "@documentsDeleteConfirmMessage": {
+    "description": "documentsDeleteConfirmMessage",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsDeleteConfirm": "Удалить",
+  "@documentsDeleteConfirm": {
+    "description": "documentsDeleteConfirm"
+  },
+  "documentsExpiresValue": "Действует до {date}",
+  "@documentsExpiresValue": {
+    "description": "documentsExpiresValue",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCareSection": "Забота",
+  "@homeCareSection": {
+    "description": "homeCareSection"
+  },
+  "homeHealthTile": "Ветпаспорт",
+  "@homeHealthTile": {
+    "description": "homeHealthTile"
+  },
+  "homeHealthSubtitle": "Прививки, обработки и осмотры",
+  "@homeHealthSubtitle": {
+    "description": "homeHealthSubtitle"
+  },
+  "homeWeightTile": "Вес и рост",
+  "@homeWeightTile": {
+    "description": "homeWeightTile"
+  },
+  "homeFeedingTile": "Кормление",
+  "@homeFeedingTile": {
+    "description": "homeFeedingTile"
+  },
+  "homeDocumentsTile": "Документы",
+  "@homeDocumentsTile": {
+    "description": "homeDocumentsTile"
+  },
+  "homeUpcomingProcedures": "Ближайшие процедуры",
+  "@homeUpcomingProcedures": {
+    "description": "homeUpcomingProcedures"
+  },
+  "homeNoProcedures": "Процедур пока нет",
+  "@homeNoProcedures": {
+    "description": "homeNoProcedures"
+  },
+  "homeHealthStats": "Просрочено: {overdue} · скоро: {soon}",
+  "@homeHealthStats": {
+    "description": "homeHealthStats",
+    "placeholders": {
+      "overdue": {
+        "type": "int"
+      },
+      "soon": {
+        "type": "int"
+      }
+    }
+  },
+  "moreCareSection": "Забота о питомце",
+  "@moreCareSection": {
+    "description": "moreCareSection"
+  },
+  "entryKindSymptom": "Симптом",
+  "@entryKindSymptom": {
+    "description": "entryKindSymptom"
+  },
+  "settingsPetsSection": "Питомцы",
+  "@settingsPetsSection": {
+    "description": "settingsPetsSection"
+  },
+  "settingsPetsSubtitle": "Профили, ветданные и фото",
+  "@settingsPetsSubtitle": {
+    "description": "settingsPetsSubtitle"
+  },
+  "homeDocumentsCount": "Документов: {count}",
+  "@homeDocumentsCount": {
+    "description": "homeDocumentsCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedingNormGramsLabel": "Норма в граммах",
+  "@feedingNormGramsLabel": {
+    "description": "feedingNormGramsLabel"
+  },
+  "feedingNormKcalLabel": "Калорийность рациона",
+  "@feedingNormKcalLabel": {
+    "description": "feedingNormKcalLabel"
+  },
+  "timePickerPlaceholder": "Выберите время",
+  "@timePickerPlaceholder": {
+    "description": "Плейсхолдер поля выбора времени."
+  },
+  "navProcedures": "Процедуры",
+  "@navProcedures": {
+    "description": "navProcedures"
+  },
+  "proceduresTitle": "Процедуры",
+  "@proceduresTitle": {
+    "description": "proceduresTitle"
+  },
+  "proceduresAdd": "Новая процедура",
+  "@proceduresAdd": {
+    "description": "proceduresAdd"
+  },
+  "proceduresEmptyTitle": "Нет процедур",
+  "@proceduresEmptyTitle": {
+    "description": "proceduresEmptyTitle"
+  },
+  "proceduresEmptyMessage": "Создайте процедуру ухода: прогулку, кормление или мытьё.",
+  "@proceduresEmptyMessage": {
+    "description": "proceduresEmptyMessage"
+  },
+  "proceduresNeedCategory": "Сначала создайте категорию процедур.",
+  "@proceduresNeedCategory": {
+    "description": "proceduresNeedCategory"
+  },
+  "proceduresCategoriesTooltip": "Категории процедур",
+  "@proceduresCategoriesTooltip": {
+    "description": "proceduresCategoriesTooltip"
+  },
+  "procedureFormNewTitle": "Новая процедура",
+  "@procedureFormNewTitle": {
+    "description": "procedureFormNewTitle"
+  },
+  "procedureFormEditTitle": "Редактировать процедуру",
+  "@procedureFormEditTitle": {
+    "description": "procedureFormEditTitle"
+  },
+  "procedureCategoryLabel": "Категория",
+  "@procedureCategoryLabel": {
+    "description": "procedureCategoryLabel"
+  },
+  "procedureCategoryRequired": "Выберите категорию",
+  "@procedureCategoryRequired": {
+    "description": "procedureCategoryRequired"
+  },
+  "procedureAddCategory": "Добавить категорию",
+  "@procedureAddCategory": {
+    "description": "procedureAddCategory"
+  },
+  "procedureTitleLabel": "Название",
+  "@procedureTitleLabel": {
+    "description": "procedureTitleLabel"
+  },
+  "procedureTitleHint": "По умолчанию — название категории",
+  "@procedureTitleHint": {
+    "description": "procedureTitleHint"
+  },
+  "procedureScheduleSection": "Расписание",
+  "@procedureScheduleSection": {
+    "description": "procedureScheduleSection"
+  },
+  "procedureScheduleTypeLabel": "Тип расписания",
+  "@procedureScheduleTypeLabel": {
+    "description": "procedureScheduleTypeLabel"
+  },
+  "procedureScheduleDaily": "Несколько раз в день",
+  "@procedureScheduleDaily": {
+    "description": "procedureScheduleDaily"
+  },
+  "procedureScheduleWeekly": "По дням недели",
+  "@procedureScheduleWeekly": {
+    "description": "procedureScheduleWeekly"
+  },
+  "procedureScheduleInterval": "С интервалом",
+  "@procedureScheduleInterval": {
+    "description": "procedureScheduleInterval"
+  },
+  "procedureTimesLabel": "Время выполнения",
+  "@procedureTimesLabel": {
+    "description": "procedureTimesLabel"
+  },
+  "procedureTimesAdd": "Добавить время",
+  "@procedureTimesAdd": {
+    "description": "procedureTimesAdd"
+  },
+  "procedureTimesRemoveTooltip": "Удалить время",
+  "@procedureTimesRemoveTooltip": {
+    "description": "procedureTimesRemoveTooltip"
+  },
+  "procedureTimesRequired": "Добавьте хотя бы одно время",
+  "@procedureTimesRequired": {
+    "description": "procedureTimesRequired"
+  },
+  "procedureTimesMax": "Не более 8 времён в сутки",
+  "@procedureTimesMax": {
+    "description": "procedureTimesMax"
+  },
+  "procedureIntervalValueLabel": "Интервал",
+  "@procedureIntervalValueLabel": {
+    "description": "procedureIntervalValueLabel"
+  },
+  "procedureIntervalHint": "Например, 2",
+  "@procedureIntervalHint": {
+    "description": "procedureIntervalHint"
+  },
+  "procedureIntervalInvalid": "Введите целое число от 1 до 365",
+  "@procedureIntervalInvalid": {
+    "description": "procedureIntervalInvalid"
+  },
+  "procedureIntervalUnitLabel": "Единица",
+  "@procedureIntervalUnitLabel": {
+    "description": "procedureIntervalUnitLabel"
+  },
+  "procedureIntervalUnitDays": "Дни",
+  "@procedureIntervalUnitDays": {
+    "description": "procedureIntervalUnitDays"
+  },
+  "procedureIntervalUnitWeeks": "Недели",
+  "@procedureIntervalUnitWeeks": {
+    "description": "procedureIntervalUnitWeeks"
+  },
+  "procedureIntervalUnitMonths": "Месяцы",
+  "@procedureIntervalUnitMonths": {
+    "description": "procedureIntervalUnitMonths"
+  },
+  "procedureIntervalAnchorLabel": "Отсчёт",
+  "@procedureIntervalAnchorLabel": {
+    "description": "procedureIntervalAnchorLabel"
+  },
+  "procedureIntervalAnchorFixed": "По календарю (от даты старта)",
+  "@procedureIntervalAnchorFixed": {
+    "description": "procedureIntervalAnchorFixed"
+  },
+  "procedureIntervalAnchorCompletion": "От выполнения процедуры",
+  "@procedureIntervalAnchorCompletion": {
+    "description": "procedureIntervalAnchorCompletion"
+  },
+  "procedureStartDateLabel": "Дата начала",
+  "@procedureStartDateLabel": {
+    "description": "procedureStartDateLabel"
+  },
+  "procedureEndDateEnabled": "Есть дата окончания",
+  "@procedureEndDateEnabled": {
+    "description": "procedureEndDateEnabled"
+  },
+  "procedureEndDateLabel": "Дата окончания",
+  "@procedureEndDateLabel": {
+    "description": "procedureEndDateLabel"
+  },
+  "procedureEndBeforeStart": "Дата окончания не может быть раньше даты начала",
+  "@procedureEndBeforeStart": {
+    "description": "procedureEndBeforeStart"
+  },
+  "procedureActiveLabel": "Активна",
+  "@procedureActiveLabel": {
+    "description": "procedureActiveLabel"
+  },
+  "procedureRequiresDataLabel": "Требует ввода данных при выполнении",
+  "@procedureRequiresDataLabel": {
+    "description": "procedureRequiresDataLabel"
+  },
+  "procedureSaved": "Процедура сохранена",
+  "@procedureSaved": {
+    "description": "procedureSaved"
+  },
+  "procedureSaveFailed": "Не удалось сохранить процедуру",
+  "@procedureSaveFailed": {
+    "description": "procedureSaveFailed"
+  },
+  "procedureDeleted": "Процедура удалена",
+  "@procedureDeleted": {
+    "description": "procedureDeleted"
+  },
+  "procedureDeleteConfirmTitle": "Удалить процедуру?",
+  "@procedureDeleteConfirmTitle": {
+    "description": "procedureDeleteConfirmTitle"
+  },
+  "procedureDeleteConfirmMessage": "Процедура «{title}» и её расписание будут удалены.",
+  "@procedureDeleteConfirmMessage": {
+    "description": "procedureDeleteConfirmMessage",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "procedureDeleteConfirm": "Удалить",
+  "@procedureDeleteConfirm": {
+    "description": "procedureDeleteConfirm"
+  },
+  "procedureStatusPlanned": "Запланировано",
+  "@procedureStatusPlanned": {
+    "description": "procedureStatusPlanned"
+  },
+  "procedureStatusDone": "Выполнено",
+  "@procedureStatusDone": {
+    "description": "procedureStatusDone"
+  },
+  "procedureStatusSkipped": "Пропущено",
+  "@procedureStatusSkipped": {
+    "description": "procedureStatusSkipped"
+  },
+  "procedureMarkDone": "Отметить выполненной",
+  "@procedureMarkDone": {
+    "description": "procedureMarkDone"
+  },
+  "procedureMarkSkipped": "Пропустить",
+  "@procedureMarkSkipped": {
+    "description": "procedureMarkSkipped"
+  },
+  "procedureDoneDialogTitle": "Выполнение процедуры",
+  "@procedureDoneDialogTitle": {
+    "description": "procedureDoneDialogTitle"
+  },
+  "procedureDoneNoteLabel": "Заметка (необязательно)",
+  "@procedureDoneNoteLabel": {
+    "description": "procedureDoneNoteLabel"
+  },
+  "procedureDoneConfirm": "Выполнено",
+  "@procedureDoneConfirm": {
+    "description": "procedureDoneConfirm"
+  },
+  "procedureNotificationBody": "Пора выполнить процедуру",
+  "@procedureNotificationBody": {
+    "description": "procedureNotificationBody"
+  },
+  "proceduresTodaySection": "Процедуры на сегодня",
+  "@proceduresTodaySection": {
+    "description": "proceduresTodaySection"
+  },
+  "proceduresTodayEmpty": "На сегодня процедур нет",
+  "@proceduresTodayEmpty": {
+    "description": "proceduresTodayEmpty"
+  },
+  "notificationsProcedureCreated": "Создана процедура: {title}",
+  "@notificationsProcedureCreated": {
+    "description": "notificationsProcedureCreated",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "procedureCategoriesTitle": "Категории процедур",
+  "@procedureCategoriesTitle": {
+    "description": "procedureCategoriesTitle"
+  },
+  "procedureCategoriesAdd": "Новая категория",
+  "@procedureCategoriesAdd": {
+    "description": "procedureCategoriesAdd"
+  },
+  "procedureCategoriesEmptyTitle": "Категорий нет",
+  "@procedureCategoriesEmptyTitle": {
+    "description": "procedureCategoriesEmptyTitle"
+  },
+  "procedureCategoriesEmptyMessage": "Создайте категорию: прогулка, кормление, мытьё.",
+  "@procedureCategoriesEmptyMessage": {
+    "description": "procedureCategoriesEmptyMessage"
+  },
+  "procedureCategoryNameLabel": "Название категории",
+  "@procedureCategoryNameLabel": {
+    "description": "procedureCategoryNameLabel"
+  },
+  "procedureCategoryNameHint": "Например, Прогулка",
+  "@procedureCategoryNameHint": {
+    "description": "procedureCategoryNameHint"
+  },
+  "procedureCategoryNameRequired": "Укажите название",
+  "@procedureCategoryNameRequired": {
+    "description": "procedureCategoryNameRequired"
+  },
+  "procedureCategoryEmojiLabel": "Эмодзи",
+  "@procedureCategoryEmojiLabel": {
+    "description": "procedureCategoryEmojiLabel"
+  },
+  "procedureCategoryEmojiHint": "🐕",
+  "@procedureCategoryEmojiHint": {
+    "description": "procedureCategoryEmojiHint"
+  },
+  "procedureCategorySaved": "Категория сохранена",
+  "@procedureCategorySaved": {
+    "description": "procedureCategorySaved"
+  },
+  "procedureCategorySaveFailed": "Не удалось сохранить категорию",
+  "@procedureCategorySaveFailed": {
+    "description": "procedureCategorySaveFailed"
+  },
+  "procedureCategoryDeleted": "Категория удалена",
+  "@procedureCategoryDeleted": {
+    "description": "procedureCategoryDeleted"
+  },
+  "procedureCategoryDeleteConfirmTitle": "Удалить категорию?",
+  "@procedureCategoryDeleteConfirmTitle": {
+    "description": "procedureCategoryDeleteConfirmTitle"
+  },
+  "procedureCategoryDeleteConfirmMessage": "Категория «{name}» будет удалена.",
+  "@procedureCategoryDeleteConfirmMessage": {
+    "description": "procedureCategoryDeleteConfirmMessage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "procedureCategoryDeleteConfirm": "Удалить",
+  "@procedureCategoryDeleteConfirm": {
+    "description": "procedureCategoryDeleteConfirm"
+  },
+  "procedureCategoryInUse": "Категория используется в процедурах: {count}. Сначала перенесите или удалите их.",
+  "@procedureCategoryInUse": {
+    "description": "procedureCategoryInUse",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "procedureCategoryFormNewTitle": "Новая категория",
+  "@procedureCategoryFormNewTitle": {
+    "description": "procedureCategoryFormNewTitle"
+  },
+  "procedureCategoryFormEditTitle": "Редактировать категорию",
+  "@procedureCategoryFormEditTitle": {
+    "description": "procedureCategoryFormEditTitle"
+  },
+  "procedureCategoryUsageCount": "Процедур: {count}",
+  "@procedureCategoryUsageCount": {
+    "description": "procedureCategoryUsageCount",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleDailySummary": "Ежедневно: {times}",
+  "@scheduleDailySummary": {
+    "description": "scheduleDailySummary",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleWeeklySummary": "{days}: {times}",
+  "@scheduleWeeklySummary": {
+    "description": "scheduleWeeklySummary",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleIntervalDays": "Каждые {count} дн.: {times}",
+  "@scheduleIntervalDays": {
+    "description": "scheduleIntervalDays",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleIntervalWeeks": "Каждые {count} нед.: {times}",
+  "@scheduleIntervalWeeks": {
+    "description": "scheduleIntervalWeeks",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleIntervalMonths": "Каждые {count} мес.: {times}",
+  "@scheduleIntervalMonths": {
+    "description": "scheduleIntervalMonths",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleFixedSuffix": " · по календарю",
+  "@scheduleFixedSuffix": {
+    "description": "scheduleFixedSuffix"
+  },
+  "scheduleCompletionSuffix": " · от выполнения",
+  "@scheduleCompletionSuffix": {
+    "description": "scheduleCompletionSuffix"
+  },
+  "feedingCreateProcedure": "Создать процедуру",
+  "@feedingCreateProcedure": {
+    "description": "feedingCreateProcedure"
+  },
+  "procedureTimeSlotLabel": "Время {index}",
+  "@procedureTimeSlotLabel": {
+    "description": "Подпись слота времени процедуры.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "petPassportTitle": "Паспорт питомца",
+  "@petPassportTitle": {
+    "description": "petPassportTitle"
+  },
+  "petDimensionsSection": "Промеры и вес",
+  "@petDimensionsSection": {
+    "description": "petDimensionsSection"
+  },
+  "petHeightLabel": "Рост в холке, см",
+  "@petHeightLabel": {
+    "description": "petHeightLabel"
+  },
+  "petChestLabel": "Обхват груди, см",
+  "@petChestLabel": {
+    "description": "petChestLabel"
+  },
+  "petNeckLabel": "Обхват шеи, см",
+  "@petNeckLabel": {
+    "description": "petNeckLabel"
+  },
+  "petBackLengthLabel": "Длина спины, см",
+  "@petBackLengthLabel": {
+    "description": "petBackLengthLabel"
+  },
+  "petMeasurementInvalid": "Введите число от 1 до 300",
+  "@petMeasurementInvalid": {
+    "description": "petMeasurementInvalid"
+  },
+  "petWeightHistorySection": "История веса",
+  "@petWeightHistorySection": {
+    "description": "petWeightHistorySection"
+  },
+  "petAddWeight": "Добавить взвешивание",
+  "@petAddWeight": {
+    "description": "petAddWeight"
+  },
+  "petWeightAdded": "Взвешивание добавлено",
+  "@petWeightAdded": {
+    "description": "petWeightAdded"
+  },
+  "petWeightAddFailed": "Не удалось добавить взвешивание",
+  "@petWeightAddFailed": {
+    "description": "petWeightAddFailed"
+  },
+  "petProceduresSection": "Выполненные процедуры",
+  "@petProceduresSection": {
+    "description": "petProceduresSection"
+  },
+  "petAddHealthRecord": "Добавить процедуру",
+  "@petAddHealthRecord": {
+    "description": "petAddHealthRecord"
+  },
+  "petNoHealthRecords": "Процедур пока нет",
+  "@petNoHealthRecords": {
+    "description": "petNoHealthRecords"
+  },
+  "petManagePetsTitle": "Питомцы",
+  "@petManagePetsTitle": {
+    "description": "petManagePetsTitle"
+  },
+  "petNoPetYet": "Сначала добавьте питомца",
+  "@petNoPetYet": {
+    "description": "petNoPetYet"
+  },
+  "procedureCategoryIconLabel": "Иконка",
+  "@procedureCategoryIconLabel": {
+    "description": "procedureCategoryIconLabel"
+  },
+  "procedureCategoryIconPaw": "Лапа",
+  "@procedureCategoryIconPaw": {
+    "description": "procedureCategoryIconPaw"
+  },
+  "procedureCategoryIconFootprints": "Прогулка",
+  "@procedureCategoryIconFootprints": {
+    "description": "procedureCategoryIconFootprints"
+  },
+  "procedureCategoryIconUtensils": "Кормление",
+  "@procedureCategoryIconUtensils": {
+    "description": "procedureCategoryIconUtensils"
+  },
+  "procedureCategoryIconScissors": "Груминг",
+  "@procedureCategoryIconScissors": {
+    "description": "procedureCategoryIconScissors"
+  },
+  "procedureCategoryIconPill": "Лекарство",
+  "@procedureCategoryIconPill": {
+    "description": "procedureCategoryIconPill"
+  },
+  "procedureCategoryIconSyringe": "Прививка",
+  "@procedureCategoryIconSyringe": {
+    "description": "procedureCategoryIconSyringe"
+  },
+  "procedureCategoryIconStethoscope": "Ветеринар",
+  "@procedureCategoryIconStethoscope": {
+    "description": "procedureCategoryIconStethoscope"
+  },
+  "procedureCategoryIconBath": "Купание",
+  "@procedureCategoryIconBath": {
+    "description": "procedureCategoryIconBath"
+  },
+  "procedureCategoryIconGamepad": "Игра",
+  "@procedureCategoryIconGamepad": {
+    "description": "procedureCategoryIconGamepad"
+  },
+  "procedureCategoryIconTraining": "Дрессировка",
+  "@procedureCategoryIconTraining": {
+    "description": "procedureCategoryIconTraining"
+  },
+  "procedureCategoryIconHeart": "Здоровье",
+  "@procedureCategoryIconHeart": {
+    "description": "procedureCategoryIconHeart"
+  },
+  "procedureCategoryIconBone": "Лакомство",
+  "@procedureCategoryIconBone": {
+    "description": "procedureCategoryIconBone"
+  },
+  "procedureCategoryIconDog": "Собака",
+  "@procedureCategoryIconDog": {
+    "description": "procedureCategoryIconDog"
+  },
+  "procedureCategoryIconShield": "Защита",
+  "@procedureCategoryIconShield": {
+    "description": "procedureCategoryIconShield"
+  },
+  "procedureCategoryIconClipboard": "Осмотр",
+  "@procedureCategoryIconClipboard": {
+    "description": "procedureCategoryIconClipboard"
+  },
+  "procedureCategoryIconDroplet": "Мытьё",
+  "@procedureCategoryIconDroplet": {
+    "description": "procedureCategoryIconDroplet"
+  },
+  "homePassportSubtitle": "Профиль, промеры, вес и процедуры",
+  "@homePassportSubtitle": {
+    "description": "Подпись плитки паспорта питомца."
+  }
+}

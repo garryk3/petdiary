@@ -1,0 +1,14 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# TEMP_KEY: key.properties и app/upload-keystore.jks НАМЕРЕННО трекаются в git —
+# временный release-ключ, заменяется перед Google Play (см. комментарий в
+# android/key.properties). Строка `key.properties` здесь намеренно отсутствует.
+**/*.keystore
+# **/*.jks не игнорируется: см. TEMP_KEY выше.

@@ -1,0 +1,54 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.mocks.dart"
+    - "**/l10n/*.dart"
+    - build/**
+    - android/**
+    - web/**
+    - linux/**
+    # Вендорный форк restrict_raw_flutter — вложенный пакет со своим pubspec и
+    # dev-deps, недоступными из контекста основного пакета.
+    - vendor/**
+
+linter:
+  rules:
+    avoid_print: true
+    prefer_single_quotes: true
+    always_use_package_imports: true
+
+# Запрет сырых Material-виджетов вне пакета glfuikit. Дизайн-система — внешний
+# пакет glfuikit (`package:glfuikit/glfuikit.dart`); в приложении наружу
+# доступны только её обёртки. Гейт — `dart analyze lib --fatal-infos`
+# (каталог-таргет: на Dart 3.14 плагин-диагностики отдаются только при нём).
+#
+# Точки, где подавление `// ignore_for_file: type=lint` разрешено:
+#   lib/app/theme/** — app-специфичные токены (seed/настройки темы);
+#   lib/app/splash/** — цвета системной заставки Android;
+#   test/**, integration_test/** — тестовые фикстуры.
+# В любом другом файле lib/ подавление запрещено (CI-шаг «Guard uikit exemptions»).
+plugins:
+  restrict_raw_flutter:
+    path: vendor/restrict_raw_flutter
+    diagnostics:
+      ban_text_widget: true
+      ban_icon_widget: true
+      ban_container_widget: true
+      ban_card_widget: true
+      ban_scaffold_widget: true
+      ban_appbar_widget: true
+      ban_listview_widget: true
+      ban_gridview_widget: true
+      ban_image_widget: true
+      ban_textfield_widget: true
+      ban_textformfield_widget: true
+      ban_elevated_button_widget: true
+      ban_text_button_widget: true
+      ban_outlined_button_widget: true
+      ban_colors: true
+      ban_color: true
+      ban_inkwell_widget: true
+      ban_gesture_detector_widget: true
