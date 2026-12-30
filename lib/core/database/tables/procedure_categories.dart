@@ -11,7 +11,7 @@ class ProcedureCategories extends Table {
   /// Тип для аналитики и выполнения: `walk | feeding | other`.
   TextColumn get kind => text().withDefault(const Constant('other'))();
 
-  /// Ключ предустановленной категории: `walk | feeding`; null у кастомных.
+  /// Ключ предустановленной категории: `walk | feeding | health`; null у кастомных.
   TextColumn get systemKey => text().nullable()();
   TextColumn get createdAt => text().map(const UtcTimestampConverter())();
   TextColumn get updatedAt => text().map(const UtcTimestampConverter())();

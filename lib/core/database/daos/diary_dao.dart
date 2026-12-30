@@ -41,4 +41,11 @@ class DiaryDao extends DatabaseAccessor<AppDatabase> with _$DiaryDaoMixin {
 
   Future<void> deleteForPet(int petId) =>
       (delete(diaryEntries)..where((e) => e.petId.equals(petId))).go();
+
+  Future<int> countByMedicine(int medicineId) async {
+    final rows = await (select(
+      diaryEntries,
+    )..where((e) => e.medicineId.equals(medicineId))).get();
+    return rows.length;
+  }
 }

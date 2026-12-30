@@ -21,6 +21,7 @@ final class DiaryEntry {
     required this.notes,
     required this.durationMinutes,
     this.amountGrams,
+    this.medicineId,
     required this.occurredAt,
     required this.createdAt,
     required this.updatedAt,
@@ -33,6 +34,9 @@ final class DiaryEntry {
   final String notes;
   final int? durationMinutes;
   final int? amountGrams;
+
+  /// Лекарство из справочника для записи вида «лекарство».
+  final int? medicineId;
   final DateTime occurredAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -46,6 +50,8 @@ final class DiaryEntry {
     bool clearDuration = false,
     int? amountGrams,
     bool clearAmount = false,
+    int? medicineId,
+    bool clearMedicine = false,
     DateTime? occurredAt,
     DateTime? updatedAt,
   }) => DiaryEntry(
@@ -58,6 +64,7 @@ final class DiaryEntry {
         ? null
         : durationMinutes ?? this.durationMinutes,
     amountGrams: clearAmount ? null : amountGrams ?? this.amountGrams,
+    medicineId: clearMedicine ? null : medicineId ?? this.medicineId,
     occurredAt: occurredAt ?? this.occurredAt,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
