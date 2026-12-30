@@ -195,6 +195,7 @@ class _ProcedureCategoryFormScreenState
                   AppSelect<ProcedureCategoryKind>(
                     label: l10n.procedureCategoryKindLabel,
                     value: _kind,
+                    enabled: vm.existing.value?.isSystem != true,
                     items: [
                       for (final kind in ProcedureCategoryKind.values)
                         AppSelectItem<ProcedureCategoryKind>(
@@ -202,10 +203,13 @@ class _ProcedureCategoryFormScreenState
                           label: _kindLabel(l10n, kind),
                         ),
                     ],
-                    onChanged: vm.existing.value?.isSystem == true
-                        ? (_) {}
-                        : (value) => setState(() => _kind = value),
+                    onChanged: (value) => setState(() => _kind = value),
                   ),
+                  if (vm.existing.value?.isSystem == true)
+                    AppText(
+                      l10n.procedureCategoryKindSystemHint,
+                      style: AppTheme.of(context).textTheme.bodySmall,
+                    ),
                   AppText(
                     l10n.procedureCategoryIconLabel,
                     style: AppTheme.of(context).textTheme.bodyMedium,

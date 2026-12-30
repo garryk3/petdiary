@@ -136,19 +136,8 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                   GoRoute(
                     path: 'new',
                     name: 'procedure-new',
-                    builder: (context, state) => ProcedureFormScreen(
-                      viewModel: ProcedureFormViewModel(
-                        repository: locator.get<ProcedureRepository>(),
-                        categoryRepository: locator
-                            .get<ProcedureCategoryRepository>(),
-                        petRepository: locator.get<PetRepository>(),
-                        notifications: locator.get<NotificationRepository>(),
-                        scheduler: locator.get<ProcedureScheduler>(),
-                        initialCategoryKey:
-                            state.uri.queryParameters['category'],
-                        initialPetId: _initialPetId(locator, state.uri),
-                      ),
-                    ),
+                    builder: (context, state) =>
+                        _procedureNewForm(locator, state),
                   ),
                   GoRoute(
                     path: ':id/edit',
@@ -353,6 +342,11 @@ GoRouter buildRouter({required ServiceLocator locator}) {
             FeedingScreen(viewModel: locator.get<FeedingViewModel>()),
       ),
       GoRoute(
+        path: AppRoutes.feedingProcedureNew,
+        name: 'feeding-procedure-new',
+        builder: (context, state) => _procedureNewForm(locator, state),
+      ),
+      GoRoute(
         path: AppRoutes.documents,
         name: 'documents',
         builder: (context, state) => DocumentsScreen(
@@ -406,6 +400,19 @@ GoRouter buildRouter({required ServiceLocator locator}) {
     errorBuilder: (context, state) => const NotFoundScreen(),
   );
 }
+
+Widget _procedureNewForm(ServiceLocator locator, GoRouterState state) =>
+    ProcedureFormScreen(
+      viewModel: ProcedureFormViewModel(
+        repository: locator.get<ProcedureRepository>(),
+        categoryRepository: locator.get<ProcedureCategoryRepository>(),
+        petRepository: locator.get<PetRepository>(),
+        notifications: locator.get<NotificationRepository>(),
+        scheduler: locator.get<ProcedureScheduler>(),
+        initialCategoryKey: state.uri.queryParameters['category'],
+        initialPetId: _initialPetId(locator, state.uri),
+      ),
+    );
 
 int? _initialPetId(ServiceLocator locator, Uri uri) {
   final fromQuery = AppRoutes.parseId(uri.queryParameters['petId']);

@@ -3846,6 +3846,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Введите целое число грамм (до 10000)'**
   String get diaryAmountInvalid;
+
+  /// feedingDeleteConfirmTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить план кормления?'**
+  String get feedingDeleteConfirmTitle;
+
+  /// feedingDeleteConfirmMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Бренд, норма и порции плана будут удалены. Это действие нельзя отменить.'**
+  String get feedingDeleteConfirmMessage;
+
+  /// feedingDeleteConfirm
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get feedingDeleteConfirm;
+
+  /// analyticsNoPetTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала добавьте питомца'**
+  String get analyticsNoPetTitle;
+
+  /// analyticsNoPetMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Аналитика считается по активному питомцу. Добавьте питомца, чтобы увидеть статистику.'**
+  String get analyticsNoPetMessage;
+
+  /// analyticsEmptyPeriodTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'За этот период данных нет'**
+  String get analyticsEmptyPeriodTitle;
+
+  /// analyticsEmptyPeriodMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте прогулку, кормление или взвешивание — метрики появятся сразу.'**
+  String get analyticsEmptyPeriodMessage;
+
+  /// analyticsEmptyPeriodAction
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить запись'**
+  String get analyticsEmptyPeriodAction;
+
+  /// weightChartNeedTwo
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно минимум 2 взвешивания, чтобы построить график'**
+  String get weightChartNeedTwo;
+
+  /// procedureFormMainSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Основное'**
+  String get procedureFormMainSection;
+
+  /// procedureCategoryKindSystemHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Системный тип категории изменить нельзя'**
+  String get procedureCategoryKindSystemHint;
 }
 
 class _AppLocalizationsDelegate

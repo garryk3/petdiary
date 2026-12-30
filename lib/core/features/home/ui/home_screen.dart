@@ -254,11 +254,23 @@ class _HomeScreenState extends State<HomeScreen> {
     AppLocalizations l10n,
   ) => SignalBuilder(
     builder: (context) {
-      final items = widget.todayViewModel.upcomingItems;
+      final vm = widget.todayViewModel;
+      final items = vm.upcomingItems;
       final formatter = const DateFormatter();
-      return AppSection(
-        header: l10n.homeUpcomingProcedures,
-        child: AppCard(
+      final Widget content;
+      if (vm.failed.value) {
+        content = AppErrorState(
+          compact: true,
+          title: l10n.errorStateTitle,
+          message: l10n.errorStateMessage,
+          retryLabel: l10n.retry,
+          onRetry: vm.init,
+          errorLabel: l10n.errorStateTitle,
+        );
+      } else if (vm.loading.value) {
+        content = const AppSkeleton(width: double.infinity, height: 64);
+      } else {
+        content = AppCard(
           padding: EdgeInsets.zero,
           child: items.isEmpty
               ? Padding(
@@ -300,8 +312,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ],
                 ),
-        ),
-      );
+        );
+      }
+      return AppSection(header: l10n.homeUpcomingProcedures, child: content);
     },
   );
 
@@ -397,6 +410,7 @@ class _HomeScreenState extends State<HomeScreen> {
             for (final pet in vm.allPets)
               AppListTile(
                 title: '${pet.emoji} ${pet.name}',
+                selected: pet.id == vm.activePetId,
                 trailing: pet.id == vm.activePetId
                     ? AppIcon(
                         shadcn.LucideIcons.check,

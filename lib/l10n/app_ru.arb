@@ -2734,5 +2734,49 @@
   "diaryAmountInvalid": "Введите целое число грамм (до 10000)",
   "@diaryAmountInvalid": {
     "description": "diaryAmountInvalid"
+  },
+  "feedingDeleteConfirmTitle": "Удалить план кормления?",
+  "@feedingDeleteConfirmTitle": {
+    "description": "feedingDeleteConfirmTitle"
+  },
+  "feedingDeleteConfirmMessage": "Бренд, норма и порции плана будут удалены. Это действие нельзя отменить.",
+  "@feedingDeleteConfirmMessage": {
+    "description": "feedingDeleteConfirmMessage"
+  },
+  "feedingDeleteConfirm": "Удалить",
+  "@feedingDeleteConfirm": {
+    "description": "feedingDeleteConfirm"
+  },
+  "analyticsNoPetTitle": "Сначала добавьте питомца",
+  "@analyticsNoPetTitle": {
+    "description": "analyticsNoPetTitle"
+  },
+  "analyticsNoPetMessage": "Аналитика считается по активному питомцу. Добавьте питомца, чтобы увидеть статистику.",
+  "@analyticsNoPetMessage": {
+    "description": "analyticsNoPetMessage"
+  },
+  "analyticsEmptyPeriodTitle": "За этот период данных нет",
+  "@analyticsEmptyPeriodTitle": {
+    "description": "analyticsEmptyPeriodTitle"
+  },
+  "analyticsEmptyPeriodMessage": "Добавьте прогулку, кормление или взвешивание — метрики появятся сразу.",
+  "@analyticsEmptyPeriodMessage": {
+    "description": "analyticsEmptyPeriodMessage"
+  },
+  "analyticsEmptyPeriodAction": "Добавить запись",
+  "@analyticsEmptyPeriodAction": {
+    "description": "analyticsEmptyPeriodAction"
+  },
+  "weightChartNeedTwo": "Нужно минимум 2 взвешивания, чтобы построить график",
+  "@weightChartNeedTwo": {
+    "description": "weightChartNeedTwo"
+  },
+  "procedureFormMainSection": "Основное",
+  "@procedureFormMainSection": {
+    "description": "procedureFormMainSection"
+  },
+  "procedureCategoryKindSystemHint": "Системный тип категории изменить нельзя",
+  "@procedureCategoryKindSystemHint": {
+    "description": "procedureCategoryKindSystemHint"
   }
 }

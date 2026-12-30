@@ -1,6 +1,7 @@
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
-import 'package:petdiary/core/domain/local_date.dart';
+import 'package:go_router/go_router.dart';
+import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/features/analytics/ui/analytics_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
 import 'package:petdiary/core/presentation/labels.dart';
@@ -73,9 +74,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           final pet = vm.activePetValue;
           if (pet == null) {
             return AppEmptyState(
-              icon: shadcn.LucideIcons.chartColumn,
-              title: l10n.analyticsEmptyTitle,
-              message: l10n.analyticsEmptyMessage,
+              icon: shadcn.LucideIcons.pawPrint,
+              title: l10n.analyticsNoPetTitle,
+              message: l10n.analyticsNoPetMessage,
+              actionLabel: l10n.homeAddPet,
+              onAction: () => context.push(AppRoutes.petNew),
             );
           }
           final noData = l10n.analyticsNoDataValue;
@@ -152,6 +155,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: AppText(
+                  '${pet.emoji} ${pet.name}',
+                  style: AppTheme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: AppSegmentedControl<AnalyticsPeriod>(
                   segments: [
                     AppSegment(
@@ -172,6 +183,37 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       vm.setPeriod(selection.first),
                 ),
               ),
+              if (vm.filteredEntries.isEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppText(
+                          l10n.analyticsEmptyPeriodTitle,
+                          style: AppTheme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        AppText(
+                          l10n.analyticsEmptyPeriodMessage,
+                          style: AppTheme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        AppButton(
+                          label: l10n.analyticsEmptyPeriodAction,
+                          variant: AppButtonVariant.tonal,
+                          icon: shadcn.LucideIcons.plus,
+                          onPressed: () => context.push(AppRoutes.entryNew),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -278,8 +320,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ],
                       ),
                     ),
-                    if (weights.length >= 2) ...[
-                      const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (weights.length >= 2)
                       AppChartFrame(
                         title: l10n.weightChartTitle,
                         accessibleSummary: summary,
@@ -295,8 +337,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           ],
                           accessibleSummary: summary,
                         ),
-                      ),
-                    ],
+                      )
+                    else
+                      AppCard(child: AppText(l10n.weightChartNeedTwo)),
                   ],
                 ),
               ),
@@ -346,15 +389,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ? null
                             : '${nearestProcedure.title} · '
                                   '${formatter.formatDateTime(nearestProcedure.scheduledAt)}',
-                        trailing: AppText(
-                          nearestProcedure == null
-                              ? noData
-                              : formatter.format(
-                                  LocalDate.fromDateTime(
-                                    nearestProcedure.scheduledAt,
-                                  ),
-                                ),
-                        ),
+                        trailing: nearestProcedure == null
+                            ? AppText(noData)
+                            : null,
                       ),
                       const AppDivider(
                         indent: AppSpacing.md,

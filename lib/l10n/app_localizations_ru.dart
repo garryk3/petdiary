@@ -2040,4 +2040,42 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get diaryAmountInvalid => 'Введите целое число грамм (до 10000)';
+
+  @override
+  String get feedingDeleteConfirmTitle => 'Удалить план кормления?';
+
+  @override
+  String get feedingDeleteConfirmMessage =>
+      'Бренд, норма и порции плана будут удалены. Это действие нельзя отменить.';
+
+  @override
+  String get feedingDeleteConfirm => 'Удалить';
+
+  @override
+  String get analyticsNoPetTitle => 'Сначала добавьте питомца';
+
+  @override
+  String get analyticsNoPetMessage =>
+      'Аналитика считается по активному питомцу. Добавьте питомца, чтобы увидеть статистику.';
+
+  @override
+  String get analyticsEmptyPeriodTitle => 'За этот период данных нет';
+
+  @override
+  String get analyticsEmptyPeriodMessage =>
+      'Добавьте прогулку, кормление или взвешивание — метрики появятся сразу.';
+
+  @override
+  String get analyticsEmptyPeriodAction => 'Добавить запись';
+
+  @override
+  String get weightChartNeedTwo =>
+      'Нужно минимум 2 взвешивания, чтобы построить график';
+
+  @override
+  String get procedureFormMainSection => 'Основное';
+
+  @override
+  String get procedureCategoryKindSystemHint =>
+      'Системный тип категории изменить нельзя';
 }

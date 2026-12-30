@@ -101,8 +101,8 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
       kind: _kind,
       title: effectiveTitle,
       notes: _notes.text,
-      durationRaw: _duration.text,
-      amountRaw: _amount.text,
+      durationRaw: _kind == DiaryEntryKind.walk ? _duration.text : '',
+      amountRaw: _kind == DiaryEntryKind.feeding ? _amount.text : '',
       occurredAt: occurredAt,
     );
     if (!mounted) return;
@@ -219,24 +219,26 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
                     placeholder: l10n.timePickerPlaceholder,
                     onChanged: (value) => setState(() => _time = value),
                   ),
-                  AppTextField(
-                    label: l10n.diaryDurationLabel,
-                    controller: _duration,
-                    hint: l10n.diaryDurationHint,
-                    keyboardType: TextInputType.number,
-                    errorText: vm.durationInvalid.value
-                        ? l10n.diaryDurationInvalid
-                        : null,
-                  ),
-                  AppTextField(
-                    label: l10n.diaryAmountLabel,
-                    controller: _amount,
-                    hint: l10n.diaryAmountHint,
-                    keyboardType: TextInputType.number,
-                    errorText: vm.amountInvalid.value
-                        ? l10n.diaryAmountInvalid
-                        : null,
-                  ),
+                  if (_kind == DiaryEntryKind.walk)
+                    AppTextField(
+                      label: l10n.diaryDurationLabel,
+                      controller: _duration,
+                      hint: l10n.diaryDurationHint,
+                      keyboardType: TextInputType.number,
+                      errorText: vm.durationInvalid.value
+                          ? l10n.diaryDurationInvalid
+                          : null,
+                    ),
+                  if (_kind == DiaryEntryKind.feeding)
+                    AppTextField(
+                      label: l10n.diaryAmountLabel,
+                      controller: _amount,
+                      hint: l10n.diaryAmountHint,
+                      keyboardType: TextInputType.number,
+                      errorText: vm.amountInvalid.value
+                          ? l10n.diaryAmountInvalid
+                          : null,
+                    ),
                   AppTextField(
                     label: l10n.diaryNotesLabel,
                     controller: _notes,

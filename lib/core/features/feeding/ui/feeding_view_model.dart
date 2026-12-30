@@ -39,6 +39,7 @@ class FeedingViewModel {
   final Signal<bool> manualInvalid = signal(false);
   final Signal<bool> mealsInvalid = signal(false);
   final Signal<bool> portionInvalid = signal(false);
+  final Signal<List<bool>> portionInvalidFlags = signal(const []);
 
   /// Фильтр истории: `true` — все даты, `false` — выбранный день.
   final Signal<bool> historyAllDates = signal(false);
@@ -215,22 +216,28 @@ class FeedingViewModel {
     mealsInvalid.value = meals == null || meals < 1 || meals > 10;
     var portionsInvalid = false;
     final portions = <int>[];
+    final flags = <bool>[];
     if (!mealsInvalid.value) {
       for (var i = 0; i < meals!; i++) {
         final raw = i < portionsRaw.length ? portionsRaw[i].trim() : '';
         if (raw.isEmpty) {
           portions.add(0);
+          flags.add(false);
           continue;
         }
         final parsed = int.tryParse(raw);
         if (parsed == null || parsed <= 0 || parsed > 10000) {
           portionsInvalid = true;
-          break;
+          flags.add(true);
+          portions.add(0);
+          continue;
         }
         portions.add(parsed);
+        flags.add(false);
       }
     }
     portionInvalid.value = portionsInvalid;
+    portionInvalidFlags.value = flags;
     if (caloriesInvalid.value ||
         packageInvalid.value ||
         manualInvalid.value ||
@@ -276,6 +283,7 @@ class FeedingViewModel {
     manualInvalid.value = false;
     mealsInvalid.value = false;
     portionInvalid.value = false;
+    portionInvalidFlags.value = const [];
   }
 
   static int? _parseInt(String raw) {

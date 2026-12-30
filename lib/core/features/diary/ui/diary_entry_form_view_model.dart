@@ -70,10 +70,14 @@ class DiaryEntryFormViewModel {
   }) async {
     if (_disposed || saving.value) return false;
     petInvalid.value = petId == null;
-    final duration = _parseDuration(durationRaw);
-    durationInvalid.value = durationRaw.trim().isNotEmpty && duration == null;
-    final amount = _parseGrams(amountRaw);
-    amountInvalid.value = amountRaw.trim().isNotEmpty && amount == null;
+    final showDuration = kind == DiaryEntryKind.walk;
+    final showAmount = kind == DiaryEntryKind.feeding;
+    final duration = showDuration ? _parseDuration(durationRaw) : null;
+    durationInvalid.value =
+        showDuration && durationRaw.trim().isNotEmpty && duration == null;
+    final amount = showAmount ? _parseGrams(amountRaw) : null;
+    amountInvalid.value =
+        showAmount && amountRaw.trim().isNotEmpty && amount == null;
     if (petInvalid.value || durationInvalid.value || amountInvalid.value) {
       return false;
     }

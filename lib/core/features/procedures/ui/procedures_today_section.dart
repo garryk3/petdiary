@@ -61,32 +61,42 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
       builder: (context) {
         final vm = _viewModel;
         final items = vm.items;
-        return AppSection(
-          header: l10n.proceduresTodaySection,
-          child: vm.loading.value
-              ? const AppSkeleton(width: double.infinity, height: 64)
-              : AppCard(
-                  padding: EdgeInsets.zero,
-                  child: items.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.proceduresTodayEmpty),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < items.length; i++) ...[
-                              if (i > 0)
-                                const AppDivider(
-                                  indent: AppSpacing.md,
-                                  endIndent: AppSpacing.md,
-                                ),
-                              _itemTile(context, l10n, vm, items[i]),
-                            ],
-                          ],
-                        ),
-                ),
-        );
+        final Widget content;
+        if (vm.failed.value) {
+          content = AppErrorState(
+            compact: true,
+            title: l10n.errorStateTitle,
+            message: l10n.errorStateMessage,
+            retryLabel: l10n.retry,
+            onRetry: vm.init,
+            errorLabel: l10n.errorStateTitle,
+          );
+        } else if (vm.loading.value) {
+          content = const AppSkeleton(width: double.infinity, height: 64);
+        } else {
+          content = AppCard(
+            padding: EdgeInsets.zero,
+            child: items.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: AppText(l10n.proceduresTodayEmpty),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < items.length; i++) ...[
+                        if (i > 0)
+                          const AppDivider(
+                            indent: AppSpacing.md,
+                            endIndent: AppSpacing.md,
+                          ),
+                        _itemTile(context, l10n, vm, items[i]),
+                      ],
+                    ],
+                  ),
+          );
+        }
+        return AppSection(header: l10n.proceduresTodaySection, child: content);
       },
     );
   }
@@ -127,6 +137,7 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
                   tooltip: l10n.procedureMarkDone,
                   onPressed: () => unawaited(_markDone(item)),
                 ),
+                const SizedBox(width: AppSpacing.xs),
                 AppIconButton(
                   icon: shadcn.LucideIcons.x,
                   tooltip: l10n.procedureMarkSkipped,
@@ -166,7 +177,7 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
         l10n,
         needsDuration: needsDuration,
         needsGrams: needsGrams,
-        needsNote: item.procedure.requiresData || needsDuration || needsGrams,
+        needsNote: item.procedure.requiresData,
         initialGrams: needsGrams
             ? _viewModel.suggestedPortionGrams(item)
             : null,
@@ -206,6 +217,7 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
         builder: (dialogContext, setDialogState) {
           final theme = AppTheme.of(dialogContext);
           return AppDialog(
+            scrollable: true,
             title: AppText(
               l10n.procedureDoneDialogTitle,
               style: theme.textTheme.titleLarge,

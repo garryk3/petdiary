@@ -71,6 +71,10 @@ void main() {
       );
       expect(find.text('Новая процедура'), findsWidgets);
 
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.text('Норма корма'), findsOneWidget);
+
       await _dispose(tester, locator);
     },
   );
@@ -141,6 +145,9 @@ void main() {
         tester,
         find.widgetWithText(AppButton, 'Удалить план'),
       );
+      await _settle(tester);
+      expect(find.text('Удалить план кормления?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(AppButton, 'Удалить').last);
       await _settle(tester);
       final portion1After = find.byWidgetPredicate(
         (w) => w is AppTextField && w.label == 'Порция 1, г',

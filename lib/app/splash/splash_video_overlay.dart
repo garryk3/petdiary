@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:glfuikit/glfuikit.dart';
 import 'package:petdiary/app/theme/splash_theme.dart';
@@ -97,6 +98,16 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_visible && MediaQuery.disableAnimationsOf(context)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _close();
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _fallbackTimer?.cancel();
     _fallbackTimer = null;
@@ -116,49 +127,50 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
     final l10n = AppLocalizations.of(context);
     final controller = _controller;
     final initialized = controller != null && controller.value.isInitialized;
-    final theme = AppTheme.of(context);
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        child,
-        Positioned.fill(
-          child: AppTapRegion(
-            semanticLabel: l10n.splashSkip,
-            onTap: _close,
-            child: AppBox(
-              color: AppSplashTheme.background,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (initialized)
-                    SizedBox.expand(
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: SizedBox(
-                          width: controller.value.size.width,
-                          height: controller.value.size.height,
-                          child: VideoPlayer(controller),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppSplashTheme.overlayStyle,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ExcludeSemantics(excluding: _visible, child: child),
+          Positioned.fill(
+            child: AppTapRegion(
+              semanticLabel: l10n.splashSkip,
+              onTap: _close,
+              child: AppBox(
+                color: AppSplashTheme.background,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (initialized)
+                      SizedBox.expand(
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: SizedBox(
+                            width: controller.value.size.width,
+                            height: controller.value.size.height,
+                            child: VideoPlayer(controller),
+                          ),
                         ),
                       ),
-                    ),
-                  Positioned(
-                    left: AppSpacing.md,
-                    right: AppSpacing.md,
-                    bottom: AppSpacing.xl,
-                    child: AppText(
-                      l10n.splashSkip,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                    Positioned(
+                      left: AppSpacing.md,
+                      right: AppSpacing.md,
+                      bottom: AppSpacing.xl,
+                      child: AppText(
+                        l10n.splashSkip,
+                        textAlign: TextAlign.center,
+                        style: AppTheme.of(context).textTheme.bodySmall
+                            .copyWith(color: AppSplashTheme.hintColor),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

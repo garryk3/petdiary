@@ -236,7 +236,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
             ),
             children: [
               AppFormSection(
-                title: l10n.procedureFormNewTitle,
+                title: l10n.procedureFormMainSection,
                 children: [
                   if (categories.isEmpty) ...[
                     AppWarningBanner(

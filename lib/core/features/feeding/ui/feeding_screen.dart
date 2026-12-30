@@ -37,6 +37,7 @@ class _FeedingScreenState extends State<FeedingScreen> {
   int? _hydratedPetId;
   String _hydratedStamp = '';
   bool _hydrateScheduled = false;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -165,23 +166,48 @@ class _FeedingScreenState extends State<FeedingScreen> {
     showAppSnackBar(context, message: l10n.feedingSaved);
   }
 
-  Future<void> _deletePlan() async {
+  Future<void> _confirmDeletePlan() async {
+    if (_deleting) return;
     final l10n = AppLocalizations.of(context);
-    await _viewModel.deletePlan();
-    if (!mounted) return;
-    _brand.clear();
-    _calories.clear();
-    _package.clear();
-    _manual.clear();
-    _notes.clear();
-    setState(() {
-      _foodKind = FeedingFoodKind.dry;
-      _activity = FeedingActivityLevel.normal;
-      _meals.text = '1';
-      _syncPortions(1, const []);
-      _hydratedStamp = 'none';
-    });
-    showAppSnackBar(context, message: l10n.feedingDeleted);
+    final confirmed = await showAppDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AppConfirmDialog(
+        title: l10n.feedingDeleteConfirmTitle,
+        message: l10n.feedingDeleteConfirmMessage,
+        confirmLabel: l10n.feedingDeleteConfirm,
+        cancelLabel: l10n.commonCancel,
+        destructive: true,
+        onCancel: () => Navigator.of(dialogContext).pop(false),
+        onConfirm: () => Navigator.of(dialogContext).pop(true),
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _deletePlan();
+  }
+
+  Future<void> _deletePlan() async {
+    if (_deleting) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _deleting = true);
+    try {
+      await _viewModel.deletePlan();
+      if (!mounted) return;
+      _brand.clear();
+      _calories.clear();
+      _package.clear();
+      _manual.clear();
+      _notes.clear();
+      setState(() {
+        _foodKind = FeedingFoodKind.dry;
+        _activity = FeedingActivityLevel.normal;
+        _meals.text = '1';
+        _syncPortions(1, const []);
+        _hydratedStamp = 'none';
+      });
+      showAppSnackBar(context, message: l10n.feedingDeleted);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
   }
 
   static String _kg(int grams) {
@@ -203,7 +229,7 @@ class _FeedingScreenState extends State<FeedingScreen> {
     final query = petId == null
         ? 'category=feeding'
         : 'category=feeding&petId=$petId';
-    context.go('${AppRoutes.procedureNew}?$query');
+    context.push('${AppRoutes.feedingProcedureNew}?$query');
   }
 
   @override
@@ -293,6 +319,14 @@ class _FeedingScreenState extends State<FeedingScreen> {
               AppSpacing.xl,
             ),
             children: [
+              if (pet != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: AppText(
+                    '${pet.emoji} ${pet.name}',
+                    style: AppTheme.of(context).textTheme.titleMedium,
+                  ),
+                ),
               AppWarningBanner(
                 message: l10n.feedingDisclaimer,
                 icon: shadcn.LucideIcons.info,
@@ -447,7 +481,9 @@ class _FeedingScreenState extends State<FeedingScreen> {
                       controller: _portions[i],
                       hint: l10n.feedingPortionHint,
                       keyboardType: TextInputType.number,
-                      errorText: vm.portionInvalid.value
+                      errorText:
+                          i < vm.portionInvalidFlags.value.length &&
+                              vm.portionInvalidFlags.value[i]
                           ? l10n.feedingPortionInvalid
                           : null,
                       onChanged: (_) {
@@ -476,14 +512,6 @@ class _FeedingScreenState extends State<FeedingScreen> {
                 pending: vm.saving.value,
                 onPressed: () => unawaited(_save()),
               ),
-              if (hasSavedPlan) ...[
-                const SizedBox(height: AppSpacing.sm),
-                AppButton(
-                  label: l10n.feedingDelete,
-                  variant: AppButtonVariant.destructive,
-                  onPressed: () => unawaited(_deletePlan()),
-                ),
-              ],
               const SizedBox(height: AppSpacing.md),
               AppButton(
                 label: l10n.feedingCreateProcedure,
@@ -577,6 +605,17 @@ class _FeedingScreenState extends State<FeedingScreen> {
                   ],
                 ),
               ),
+              if (hasSavedPlan) ...[
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: l10n.feedingDelete,
+                  variant: AppButtonVariant.destructive,
+                  pending: _deleting,
+                  onPressed: _deleting
+                      ? null
+                      : () => unawaited(_confirmDeletePlan()),
+                ),
+              ],
             ],
           );
         },
