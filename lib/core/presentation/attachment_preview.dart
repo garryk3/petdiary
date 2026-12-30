@@ -164,11 +164,11 @@ class AttachmentField extends StatelessWidget {
                     FutureBuilder<String?>(
                       future: hasFile ? gateway.displayName(path) : null,
                       builder: (context, snapshot) {
+                        final waiting =
+                            snapshot.connectionState == ConnectionState.waiting;
                         final name = snapshot.data;
                         return AppText(
-                          hasFile
-                              ? (name ?? (snapshot.hasError ? '' : '…'))
-                              : emptyLabel,
+                          hasFile ? (waiting ? '…' : (name ?? '')) : emptyLabel,
                           style: theme.textTheme.bodyMedium,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

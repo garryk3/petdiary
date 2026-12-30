@@ -263,6 +263,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                 attachments: locator.get<AttachmentGateway>(),
                 weightRepository: locator.get<WeightRepository>(),
                 healthRepository: locator.get<HealthRecordRepository>(),
+                documentRepository: locator.get<DocumentRepository>(),
               ),
             ),
           ),
@@ -280,6 +281,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                   attachments: locator.get<AttachmentGateway>(),
                   weightRepository: locator.get<WeightRepository>(),
                   healthRepository: locator.get<HealthRecordRepository>(),
+                  documentRepository: locator.get<DocumentRepository>(),
                 ),
               );
             },

@@ -123,6 +123,11 @@
   кормления, процедур/вложений; обновление `docs/architecture/data_schema.md`,
   `docs/architecture/navigation_and_screens.md`, `DESIGN.md` при необходимости; формат,
   анализаторы, `flutter test`, `flutter build apk --release`.
+- **Долг после ревью 0.2.0:** `AnalyticsViewModel` грузит все вхождения/процедуры
+  через `watchAll()` — нужны выборки по диапазону (skipped за период, planned с
+  `scheduled_at >= now`); правило «последнего веса» дублируется в `HomeViewModel`,
+  `FeedingViewModel`, `ProceduresTodayViewModel` и `AnalyticsViewModel` — вынести в
+  общий хелпер.
 
 ### 2.1 Локальный e2e-прогон на Linux — [ ] (по запросу владельца)
 
