@@ -209,4 +209,53 @@ void main() {
     expect(tester.takeException(), isNull);
     await _dispose(tester, locator);
   });
+  testWidgets(
+    'диалог периода на 411dp/1.3: пресеты не обрезаются, заголовок крупный',
+    (tester) async {
+      tester.view.physicalSize = const Size(411, 891);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+      final locator = await buildTestLocator();
+      final petId = await locator.get<PetRepository>().create(
+        name: 'Рекс',
+        breed: '',
+        weightGrams: 12000,
+        notes: '',
+        emoji: '🐶',
+      );
+      await locator.get<DiaryEntryRepository>().create(
+        petId: petId,
+        kind: DiaryEntryKind.walk,
+        title: 'Утренняя прогулка',
+        notes: '',
+        occurredAt: DateTime.now(),
+      );
+
+      await tester.pumpWidget(PetDiaryApp(locator: locator));
+      await _settle(tester);
+      await tester.tap(find.bySemanticsLabel('Дневник').first);
+      await _settle(tester);
+      await tester.tap(find.byType(AppPeriodField));
+      await _settle(tester);
+
+      expect(find.text('Месяц'), findsOneWidget);
+      expect(find.text('Год'), findsOneWidget);
+      expect(find.text('Всё время'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final month = tester.getRect(
+        find.ancestor(of: find.text('Месяц'), matching: find.byType(AppButton)),
+      );
+      final year = tester.getRect(
+        find.ancestor(of: find.text('Год'), matching: find.byType(AppButton)),
+      );
+      expect(month.bottom, lessThanOrEqualTo(year.top));
+
+      await _dispose(tester, locator);
+    },
+  );
 }

@@ -148,7 +148,10 @@ class _PeriodDialogState extends State<_PeriodDialog> {
     final l10n = AppLocalizations.of(context);
     const formatter = DateFormatter();
     return AppDialog(
-      title: AppText(l10n.periodDialogTitle),
+      title: AppText(
+        l10n.periodDialogTitle,
+        style: AppTheme.of(context).textTheme.titleLarge,
+      ),
       scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -176,7 +179,8 @@ class _PeriodDialogState extends State<_PeriodDialog> {
                       _applyPreset(_allPreset, AppPeriodPreset.all),
                 ),
               ];
-              if (constraints.maxWidth < 300) {
+              final scaled = MediaQuery.textScalerOf(context).scale(1) > 1.15;
+              if (constraints.maxWidth < 300 || scaled) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
