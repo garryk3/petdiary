@@ -170,6 +170,57 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryFilterPet => 'Питомец';
 
   @override
+  String get diarySearchLabel => 'Поиск';
+
+  @override
+  String get diarySearchHint => 'Заголовок или заметка';
+
+  @override
+  String get diarySearchClear => 'Очистить поиск';
+
+  @override
+  String get diaryKindFilterLabel => 'Вид записи';
+
+  @override
+  String get diaryKindFilterAll => 'Все виды';
+
+  @override
+  String get diaryPeriodAll => 'Всё время';
+
+  @override
+  String get diaryPeriodToday => 'Сегодня';
+
+  @override
+  String get diaryPeriodWeek => '7 дней';
+
+  @override
+  String get diaryPeriodMonth => '30 дней';
+
+  @override
+  String get diaryPeriodCustom => 'Период';
+
+  @override
+  String get diaryDateFrom => 'С';
+
+  @override
+  String get diaryDateTo => 'По';
+
+  @override
+  String get diaryDatePlaceholder => 'Выберите дату';
+
+  @override
+  String get diaryFiltersReset => 'Сбросить';
+
+  @override
+  String get diaryNothingFoundTitle => 'Ничего не найдено';
+
+  @override
+  String get diaryNothingFoundMessage => 'Измените фильтры или сбросьте их.';
+
+  @override
+  String get diaryFiltersResetAction => 'Сбросить фильтры';
+
+  @override
   String get diaryKindLabel => 'Тип записи';
 
   @override
