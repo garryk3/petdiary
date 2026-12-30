@@ -7,6 +7,7 @@ import 'package:petdiary/core/features/home/ui/home_view_model.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/notifications/ui/notification_bell.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
+import 'package:petdiary/core/features/procedures/ui/missed_procedures_section.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_section.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_view_model.dart';
 import 'package:petdiary/core/media/attachment_service.dart';
@@ -166,6 +167,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               ProceduresTodaySection(viewModel: _todayViewModel),
+              const SizedBox(height: AppSpacing.md),
+              MissedProceduresSection(viewModel: _todayViewModel),
               const SizedBox(height: AppSpacing.md),
               _upcomingProceduresSection(context, l10n),
               const SizedBox(height: AppSpacing.md),

@@ -60,6 +60,8 @@ class ProceduresTodayViewModel {
   final DateTime Function() _clock;
 
   final Signal<List<ProcedureOccurrence>> occurrences = signal(const []);
+  final Signal<List<ProcedureOccurrence>> overdueOccurrences = signal(const []);
+  final Signal<int> missedLimit = signal(missedPageSize);
   final Signal<Map<int, Procedure>> procedures = signal(const {});
   final Signal<Map<int, ProcedureCategory>> categories = signal(const {});
   final Signal<Map<int, Pet>> pets = signal(const {});
@@ -69,12 +71,14 @@ class ProceduresTodayViewModel {
   final Signal<bool> failed = signal(false);
 
   StreamSubscription<List<ProcedureOccurrence>>? _occurrencesSub;
+  StreamSubscription<List<ProcedureOccurrence>>? _overdueSub;
   StreamSubscription<List<Procedure>>? _proceduresSub;
   StreamSubscription<List<ProcedureCategory>>? _categoriesSub;
   StreamSubscription<List<Pet>>? _petsSub;
   StreamSubscription<List<WeightEntry>>? _weightsSub;
   StreamSubscription<List<FeedingPlan>>? _plansSub;
-  int _initialPending = 6;
+  static const int missedPageSize = 5;
+  int _initialPending = 7;
   bool _disposed = false;
 
   LocalDate get today => LocalDate.fromDateTime(_clock());
@@ -82,12 +86,14 @@ class ProceduresTodayViewModel {
   void init() {
     _disposed = false;
     _occurrencesSub?.cancel();
+    _overdueSub?.cancel();
     _proceduresSub?.cancel();
     _categoriesSub?.cancel();
     _petsSub?.cancel();
     _weightsSub?.cancel();
     _plansSub?.cancel();
-    _initialPending = 6;
+    _initialPending = 7;
+    missedLimit.value = missedPageSize;
     loading.value = true;
     failed.value = false;
     final now = _clock();
@@ -101,6 +107,13 @@ class ProceduresTodayViewModel {
           occurrences.value = list;
           _markLoaded();
         }, onError: _onError);
+    _overdueSub = occurrenceRepository.watchOverduePlanned(dayStart).listen((
+      list,
+    ) {
+      if (_disposed) return;
+      overdueOccurrences.value = list;
+      _markLoaded();
+    }, onError: _onError);
     _proceduresSub = procedureRepository.watchAll().listen((list) {
       if (_disposed) return;
       procedures.value = {for (final p in list) p.id: p};
@@ -147,9 +160,15 @@ class ProceduresTodayViewModel {
     return procedure.petId == null || procedure.petId == id;
   }
 
-  List<TodayProcedureItem> _items([bool Function(Procedure)? filter]) {
+  List<TodayProcedureItem> _items([bool Function(Procedure)? filter]) =>
+      _itemsFrom(occurrences.value, filter);
+
+  List<TodayProcedureItem> _itemsFrom(
+    List<ProcedureOccurrence> source, [
+    bool Function(Procedure)? filter,
+  ]) {
     final result = <TodayProcedureItem>[];
-    for (final occ in occurrences.value) {
+    for (final occ in source) {
       final procedure = procedures.value[occ.procedureId];
       if (procedure == null) continue;
       if (!procedure.active && occ.isPlanned) continue;
@@ -200,6 +219,41 @@ class ProceduresTodayViewModel {
       );
       return date.compareTo(current) > 0 && date.compareTo(last) <= 0;
     }).toList();
+  }
+
+  /// Просроченные запланированные вхождения активного питомца (дата строго
+  /// раньше сегодня), свежие сверху; для повторяющихся процедур — каждая
+  /// пропущенная дата отдельно.
+  List<TodayProcedureItem> get missedItems {
+    final current = today;
+    final result = _itemsFrom(overdueOccurrences.value).where((item) {
+      if (!item.occurrence.isPlanned) return false;
+      final date = LocalDate.fromDateTime(
+        item.occurrence.scheduledAt.toLocal(),
+      );
+      return date.compareTo(current) < 0;
+    }).toList();
+    result.sort((a, b) {
+      final byDate = b.occurrence.scheduledAt.compareTo(
+        a.occurrence.scheduledAt,
+      );
+      return byDate != 0 ? byDate : b.occurrence.id.compareTo(a.occurrence.id);
+    });
+    return result;
+  }
+
+  /// Видимая страница пропущенных процедур (по 5, «Показать ещё»).
+  List<TodayProcedureItem> get visibleMissedItems {
+    final items = missedItems;
+    final limit = missedLimit.value;
+    return items.length <= limit ? items : items.sublist(0, limit);
+  }
+
+  bool get hasMoreMissed => missedItems.length > missedLimit.value;
+
+  void loadMoreMissed() {
+    if (!hasMoreMissed) return;
+    missedLimit.value = missedLimit.value + missedPageSize;
   }
 
   /// Предлагаемое количество грамм для кормления из плана/нормы.
@@ -309,12 +363,14 @@ class ProceduresTodayViewModel {
   void dispose() {
     _disposed = true;
     unawaited(_occurrencesSub?.cancel());
+    unawaited(_overdueSub?.cancel());
     unawaited(_proceduresSub?.cancel());
     unawaited(_categoriesSub?.cancel());
     unawaited(_petsSub?.cancel());
     unawaited(_weightsSub?.cancel());
     unawaited(_plansSub?.cancel());
     _occurrencesSub = null;
+    _overdueSub = null;
     _proceduresSub = null;
     _categoriesSub = null;
     _petsSub = null;

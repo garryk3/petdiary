@@ -2425,6 +2425,14 @@
   "@proceduresTodayEmpty": {
     "description": "proceduresTodayEmpty"
   },
+  "missedProceduresSection": "Пропущенные процедуры",
+  "@missedProceduresSection": {
+    "description": "missedProceduresSection"
+  },
+  "missedProceduresLoadMore": "Показать ещё",
+  "@missedProceduresLoadMore": {
+    "description": "missedProceduresLoadMore"
+  },
   "notificationsProcedureCreated": "Создана процедура: {title}",
   "@notificationsProcedureCreated": {
     "description": "notificationsProcedureCreated",
