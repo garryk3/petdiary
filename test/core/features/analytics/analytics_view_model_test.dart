@@ -301,6 +301,70 @@ void main() {
     expect(vm.filteredWeights, hasLength(3));
   });
 
+  test(
+    'график веса агрегирует по дням/месяцам/годам и имеет fallback',
+    () async {
+      final petId = await createPet('Рекс');
+      await weightRepository.create(
+        petId: petId,
+        measuredOn: const LocalDate(2024, 3, 1),
+        weightGrams: 10000,
+        note: '',
+      );
+      await weightRepository.create(
+        petId: petId,
+        measuredOn: const LocalDate(2024, 9, 1),
+        weightGrams: 11000,
+        note: '',
+      );
+      await weightRepository.create(
+        petId: petId,
+        measuredOn: const LocalDate(2026, 12, 1),
+        weightGrams: 12000,
+        note: '',
+      );
+      vm.init();
+      await _waitFor(
+        () =>
+            !vm.loading.value &&
+            vm.activePetId == petId &&
+            vm.allWeights.length == 3,
+      );
+
+      // Неделя: взвешиваний в периоде нет — fallback на всю историю по годам.
+      vm.setPeriod(AnalyticsPeriod.week);
+      expect(vm.weightChartUsesFullHistoryFallback, isTrue);
+      expect(vm.weightChartHasEnoughData, isTrue);
+      expect(vm.weightChartData.granularity.name, 'year');
+      expect(vm.weightChartData.points, hasLength(2));
+      expect(vm.weightChartData.measurementCount, 3);
+
+      // Всё время: история охватывает больше 730 дней — по годам.
+      vm.setPeriod(AnalyticsPeriod.all);
+      expect(vm.weightChartUsesFullHistoryFallback, isFalse);
+      expect(vm.weightChartData.granularity.name, 'year');
+      expect(vm.weightChartData.points.map((point) => point.bucketStart), [
+        const LocalDate(2024, 1, 1),
+        const LocalDate(2026, 1, 1),
+      ]);
+
+      // Два взвешивания в одном месяце — одна корзина месяца.
+      await weightRepository.create(
+        petId: petId,
+        measuredOn: const LocalDate(2026, 12, 20),
+        weightGrams: 12100,
+        note: '',
+      );
+      vm.setPeriod(AnalyticsPeriod.month);
+      await _waitFor(() => vm.filteredWeights.length == 2);
+      expect(vm.weightChartData.granularity.name, 'day');
+      expect(
+        vm.weightChartData.points.map((point) => point.entry.weightGrams),
+        [12000, 12100],
+      );
+    },
+  );
+
   test('вес берётся из профиля, если взвешиваний ещё нет', () async {
     final petId = await createPet(
       'Рекс',

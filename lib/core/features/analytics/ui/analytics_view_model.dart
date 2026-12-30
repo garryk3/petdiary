@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/analytics/domain/weight_chart_buckets.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
@@ -276,6 +277,49 @@ class AnalyticsViewModel {
         if (entry.measuredOn.compareTo(startDate) >= 0) entry,
     ];
   }
+
+  /// Данные графика веса с агрегацией по дням/месяцам/годам.
+  ///
+  /// Для 7/30 дней — взвешивания периода по дням; для «Всё время» — вся
+  /// история с корзиной по диапазону. Если в периоде меньше 2 взвешиваний,
+  /// но во всей истории их ≥ 2 — не скрываем график, а показываем всю историю.
+  WeightChartData get weightChartData {
+    final all = _activeWeights;
+    final filtered = filteredWeights;
+    final allTime = period.value == AnalyticsPeriod.all;
+    if (!allTime) {
+      if (filtered.length >= 2 || all.length < 2) {
+        return buildWeightChartData(
+          entries: filtered,
+          granularity: WeightChartGranularity.day,
+        );
+      }
+      return buildWeightChartData(
+        entries: all,
+        granularity: chooseWeightChartGranularity(
+          first: all.first.measuredOn,
+          last: all.last.measuredOn,
+          allTime: true,
+        ),
+      );
+    }
+    final granularity = all.isEmpty
+        ? WeightChartGranularity.day
+        : chooseWeightChartGranularity(
+            first: all.first.measuredOn,
+            last: all.last.measuredOn,
+            allTime: true,
+          );
+    return buildWeightChartData(entries: all, granularity: granularity);
+  }
+
+  /// Показан ли график по всей истории из-за нехватки данных в периоде.
+  bool get weightChartUsesFullHistoryFallback {
+    if (period.value == AnalyticsPeriod.all) return false;
+    return filteredWeights.length < 2 && allWeights.length >= 2;
+  }
+
+  bool get weightChartHasEnoughData => weightChartData.measurementCount >= 2;
 
   int? get latestWeightGrams {
     final active = _activeWeights;

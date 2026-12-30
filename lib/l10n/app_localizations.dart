@@ -2413,6 +2413,40 @@ abstract class AppLocalizations {
   /// **'График веса: {count} измерений, последнее {last}'**
   String weightChartSummary(int count, String last);
 
+  /// weightChartSummaryGranularity
+  ///
+  /// In ru, this message translates to:
+  /// **'График веса ({granularity}): {count} измерений, последнее {last}'**
+  String weightChartSummaryGranularity(
+    String granularity,
+    int count,
+    String last,
+  );
+
+  /// weightChartGranularityDay
+  ///
+  /// In ru, this message translates to:
+  /// **'по дням'**
+  String get weightChartGranularityDay;
+
+  /// weightChartGranularityMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'по месяцам'**
+  String get weightChartGranularityMonth;
+
+  /// weightChartGranularityYear
+  ///
+  /// In ru, this message translates to:
+  /// **'по годам'**
+  String get weightChartGranularityYear;
+
+  /// weightChartFallbackAllHistory
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный период мало взвешиваний — показана вся история'**
+  String get weightChartFallbackAllHistory;
+
   /// weightLatestLabel
   ///
   /// In ru, this message translates to:
