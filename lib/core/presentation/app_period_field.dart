@@ -201,7 +201,7 @@ class _PeriodDialogState extends State<_PeriodDialog> {
           ),
           const SizedBox(height: AppSpacing.md),
           AppDateRangeFields(
-            fromLabel: l10n.diaryDateFrom,
+            fromLabel: l10n.periodDateFrom,
             fromText: formatter.format(_draft.start),
             onFromChanged: (value) {
               final picked = LocalDate.fromDateTime(value);
@@ -209,7 +209,7 @@ class _PeriodDialogState extends State<_PeriodDialog> {
                 _draft = DateRange.between(picked, _draft.end);
               });
             },
-            toLabel: l10n.diaryDateTo,
+            toLabel: l10n.periodDateTo,
             toText: formatter.format(_draft.end),
             onToChanged: (value) {
               final picked = LocalDate.fromDateTime(value);

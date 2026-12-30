@@ -233,13 +233,13 @@
   "@diaryKindFilterAll": {
     "description": "diaryKindFilterAll"
   },
-  "diaryDateFrom": "С",
-  "@diaryDateFrom": {
-    "description": "diaryDateFrom"
+  "periodDateFrom": "С",
+  "@periodDateFrom": {
+    "description": "periodDateFrom"
   },
-  "diaryDateTo": "По",
-  "@diaryDateTo": {
-    "description": "diaryDateTo"
+  "periodDateTo": "По",
+  "@periodDateTo": {
+    "description": "periodDateTo"
   },
   "diaryFiltersReset": "Сбросить",
   "@diaryFiltersReset": {

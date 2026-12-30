@@ -185,10 +185,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryKindFilterAll => 'Все виды';
 
   @override
-  String get diaryDateFrom => 'С';
+  String get periodDateFrom => 'С';
 
   @override
-  String get diaryDateTo => 'По';
+  String get periodDateTo => 'По';
 
   @override
   String get diaryFiltersReset => 'Сбросить';

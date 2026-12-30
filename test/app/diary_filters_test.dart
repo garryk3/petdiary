@@ -52,7 +52,7 @@ void main() {
       kind: DiaryEntryKind.feeding,
       title: 'Корм вечером',
       notes: 'утро',
-      occurredAt: now.subtract(const Duration(days: 1)),
+      occurredAt: DateTime(now.year, now.month, now.day),
     );
     await diary.create(
       petId: petId,

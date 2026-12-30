@@ -433,17 +433,17 @@ abstract class AppLocalizations {
   /// **'Все виды'**
   String get diaryKindFilterAll;
 
-  /// diaryDateFrom
+  /// periodDateFrom
   ///
   /// In ru, this message translates to:
   /// **'С'**
-  String get diaryDateFrom;
+  String get periodDateFrom;
 
-  /// diaryDateTo
+  /// periodDateTo
   ///
   /// In ru, this message translates to:
   /// **'По'**
-  String get diaryDateTo;
+  String get periodDateTo;
 
   /// diaryFiltersReset
   ///

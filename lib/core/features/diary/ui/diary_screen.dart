@@ -180,6 +180,17 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     range: selection.range,
                   ),
                 ),
+                if (vm.hasActiveFilters && entries.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: AppButton(
+                      label: l10n.diaryFiltersResetAction,
+                      variant: AppButtonVariant.text,
+                      onPressed: _resetFilters,
+                    ),
+                  ),
+                ],
               ],
             ),
           );
