@@ -235,6 +235,47 @@ void main() {
     expect(vm.diaryRegularityPercent, 14);
   });
 
+  test('график веса использует всю историю независимо от периода', () async {
+    final petId = await createPet('Рекс');
+    await weightRepository.create(
+      petId: petId,
+      measuredOn: const LocalDate(2026, 12, 1),
+      weightGrams: 12000,
+      note: '',
+    );
+    await weightRepository.create(
+      petId: petId,
+      measuredOn: const LocalDate(2026, 12, 10),
+      weightGrams: 12100,
+      note: '',
+    );
+    await weightRepository.create(
+      petId: petId,
+      measuredOn: const LocalDate(2026, 12, 20),
+      weightGrams: 12200,
+      note: '',
+    );
+
+    vm.init();
+    await _waitFor(
+      () =>
+          !vm.loading.value &&
+          vm.activePetId == petId &&
+          vm.allWeights.length == 3,
+    );
+
+    expect(vm.allWeights.map((entry) => entry.weightGrams), [
+      12000,
+      12100,
+      12200,
+    ]);
+    vm.setPeriod(AnalyticsPeriod.week);
+    expect(vm.filteredWeights, isEmpty);
+    expect(vm.allWeights, hasLength(3));
+    vm.setPeriod(AnalyticsPeriod.month);
+    expect(vm.filteredWeights, hasLength(3));
+  });
+
   test('вес берётся из профиля, если взвешиваний ещё нет', () async {
     final petId = await createPet(
       'Рекс',
