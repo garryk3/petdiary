@@ -14,6 +14,8 @@ abstract interface class FeedingRepository {
     int? packageWeightGrams,
     required FeedingActivityLevel activityLevel,
     int? manualNormGramsPerDay,
+    int mealsPerDay = 1,
+    List<int> portionGrams = const [],
     required String notes,
   });
 

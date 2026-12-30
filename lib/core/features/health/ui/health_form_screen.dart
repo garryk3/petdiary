@@ -48,10 +48,14 @@ class _HealthFormScreenState extends State<HealthFormScreen> {
     if (!mounted) return;
     final existing = _viewModel.existing.value;
     final pets = _viewModel.pets.value;
-    _petId ??=
-        existing?.petId ??
-        _viewModel.initialPetId ??
-        (pets.isNotEmpty ? pets.first.id : null);
+    if (existing != null) {
+      _petId = existing.petId;
+    } else {
+      final initial = _viewModel.initialPetId;
+      _petId ??= initial != null && pets.any((p) => p.id == initial)
+          ? initial
+          : (pets.isNotEmpty ? pets.first.id : null);
+    }
     if (existing != null) {
       _kind = existing.kind;
       _title.text = existing.title;

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
+import 'package:petdiary/core/features/procedures/domain/procedure_category.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_occurrence.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
@@ -9,6 +10,15 @@ import 'package:petdiary/core/presentation/procedure_category_icons.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
+
+/// Введённые при выполнении процедуры данные.
+final class _DoneInput {
+  const _DoneInput({this.note, this.durationMinutes, this.amountGrams});
+
+  final String? note;
+  final int? durationMinutes;
+  final int? amountGrams;
+}
 
 /// Блок «Процедуры на сегодня» с отметкой выполнения/пропуска в один тап.
 class ProceduresTodaySection extends StatefulWidget {
@@ -147,43 +157,139 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
 
   Future<void> _markDone(TodayProcedureItem item) async {
     final l10n = AppLocalizations.of(context);
-    String? note;
-    if (item.procedure.requiresData) {
-      final controller = TextEditingController();
-      note = await showAppDialog<String?>(
-        context: context,
-        builder: (context) => AppDialog(
-          title: AppText(
-            l10n.procedureDoneDialogTitle,
-            style: AppTheme.of(context).textTheme.titleLarge,
-          ),
-          content: AppTextField(
-            label: l10n.procedureDoneNoteLabel,
-            controller: controller,
-            maxLines: 2,
-          ),
-          actions: [
-            AppButton(
-              label: l10n.commonCancel,
-              variant: AppButtonVariant.text,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            AppButton(
-              label: l10n.procedureDoneConfirm,
-              onPressed: () =>
-                  Navigator.of(context).pop(controller.text.trim()),
-            ),
-          ],
-        ),
+    final kind = item.category.kind;
+    final needsDuration = kind == ProcedureCategoryKind.walk;
+    final needsGrams = kind == ProcedureCategoryKind.feeding;
+    _DoneInput input;
+    if (needsDuration || needsGrams || item.procedure.requiresData) {
+      final result = await _askDoneInput(
+        l10n,
+        needsDuration: needsDuration,
+        needsGrams: needsGrams,
+        needsNote: item.procedure.requiresData || needsDuration || needsGrams,
+        initialGrams: needsGrams
+            ? _viewModel.suggestedPortionGrams(item)
+            : null,
       );
-      controller.dispose();
-      if (note == null) return;
+      if (result == null) return;
+      input = result;
+    } else {
+      input = const _DoneInput();
     }
     if (!mounted) return;
     await _viewModel.markDone(
       item,
-      note: note,
+      note: input.note,
+      durationMinutes: input.durationMinutes,
+      amountGrams: input.amountGrams,
       notificationBody: l10n.procedureNotificationBody,
     );
+  }
+
+  Future<_DoneInput?> _askDoneInput(
+    AppLocalizations l10n, {
+    required bool needsDuration,
+    required bool needsGrams,
+    required bool needsNote,
+    required int? initialGrams,
+  }) async {
+    final durationController = TextEditingController();
+    final gramsController = TextEditingController(
+      text: initialGrams?.toString() ?? '',
+    );
+    final noteController = TextEditingController();
+    var durationInvalid = false;
+    var gramsInvalid = false;
+    final result = await showAppDialog<_DoneInput>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          final theme = AppTheme.of(dialogContext);
+          return AppDialog(
+            title: AppText(
+              l10n.procedureDoneDialogTitle,
+              style: theme.textTheme.titleLarge,
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (needsDuration) ...[
+                  AppTextField(
+                    label: l10n.procedureDoneDurationLabel,
+                    controller: durationController,
+                    keyboardType: TextInputType.number,
+                    errorText: durationInvalid
+                        ? l10n.procedureDoneDurationInvalid
+                        : null,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                if (needsGrams) ...[
+                  AppTextField(
+                    label: l10n.procedureDoneGramsLabel,
+                    controller: gramsController,
+                    keyboardType: TextInputType.number,
+                    errorText: gramsInvalid
+                        ? l10n.procedureDoneGramsInvalid
+                        : null,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                if (needsNote)
+                  AppTextField(
+                    label: l10n.procedureDoneNoteLabel,
+                    controller: noteController,
+                    maxLines: 2,
+                  ),
+              ],
+            ),
+            actions: [
+              AppButton(
+                label: l10n.commonCancel,
+                variant: AppButtonVariant.text,
+                onPressed: () => Navigator.of(dialogContext).pop(),
+              ),
+              AppButton(
+                label: l10n.procedureDoneConfirm,
+                onPressed: () {
+                  int? minutes;
+                  int? grams;
+                  var valid = true;
+                  if (needsDuration) {
+                    minutes = int.tryParse(durationController.text.trim());
+                    durationInvalid =
+                        minutes == null || minutes <= 0 || minutes > 1440;
+                    if (durationInvalid) valid = false;
+                  }
+                  if (needsGrams) {
+                    grams = int.tryParse(gramsController.text.trim());
+                    gramsInvalid = grams == null || grams <= 0 || grams > 10000;
+                    if (gramsInvalid) valid = false;
+                  }
+                  if (!valid) {
+                    setDialogState(() {});
+                    return;
+                  }
+                  Navigator.of(dialogContext).pop(
+                    _DoneInput(
+                      note: needsNote && noteController.text.trim().isNotEmpty
+                          ? noteController.text.trim()
+                          : null,
+                      durationMinutes: minutes,
+                      amountGrams: grams,
+                    ),
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    durationController.dispose();
+    gramsController.dispose();
+    noteController.dispose();
+    return result;
   }
 }

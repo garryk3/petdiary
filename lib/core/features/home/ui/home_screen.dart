@@ -4,16 +4,16 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/features/home/ui/home_view_model.dart';
-import 'package:petdiary/core/features/health/domain/health_record.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/notifications/ui/notification_bell.dart';
+import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_section.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_view_model.dart';
-import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/media/attachment_service.dart';
 import 'package:petdiary/core/presentation/attachment_preview.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
 import 'package:petdiary/core/presentation/labels.dart';
+import 'package:petdiary/core/presentation/procedure_category_icons.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
@@ -128,38 +128,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: AppCard(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final columns = constraints.maxWidth >= 560 ? 3 : 2;
+                      const columns = 2;
                       final width =
                           (constraints.maxWidth -
                               AppSpacing.sm * (columns - 1)) /
                           columns;
-                      final items = <Widget>[
-                        _metric(
-                          context,
-                          width: width,
-                          icon: shadcn.LucideIcons.bookHeart,
-                          label: l10n.homeEntriesToday,
-                          value: '${vm.todayEntries.length}',
-                        ),
-                        _metric(
-                          context,
-                          width: width,
-                          icon: shadcn.LucideIcons.footprints,
-                          label: l10n.homeWalksToday,
-                          value: '${vm.walksToday}',
-                        ),
-                        _metric(
-                          context,
-                          width: width,
-                          icon: shadcn.LucideIcons.pawPrint,
-                          label: l10n.homePetsCount,
-                          value: '${vm.pets.value.length}',
-                        ),
-                      ];
                       return Wrap(
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.sm,
-                        children: items,
+                        children: [
+                          _metric(
+                            context,
+                            width: width,
+                            icon: shadcn.LucideIcons.bookHeart,
+                            label: l10n.homeEntriesToday,
+                            value: '${vm.todayEntries.length}',
+                          ),
+                          _metric(
+                            context,
+                            width: width,
+                            icon: shadcn.LucideIcons.footprints,
+                            label: l10n.homeWalksToday,
+                            value: '${vm.walksToday}',
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -168,39 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: AppSpacing.md),
               ProceduresTodaySection(viewModel: widget.todayViewModel),
               const SizedBox(height: AppSpacing.md),
-              AppSection(
-                header: l10n.homeUpcomingProcedures,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: vm.upcomingProcedures.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.homeNoProcedures),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (
-                              var i = 0;
-                              i < vm.upcomingProcedures.length;
-                              i++
-                            ) ...[
-                              if (i > 0)
-                                const AppDivider(
-                                  indent: AppSpacing.md,
-                                  endIndent: AppSpacing.md,
-                                ),
-                              _procedureTile(
-                                context,
-                                l10n,
-                                vm,
-                                vm.upcomingProcedures[i],
-                              ),
-                            ],
-                          ],
-                        ),
-                ),
-              ),
+              _upcomingProceduresSection(context, l10n),
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.homeCareSection,
@@ -289,6 +249,62 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _upcomingProceduresSection(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) => SignalBuilder(
+    builder: (context) {
+      final items = widget.todayViewModel.upcomingItems;
+      final formatter = const DateFormatter();
+      return AppSection(
+        header: l10n.homeUpcomingProcedures,
+        child: AppCard(
+          padding: EdgeInsets.zero,
+          child: items.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: AppText(l10n.homeUpcomingProceduresEmpty),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < items.length; i++) ...[
+                      if (i > 0)
+                        const AppDivider(
+                          indent: AppSpacing.md,
+                          endIndent: AppSpacing.md,
+                        ),
+                      AppListTile(
+                        title: items[i].procedure.title,
+                        subtitle: [
+                          formatter.formatDateTime(
+                            items[i].occurrence.scheduledAt,
+                          ),
+                          items[i].category.name,
+                          if (items[i].pet != null)
+                            '${items[i].pet!.emoji} ${items[i].pet!.name}',
+                        ].join(' · '),
+                        leading: AppIcon(
+                          ProcedureCategoryIcons.iconFor(
+                            items[i].category.iconKey,
+                          ),
+                          color: AppTheme.of(context).colorScheme.primary,
+                        ),
+                        trailing: const AppIcon(
+                          shadcn.LucideIcons.chevronRight,
+                        ),
+                        onTap: () => context.push(
+                          AppRoutes.procedureEditPath(items[i].procedure.id),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+        ),
+      );
+    },
+  );
+
   String _feedingSubtitle(AppLocalizations l10n, HomeViewModel vm) {
     final norm = vm.feedingNormForPrimary;
     if (norm?.gramsPerDay != null) {
@@ -311,6 +327,24 @@ class _HomeScreenState extends State<HomeScreen> {
     final name = pet?.name;
     final emoji = pet?.emoji ?? '🐾';
     final birthday = pet != null && vm.isBirthdayToday(pet);
+    final pets = vm.allPets;
+    final String subtitle;
+    if (pet == null) {
+      subtitle = l10n.homeSubtitle;
+    } else {
+      final birth = pet.birthDate;
+      final age = petAgeLabel(
+        l10n,
+        birth == null ? null : DateTime(birth.year, birth.month, birth.day),
+        vm.now,
+      );
+      final weightGrams = vm.latestWeightGramsForPrimary;
+      final weight = weightGrams == null
+          ? l10n.petWeightUnknown
+          : l10n.petWeightValue(formatKgFromGrams(weightGrams));
+      final meta = l10n.homePetMeta(age, weight);
+      subtitle = birthday ? '$meta · ${l10n.petBirthdayToday}' : meta;
+    }
     return AppCard(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -333,12 +367,54 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: theme.textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.xxs),
-                AppText(
-                  birthday ? l10n.petBirthdayToday : l10n.homeSubtitle,
-                  style: theme.textTheme.bodyMedium,
-                ),
+                AppText(subtitle, style: theme.textTheme.bodyMedium),
               ],
             ),
+          ),
+          if (pets.length > 1)
+            AppIconButton(
+              icon: shadcn.LucideIcons.arrowUpDown,
+              tooltip: l10n.homeSwitchPetTooltip,
+              onPressed: () => _showPetPicker(l10n, vm),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showPetPicker(AppLocalizations l10n, HomeViewModel vm) async {
+    await showAppDialog<void>(
+      context: context,
+      builder: (dialogContext) => AppDialog(
+        title: AppText(
+          l10n.homeSwitchPetTitle,
+          style: AppTheme.of(dialogContext).textTheme.titleLarge,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final pet in vm.allPets)
+              AppListTile(
+                title: '${pet.emoji} ${pet.name}',
+                trailing: pet.id == vm.activePetId
+                    ? AppIcon(
+                        shadcn.LucideIcons.check,
+                        color: AppTheme.of(dialogContext).colorScheme.primary,
+                      )
+                    : null,
+                onTap: () {
+                  vm.selectPet(pet.id);
+                  Navigator.of(dialogContext).pop();
+                },
+              ),
+          ],
+        ),
+        actions: [
+          AppButton(
+            label: l10n.commonCancel,
+            variant: AppButtonVariant.text,
+            onPressed: () => Navigator.of(dialogContext).pop(),
           ),
         ],
       ),
@@ -355,50 +431,6 @@ class _HomeScreenState extends State<HomeScreen> {
     width: width,
     child: AppMetric(icon: icon, label: label, value: value),
   );
-
-  Widget _procedureTile(
-    BuildContext context,
-    AppLocalizations l10n,
-    HomeViewModel vm,
-    HealthRecord record,
-  ) {
-    final theme = AppTheme.of(context);
-    final pet = vm.pets.value.where((p) => p.id == record.petId).firstOrNull;
-    final status = record.statusOn(vm.today);
-    final tone = switch (status) {
-      HealthStatus.overdue => AppStatusTone.error,
-      HealthStatus.dueSoon => AppStatusTone.warning,
-      HealthStatus.upcoming => AppStatusTone.neutral,
-      HealthStatus.done => AppStatusTone.success,
-    };
-    final statusLabel = switch (status) {
-      HealthStatus.overdue => l10n.healthStatusOverdue,
-      HealthStatus.dueSoon => l10n.healthStatusDueSoon,
-      HealthStatus.upcoming => l10n.healthStatusUpcoming,
-      HealthStatus.done => l10n.healthStatusDone,
-    };
-    return AppListTile(
-      title: record.title,
-      subtitle: [
-        if (pet != null) '${pet.emoji} ${pet.name}',
-        if (record.nextDate != null)
-          l10n.healthNextDateValue(
-            const DateFormatter().format(record.nextDate!),
-          ),
-      ].join(' · '),
-      leading: AppIcon(
-        shadcn.LucideIcons.syringe,
-        color: theme.colorScheme.primary,
-      ),
-      trailing: AppText(
-        statusLabel,
-        style: theme.textTheme.labelMedium.copyWith(
-          color: resolveStatusToneColor(context, tone),
-        ),
-      ),
-      onTap: () => context.push(AppRoutes.healthEditPath(record.id)),
-    );
-  }
 
   Widget _entryTile(
     BuildContext context,
@@ -418,7 +450,7 @@ class _HomeScreenState extends State<HomeScreen> {
         diaryKindLabel(l10n, entry.kind),
         date,
       ].join(' · '),
-      leading: AppIcon(shadcn.LucideIcons.bookHeart),
+      leading: const AppIcon(shadcn.LucideIcons.bookHeart),
       trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
       onTap: () => context.push(AppRoutes.entryEditPath(entry.id)),
     );

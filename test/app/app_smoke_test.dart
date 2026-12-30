@@ -65,12 +65,19 @@ void main() {
     await tester.enterText(find.byType(EditableText).first, 'Рекс');
     await _tapSave(tester);
     expect(find.text('Привет, Рекс!'), findsOneWidget);
+    // Даём тосту о создании питомца закрыться, чтобы он не перекрывал
+    // кнопку сохранения в следующей форме.
+    await tester.pump(const Duration(seconds: 5));
+    await _settle(tester);
 
     await tester.tap(find.bySemanticsLabel('Дневник').first);
     await _settle(tester);
     await tester.tap(find.byTooltip('Новая запись'));
     await _settle(tester);
     await _tapSave(tester);
+    final entries = await locator.get<AppDatabase>().diaryDao.all();
+    expect(entries, hasLength(1));
+    expect(entries.single.title, 'Прогулка');
     expect(find.text('Прогулка'), findsWidgets);
     await _dispose(tester, locator);
   });

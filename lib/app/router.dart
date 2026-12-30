@@ -23,6 +23,7 @@ import 'package:petdiary/core/features/health/ui/health_form_screen.dart';
 import 'package:petdiary/core/features/health/ui/health_form_view_model.dart';
 import 'package:petdiary/core/features/home/ui/home_screen.dart';
 import 'package:petdiary/core/features/home/ui/home_view_model.dart';
+import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/notifications/ui/notifications_screen.dart';
 import 'package:petdiary/core/features/notifications/ui/notifications_view_model.dart';
@@ -99,6 +100,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                         repository: locator.get<DiaryEntryRepository>(),
                         petRepository: locator.get<PetRepository>(),
                         notifications: locator.get<NotificationRepository>(),
+                        initialPetId: _initialPetId(locator, state.uri),
                       ),
                     ),
                   ),
@@ -142,6 +144,9 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                         petRepository: locator.get<PetRepository>(),
                         notifications: locator.get<NotificationRepository>(),
                         scheduler: locator.get<ProcedureScheduler>(),
+                        initialCategoryKey:
+                            state.uri.queryParameters['category'],
+                        initialPetId: _initialPetId(locator, state.uri),
                       ),
                     ),
                   ),
@@ -291,7 +296,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
             notifications: locator.get<NotificationRepository>(),
             scheduler: locator.get<HealthReminderScheduler>(),
             attachments: locator.get<AttachmentGateway>(),
-            initialPetId: AppRoutes.parseId(state.uri.queryParameters['petId']),
+            initialPetId: _initialPetId(locator, state.uri),
           ),
         ),
       ),
@@ -320,6 +325,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
           viewModel: WeightFormViewModel(
             repository: locator.get<WeightRepository>(),
             petRepository: locator.get<PetRepository>(),
+            initialPetId: _initialPetId(locator, state.uri),
           ),
         ),
       ),
@@ -360,6 +366,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
             repository: locator.get<DocumentRepository>(),
             petRepository: locator.get<PetRepository>(),
             attachments: locator.get<AttachmentGateway>(),
+            initialPetId: _initialPetId(locator, state.uri),
           ),
         ),
       ),
@@ -396,6 +403,12 @@ GoRouter buildRouter({required ServiceLocator locator}) {
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),
   );
+}
+
+int? _initialPetId(ServiceLocator locator, Uri uri) {
+  final fromQuery = AppRoutes.parseId(uri.queryParameters['petId']);
+  if (fromQuery != null) return fromQuery;
+  return locator.get<ActivePetController>().activeId;
 }
 
 List<AppNavigationDestination> _destinations(BuildContext context) {

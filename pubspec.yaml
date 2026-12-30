@@ -1,7 +1,7 @@
 name: petdiary
 description: "Дневник питомца — личный дневник по уходу за собакой (offline-first, Android 12+, glfuikit, RU)."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.14.0
@@ -33,6 +33,7 @@ dependencies:
   flutter_local_notifications: ^22.3.0
   timezone: ^0.11.1
   flutter_timezone: ^5.1.0
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -47,3 +48,5 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    - assets/video/splash.mp4

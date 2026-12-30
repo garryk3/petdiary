@@ -76,3 +76,31 @@ String procedureScheduleLabel(AppLocalizations l10n, Procedure procedure) {
       return '$base$suffix';
   }
 }
+
+/// Возраст питомца в годах и месяцах по дате рождения [birthDate].
+String petAgeLabel(AppLocalizations l10n, DateTime? birthDate, DateTime now) {
+  if (birthDate == null) return l10n.petAgeUnknown;
+  final birth = DateTime(birthDate.year, birthDate.month, birthDate.day);
+  final today = DateTime(now.year, now.month, now.day);
+  var months = (today.year - birth.year) * 12 + today.month - birth.month;
+  if (today.day < birth.day) months--;
+  if (months < 0) months = 0;
+  final years = months ~/ 12;
+  final restMonths = months % 12;
+  if (years > 0 && restMonths > 0) {
+    return '${l10n.petAgeYears(years)} ${l10n.petAgeMonths(restMonths)}';
+  }
+  if (years > 0) return l10n.petAgeYears(years);
+  return l10n.petAgeMonths(restMonths);
+}
+
+/// Число с одним знаком после запятой без лишнего «.0».
+String formatDecimal(double value) {
+  final rounded = (value * 10).round() / 10;
+  return rounded == rounded.roundToDouble()
+      ? rounded.toStringAsFixed(0)
+      : rounded.toStringAsFixed(1);
+}
+
+/// Килограммы из граммов с одним знаком после запятой.
+String formatKgFromGrams(int grams) => formatDecimal(grams / 1000);

@@ -1,5 +1,6 @@
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/database/app_database_path.dart';
+import 'package:petdiary/core/database/daos/attachments_dao.dart';
 import 'package:petdiary/core/database/daos/diary_dao.dart';
 import 'package:petdiary/core/database/daos/documents_dao.dart';
 import 'package:petdiary/core/database/daos/feeding_dao.dart';
@@ -30,6 +31,7 @@ import 'package:petdiary/core/features/notifications/data/notification_repositor
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/pets/data/pet_repository_impl.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
 import 'package:petdiary/core/features/pets/ui/pets_view_model.dart';
 import 'package:petdiary/core/features/procedures/data/procedure_category_repository_impl.dart';
 import 'package:petdiary/core/features/procedures/data/procedure_occurrence_repository_impl.dart';
@@ -59,6 +61,7 @@ Future<ServiceLocator> registerCoreServices(
   locator.register<DiaryDao>(db.diaryDao);
   locator.register<NotificationsDao>(db.notificationsDao);
   locator.register<SettingsDao>(db.settingsDao);
+  locator.register<AttachmentsDao>(db.attachmentsDao);
   locator.register<HealthDao>(db.healthDao);
   locator.register<WeightDao>(db.weightDao);
   locator.register<FeedingDao>(db.feedingDao);
@@ -66,7 +69,9 @@ Future<ServiceLocator> registerCoreServices(
   locator.register<ProcedureCategoriesDao>(db.procedureCategoriesDao);
   locator.register<ProceduresDao>(db.proceduresDao);
   locator.register<ProcedureOccurrencesDao>(db.procedureOccurrencesDao);
-  locator.register<AttachmentGateway>(const AttachmentService());
+  locator.register<AttachmentGateway>(
+    AttachmentService(dao: db.attachmentsDao),
+  );
 
   locator.register<SystemNotificationService>(
     notificationService ?? SystemNotificationService(),
@@ -97,6 +102,13 @@ Future<ServiceLocator> registerCoreServices(
       documents: db.documentsDao,
       db: db,
     ),
+  );
+  final activePetController = ActivePetController(
+    repository: locator.get<PetRepository>(),
+  )..init();
+  locator.register<ActivePetController>(
+    activePetController,
+    dispose: (value) => value.dispose(),
   );
   locator.register<HealthRecordRepository>(
     HealthRecordRepositoryImpl(dao: db.healthDao, db: db),
@@ -142,6 +154,7 @@ Future<ServiceLocator> registerCoreServices(
       weightRepository: locator.get<WeightRepository>(),
       feedingRepository: locator.get<FeedingRepository>(),
       documentRepository: locator.get<DocumentRepository>(),
+      activePet: locator.get<ActivePetController>(),
     ),
   );
   locator.registerFactory<ProceduresTodayViewModel>(
@@ -150,6 +163,10 @@ Future<ServiceLocator> registerCoreServices(
       procedureRepository: locator.get<ProcedureRepository>(),
       categoryRepository: locator.get<ProcedureCategoryRepository>(),
       petRepository: locator.get<PetRepository>(),
+      diaryRepository: locator.get<DiaryEntryRepository>(),
+      feedingRepository: locator.get<FeedingRepository>(),
+      weightRepository: locator.get<WeightRepository>(),
+      activePet: locator.get<ActivePetController>(),
       scheduler: locator.get<ProcedureScheduler>(),
     ),
   );
@@ -178,15 +195,20 @@ Future<ServiceLocator> registerCoreServices(
   locator.registerFactory<AnalyticsViewModel>(
     () => AnalyticsViewModel(
       diaryRepository: locator.get<DiaryEntryRepository>(),
-      petRepository: locator.get<PetRepository>(),
+      activePet: locator.get<ActivePetController>(),
+      healthRepository: locator.get<HealthRecordRepository>(),
+      weightRepository: locator.get<WeightRepository>(),
+      feedingRepository: locator.get<FeedingRepository>(),
+      occurrenceRepository: locator.get<ProcedureOccurrenceRepository>(),
+      procedureRepository: locator.get<ProcedureRepository>(),
     ),
   );
   locator.registerFactory<FeedingViewModel>(
     () => FeedingViewModel(
       feedingRepository: locator.get<FeedingRepository>(),
-      petRepository: locator.get<PetRepository>(),
       weightRepository: locator.get<WeightRepository>(),
       diaryRepository: locator.get<DiaryEntryRepository>(),
+      activePet: locator.get<ActivePetController>(),
     ),
   );
   locator.registerFactory<DocumentsViewModel>(

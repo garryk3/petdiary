@@ -15,6 +15,12 @@ class FeedingPlans extends Table {
   TextColumn get activityLevel =>
       text().withDefault(const Constant('normal'))();
   IntColumn get manualNormGramsPerDay => integer().nullable()();
+
+  /// Сколько раз в день кормить.
+  IntColumn get mealsPerDay => integer().withDefault(const Constant(1))();
+
+  /// Размеры разовых порций в граммах JSON `[120, 80]`.
+  TextColumn get portionGramsJson => text().withDefault(const Constant('[]'))();
   TextColumn get notes => text().withDefault(const Constant(''))();
   TextColumn get createdAt => text().map(const UtcTimestampConverter())();
   TextColumn get updatedAt => text().map(const UtcTimestampConverter())();

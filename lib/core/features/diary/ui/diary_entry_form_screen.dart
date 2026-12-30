@@ -28,6 +28,7 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
   final TextEditingController _title = TextEditingController();
   final TextEditingController _notes = TextEditingController();
   final TextEditingController _duration = TextEditingController();
+  final TextEditingController _amount = TextEditingController();
   shadcn.TimeOfDay _time = shadcn.TimeOfDay.now();
   DiaryEntryKind _kind = DiaryEntryKind.walk;
   int? _petId;
@@ -44,12 +45,20 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
     if (!mounted) return;
     final existing = _viewModel.existing.value;
     final pets = _viewModel.pets.value;
-    _petId ??= existing?.petId ?? (pets.isNotEmpty ? pets.first.id : null);
+    if (existing != null) {
+      _petId = existing.petId;
+    } else {
+      final initial = _viewModel.initialPetId;
+      _petId ??= initial != null && pets.any((p) => p.id == initial)
+          ? initial
+          : (pets.isNotEmpty ? pets.first.id : null);
+    }
     if (existing != null) {
       _kind = existing.kind;
       _title.text = existing.title;
       _notes.text = existing.notes;
       _duration.text = existing.durationMinutes?.toString() ?? '';
+      _amount.text = existing.amountGrams?.toString() ?? '';
       final local = existing.occurredAt.toLocal();
       _date = local;
       _time = shadcn.TimeOfDay(hour: local.hour, minute: local.minute);
@@ -72,6 +81,7 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
     _title.dispose();
     _notes.dispose();
     _duration.dispose();
+    _amount.dispose();
     _viewModel.dispose();
     super.dispose();
   }
@@ -92,6 +102,7 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
       title: effectiveTitle,
       notes: _notes.text,
       durationRaw: _duration.text,
+      amountRaw: _amount.text,
       occurredAt: occurredAt,
     );
     if (!mounted) return;
@@ -215,6 +226,15 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
                     keyboardType: TextInputType.number,
                     errorText: vm.durationInvalid.value
                         ? l10n.diaryDurationInvalid
+                        : null,
+                  ),
+                  AppTextField(
+                    label: l10n.diaryAmountLabel,
+                    controller: _amount,
+                    hint: l10n.diaryAmountHint,
+                    keyboardType: TextInputType.number,
+                    errorText: vm.amountInvalid.value
+                        ? l10n.diaryAmountInvalid
                         : null,
                   ),
                   AppTextField(

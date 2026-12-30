@@ -12,6 +12,7 @@ class DiaryEntries extends Table {
   TextColumn get title => text()();
   TextColumn get notes => text().withDefault(const Constant(''))();
   IntColumn get durationMinutes => integer().nullable()();
+  IntColumn get amountGrams => integer().nullable()();
   TextColumn get occurredAt => text().map(const UtcTimestampConverter())();
   TextColumn get createdAt => text().map(const UtcTimestampConverter())();
   TextColumn get updatedAt => text().map(const UtcTimestampConverter())();
