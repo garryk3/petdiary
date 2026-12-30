@@ -31,35 +31,12 @@ class ProceduresTodaySection extends StatefulWidget {
 }
 
 class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
-  late ProceduresTodayViewModel _viewModel = widget.viewModel;
-
-  @override
-  void initState() {
-    super.initState();
-    _viewModel.init();
-  }
-
-  @override
-  void didUpdateWidget(covariant ProceduresTodaySection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.viewModel, widget.viewModel)) {
-      oldWidget.viewModel.dispose();
-      _viewModel = widget.viewModel..init();
-    }
-  }
-
-  @override
-  void dispose() {
-    _viewModel.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SignalBuilder(
       builder: (context) {
-        final vm = _viewModel;
+        final vm = widget.viewModel;
         final items = vm.items;
         final Widget content;
         if (vm.failed.value) {
@@ -179,7 +156,7 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
         needsGrams: needsGrams,
         needsNote: item.procedure.requiresData,
         initialGrams: needsGrams
-            ? _viewModel.suggestedPortionGrams(item)
+            ? widget.viewModel.suggestedPortionGrams(item)
             : null,
       );
       if (result == null) return;
@@ -188,7 +165,7 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
       input = const _DoneInput();
     }
     if (!mounted) return;
-    await _viewModel.markDone(
+    await widget.viewModel.markDone(
       item,
       note: input.note,
       durationMinutes: input.durationMinutes,

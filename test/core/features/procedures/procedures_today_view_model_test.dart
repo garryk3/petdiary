@@ -391,6 +391,13 @@ void main() {
         isTrue,
       );
       expect(vm.upcomingItems, hasLength(3));
+
+      // Повторный init после dispose снова загружает данные (не застревает в
+      // скелетоне при пересоздании блока).
+      vm.dispose();
+      vm.init();
+      await _waitFor(() => !vm.loading.value && vm.items.isNotEmpty);
+      expect(vm.items.map((item) => item.procedure.title), ['Груминг B']);
     },
   );
 }
