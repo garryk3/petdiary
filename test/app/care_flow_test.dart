@@ -54,7 +54,7 @@ void main() {
       await _settle(tester);
       await tester.tap(find.text('Кормление'));
       await _settle(tester);
-      expect(find.text('Норма корма'), findsOneWidget);
+      expect(find.text('План кормления'), findsOneWidget);
 
       await _tapScrolled(
         tester,
@@ -73,7 +73,7 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await _settle(tester);
-      expect(find.text('Норма корма'), findsOneWidget);
+      expect(find.text('План кормления'), findsOneWidget);
 
       await _dispose(tester, locator);
     },
