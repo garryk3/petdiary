@@ -80,6 +80,7 @@ class ProceduresTodayViewModel {
   LocalDate get today => LocalDate.fromDateTime(_clock());
 
   void init() {
+    _disposed = false;
     _occurrencesSub?.cancel();
     _proceduresSub?.cancel();
     _categoriesSub?.cancel();
