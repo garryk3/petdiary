@@ -612,6 +612,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsThemeDark => 'Тёмная';
 
   @override
+  String get settingsSkipSplashLabel => 'Пропускать видеозаставку';
+
+  @override
   String get settingsNotificationsSection => 'Уведомления';
 
   @override

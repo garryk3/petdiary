@@ -1219,6 +1219,12 @@ abstract class AppLocalizations {
   /// **'Тёмная'**
   String get settingsThemeDark;
 
+  /// settingsSkipSplashLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропускать видеозаставку'**
+  String get settingsSkipSplashLabel;
+
   /// settingsNotificationsSection
   ///
   /// In ru, this message translates to:
