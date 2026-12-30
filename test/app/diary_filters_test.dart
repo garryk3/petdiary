@@ -69,6 +69,7 @@ void main() {
     expect(find.text('Утренняя прогулка'), findsOneWidget);
     expect(find.text('Корм вечером'), findsOneWidget);
     expect(find.text('Таблетка'), findsOneWidget);
+    expect(find.text('Все виды'), findsOneWidget);
 
     final search = find.descendant(
       of: find.byType(AppSearchField),

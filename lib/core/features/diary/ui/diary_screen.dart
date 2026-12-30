@@ -136,6 +136,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     AppSelect<DiaryEntryKind?>(
                       label: l10n.diaryKindFilterLabel,
                       value: vm.filterKind.value,
+                      hint: l10n.diaryKindFilterAll,
                       items: [
                         AppSelectItem<DiaryEntryKind?>(
                           value: null,
