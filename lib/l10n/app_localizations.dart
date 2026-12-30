@@ -1549,6 +1549,54 @@ abstract class AppLocalizations {
   /// **'Записей о симптомах и визитах нет'**
   String get healthSymptomsEmpty;
 
+  /// medicationHistoryTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'История лекарств'**
+  String get medicationHistoryTitle;
+
+  /// medicationHistoryAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё время'**
+  String get medicationHistoryAll;
+
+  /// medicationHistoryPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get medicationHistoryPeriod;
+
+  /// medicationHistoryFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get medicationHistoryFrom;
+
+  /// medicationHistoryTo
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get medicationHistoryTo;
+
+  /// medicationHistoryDatePlaceholder
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату'**
+  String get medicationHistoryDatePlaceholder;
+
+  /// medicationHistoryEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о приёме лекарств пока нет'**
+  String get medicationHistoryEmpty;
+
+  /// medicationHistoryEmptyPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный период записей нет'**
+  String get medicationHistoryEmptyPeriod;
+
   /// settingsThemeLabel
   ///
   /// In ru, this message translates to:

@@ -783,6 +783,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get healthSymptomsEmpty => 'Записей о симптомах и визитах нет';
 
   @override
+  String get medicationHistoryTitle => 'История лекарств';
+
+  @override
+  String get medicationHistoryAll => 'Всё время';
+
+  @override
+  String get medicationHistoryPeriod => 'Период';
+
+  @override
+  String get medicationHistoryFrom => 'С';
+
+  @override
+  String get medicationHistoryTo => 'По';
+
+  @override
+  String get medicationHistoryDatePlaceholder => 'Выберите дату';
+
+  @override
+  String get medicationHistoryEmpty => 'Записей о приёме лекарств пока нет';
+
+  @override
+  String get medicationHistoryEmptyPeriod => 'За выбранный период записей нет';
+
+  @override
   String get settingsThemeLabel => 'Тема';
 
   @override
