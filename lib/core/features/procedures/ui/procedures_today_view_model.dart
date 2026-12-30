@@ -80,6 +80,7 @@ class ProceduresTodayViewModel {
   LocalDate get today => LocalDate.fromDateTime(_clock());
 
   void init() {
+    _disposed = false;
     _occurrencesSub?.cancel();
     _proceduresSub?.cancel();
     _categoriesSub?.cancel();
@@ -91,8 +92,8 @@ class ProceduresTodayViewModel {
     failed.value = false;
     final now = _clock();
     final dayStart = DateTime(now.year, now.month, now.day).toUtc();
-    // Три календарных дня: сегодня, завтра и послезавтра.
-    final dayEnd = DateTime(now.year, now.month, now.day + 3).toUtc();
+    // Сегодня для блока «Сегодня» и ещё три дня (завтра…+3) для «Ближайших».
+    final dayEnd = DateTime(now.year, now.month, now.day + 4).toUtc();
     _occurrencesSub = occurrenceRepository
         .watchBetween(dayStart, dayEnd)
         .listen((list) {
@@ -181,14 +182,25 @@ class ProceduresTodayViewModel {
     }).toList();
   }
 
-  /// Ближайшие процедуры на 3 дня (сегодня…послезавтра): только запланированные,
-  /// с включённым «Показывать на главной» и без прогулок/кормлений.
-  List<TodayProcedureItem> get upcomingItems => _items((procedure) {
-    final category = categories.value[procedure.categoryId];
-    return category != null &&
-        category.kind == ProcedureCategoryKind.other &&
-        procedure.showOnHome;
-  }).where((item) => item.occurrence.isPlanned).toList();
+  /// Ближайшие процедуры на 3 дня с завтрашнего дня (завтра…+3, без сегодня):
+  /// только запланированные, с включённым «Показывать на главной» и без
+  /// прогулок/кормлений.
+  List<TodayProcedureItem> get upcomingItems {
+    final current = today;
+    final last = current.addDays(3);
+    return _items((procedure) {
+      final category = categories.value[procedure.categoryId];
+      return category != null &&
+          category.kind == ProcedureCategoryKind.other &&
+          procedure.showOnHome;
+    }).where((item) {
+      if (!item.occurrence.isPlanned) return false;
+      final date = LocalDate.fromDateTime(
+        item.occurrence.scheduledAt.toLocal(),
+      );
+      return date.compareTo(current) > 0 && date.compareTo(last) <= 0;
+    }).toList();
+  }
 
   /// Предлагаемое количество грамм для кормления из плана/нормы.
   int? suggestedPortionGrams(TodayProcedureItem item) {
