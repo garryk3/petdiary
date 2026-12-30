@@ -204,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         trailing: const AppIcon(
                           shadcn.LucideIcons.chevronRight,
                         ),
-                        onTap: () => context.push(AppRoutes.health),
+                        onTap: () => context.go(AppRoutes.health),
                       ),
                       const AppDivider(
                         indent: AppSpacing.md,
