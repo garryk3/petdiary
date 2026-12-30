@@ -151,9 +151,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final theme = AppTheme.of(context);
     final pet = vm.pets.value[entry.petId];
     final date = const DateFormatter();
+    final medicine = entry.medicineId == null
+        ? null
+        : vm.medicines.value[entry.medicineId];
     final meta = <String>[
       if (pet != null) '${pet.emoji} ${pet.name}',
       diaryKindLabel(l10n, entry.kind),
+      if (medicine != null) medicine.name,
       date.formatDateTime(entry.occurredAt),
       if (entry.durationMinutes != null)
         l10n.diaryDuration(entry.durationMinutes!),

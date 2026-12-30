@@ -2,19 +2,27 @@ import 'dart:async';
 
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/health/domain/medicine.dart';
+import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
 import 'package:signals/signals.dart';
 
 /// ViewModel журнала дневника.
 class DiaryViewModel {
-  DiaryViewModel({required this.repository, required this.petRepository});
+  DiaryViewModel({
+    required this.repository,
+    required this.petRepository,
+    required this.medicineRepository,
+  });
 
   final DiaryEntryRepository repository;
   final PetRepository petRepository;
+  final MedicineRepository medicineRepository;
 
   final Signal<List<DiaryEntry>> entries = signal(const []);
   final Signal<Map<int, Pet>> pets = signal(const {});
+  final Signal<Map<int, Medicine>> medicines = signal(const {});
   final Signal<int?> filterPetId = signal(null);
   final Signal<bool> loading = signal(true);
   final Signal<bool> failed = signal(false);
@@ -22,13 +30,20 @@ class DiaryViewModel {
   bool _filterTouched = false;
   StreamSubscription<List<DiaryEntry>>? _entriesSub;
   StreamSubscription<List<Pet>>? _petsSub;
+  StreamSubscription<List<Medicine>>? _medicinesSub;
   bool _disposed = false;
 
   void init() {
+    _disposed = false;
     _entriesSub?.cancel();
     _petsSub?.cancel();
+    _medicinesSub?.cancel();
     loading.value = true;
     failed.value = false;
+    _medicinesSub = medicineRepository.watchAll().listen((list) {
+      if (_disposed) return;
+      medicines.value = {for (final medicine in list) medicine.id: medicine};
+    }, onError: (Object _) {});
     _petsSub = petRepository.watchAll().listen(
       (list) {
         if (_disposed) return;
@@ -81,7 +96,9 @@ class DiaryViewModel {
     _disposed = true;
     unawaited(_entriesSub?.cancel());
     unawaited(_petsSub?.cancel());
+    unawaited(_medicinesSub?.cancel());
     _entriesSub = null;
     _petsSub = null;
+    _medicinesSub = null;
   }
 }

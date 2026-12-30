@@ -19,8 +19,13 @@ import 'package:petdiary/core/features/documents/ui/documents_screen.dart';
 import 'package:petdiary/core/features/documents/ui/documents_view_model.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_screen.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
+import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/health/ui/health_form_screen.dart';
 import 'package:petdiary/core/features/health/ui/health_form_view_model.dart';
+import 'package:petdiary/core/features/health/ui/medicine_form_screen.dart';
+import 'package:petdiary/core/features/health/ui/medicine_form_view_model.dart';
+import 'package:petdiary/core/features/health/ui/medicines_screen.dart';
+import 'package:petdiary/core/features/health/ui/medicines_view_model.dart';
 import 'package:petdiary/core/features/home/ui/home_screen.dart';
 import 'package:petdiary/core/features/home/ui/home_view_model.dart';
 import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
@@ -99,6 +104,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                       viewModel: DiaryEntryFormViewModel(
                         repository: locator.get<DiaryEntryRepository>(),
                         petRepository: locator.get<PetRepository>(),
+                        medicineRepository: locator.get<MedicineRepository>(),
                         notifications: locator.get<NotificationRepository>(),
                         initialPetId: _initialPetId(locator, state.uri),
                       ),
@@ -114,6 +120,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                         viewModel: DiaryEntryFormViewModel(
                           repository: locator.get<DiaryEntryRepository>(),
                           petRepository: locator.get<PetRepository>(),
+                          medicineRepository: locator.get<MedicineRepository>(),
                           notifications: locator.get<NotificationRepository>(),
                           entryId: id,
                         ),
@@ -190,6 +197,42 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                       notificationViewModel: locator
                           .get<NotificationSettingsViewModel>(),
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'medicines',
+                        name: 'medicines',
+                        builder: (context, state) => MedicinesScreen(
+                          viewModel: locator.get<MedicinesViewModel>(),
+                        ),
+                        routes: [
+                          GoRoute(
+                            path: 'new',
+                            name: 'medicine-new',
+                            builder: (context, state) => MedicineFormScreen(
+                              viewModel: MedicineFormViewModel(
+                                repository: locator.get<MedicineRepository>(),
+                              ),
+                            ),
+                          ),
+                          GoRoute(
+                            path: ':id/edit',
+                            name: 'medicine-edit',
+                            builder: (context, state) {
+                              final id = AppRoutes.parseId(
+                                state.pathParameters['id'],
+                              );
+                              if (id == null) return const NotFoundScreen();
+                              return MedicineFormScreen(
+                                viewModel: MedicineFormViewModel(
+                                  repository: locator.get<MedicineRepository>(),
+                                  medicineId: id,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'about',

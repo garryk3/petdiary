@@ -25,7 +25,7 @@
 |---|---|---|
 | home | `/` | `HomeScreen` (приветствие активного питомца с возрастом и весом, смена питомца в шапке, сводка «Сегодня», процедуры на сегодня и ближайшие на 3 дня, забота, напоминания, последние записи, колокольчик) |
 | diary | `/diary` | `DiaryScreen` (лента записей, фильтр по питомцу, FAB) |
-| entry-new | `/diary/new` | `DiaryEntryFormScreen` (create) |
+| entry-new | `/diary/new` | `DiaryEntryFormScreen` (create; для вида «лекарство» — выбор лекарства из справочника) |
 | entry-edit | `/diary/:id/edit` | `DiaryEntryFormScreen` (edit; невалидный id → NotFound) |
 | pets | `/pets` | `PetsScreen` (root-route из Настроек; список карточек, FAB) |
 | pet-new | `/pets/new` | `PetFormScreen` (create) |
@@ -38,7 +38,10 @@
 | procedure-category-edit | `/procedure-categories/:id/edit` | `ProcedureCategoryFormScreen` (edit + delete, блокировка при использовании) |
 | analytics | `/analytics` | `AnalyticsScreen` (только активный питомец; периоды 7/30/всё, средние прогулки/длительность/расход корма, вес с ожидаемым и графиком, дополнительные метрики) |
 | more | `/more` | `MoreScreen` (Настройки, О приложении) |
-| settings | `/more/settings` | `SettingsScreen` (тема, уведомления, backup, обновления) |
+| settings | `/more/settings` | `SettingsScreen` (здоровье/лекарства, тема и пропуск заставки, уведомления, backup, обновления) |
+| medicines | `/more/settings/medicines` | `MedicinesScreen` (справочник лекарств: название, описание; добавление/редактирование/удаление) |
+| medicine-new | `/more/settings/medicines/new` | `MedicineFormScreen` (create) |
+| medicine-edit | `/more/settings/medicines/:id/edit` | `MedicineFormScreen` (edit + delete; используемое лекарство не удаляется) |
 | about | `/more/about` | `AboutScreen` |
 | notifications | `/notifications` | `NotificationsScreen` (root push, лента, «Прочитать все», очистка при уходе) |
 | health | `/health` | `HealthScreen` (ветпаспорт: статусы, disclaimer) |

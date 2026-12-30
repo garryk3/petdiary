@@ -29,6 +29,7 @@ import 'package:petdiary/core/features/health/data/medicine_repository_impl.dart
 import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
 import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/health/logic/health_reminder_scheduler.dart';
+import 'package:petdiary/core/features/health/ui/medicines_view_model.dart';
 import 'package:petdiary/core/features/home/ui/home_view_model.dart';
 import 'package:petdiary/core/features/notifications/data/notification_repository_impl.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
@@ -198,6 +199,7 @@ Future<ServiceLocator> registerCoreServices(
     () => DiaryViewModel(
       repository: locator.get<DiaryEntryRepository>(),
       petRepository: locator.get<PetRepository>(),
+      medicineRepository: locator.get<MedicineRepository>(),
     ),
   );
   locator.registerFactory<PetsViewModel>(
@@ -228,6 +230,9 @@ Future<ServiceLocator> registerCoreServices(
       petRepository: locator.get<PetRepository>(),
       attachments: locator.get<AttachmentGateway>(),
     ),
+  );
+  locator.registerFactory<MedicinesViewModel>(
+    () => MedicinesViewModel(repository: locator.get<MedicineRepository>()),
   );
 
   return locator;

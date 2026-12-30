@@ -24,6 +24,9 @@ abstract final class AppRoutes {
   static const procedureCategoryEdit = '/procedure-categories/:id/edit';
 
   static const settings = '/more/settings';
+  static const medicines = '/more/settings/medicines';
+  static const medicineNew = '/more/settings/medicines/new';
+  static const medicineEdit = '/more/settings/medicines/:id/edit';
   static const about = '/more/about';
 
   static const healthNew = '/health/new';
@@ -43,6 +46,7 @@ abstract final class AppRoutes {
   static String healthEditPath(int id) => '/health/$id/edit';
   static String weightEditPath(int id) => '/weight/$id/edit';
   static String documentEditPath(int id) => '/documents/$id/edit';
+  static String medicineEditPath(int id) => '/more/settings/medicines/$id/edit';
 
   /// Безопасный парс положительного decimal id; иначе `null`.
   static int? parseId(String? raw) {

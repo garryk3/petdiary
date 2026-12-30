@@ -457,6 +457,150 @@ abstract class AppLocalizations {
   /// **'Питомец'**
   String get diaryPetLabel;
 
+  /// diaryMedicineLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство'**
+  String get diaryMedicineLabel;
+
+  /// diaryMedicineNone
+  ///
+  /// In ru, this message translates to:
+  /// **'Без лекарства'**
+  String get diaryMedicineNone;
+
+  /// diaryMedicineEmptyHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Справочник лекарств пуст.'**
+  String get diaryMedicineEmptyHint;
+
+  /// diaryMedicineAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить лекарство'**
+  String get diaryMedicineAdd;
+
+  /// medicinesTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарства'**
+  String get medicinesTitle;
+
+  /// medicinesAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое лекарство'**
+  String get medicinesAdd;
+
+  /// medicinesEmptyTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарств нет'**
+  String get medicinesEmptyTitle;
+
+  /// medicinesEmptyMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте лекарства, чтобы выбирать их в записях дневника.'**
+  String get medicinesEmptyMessage;
+
+  /// medicinesSettingsSubtitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Название и описание'**
+  String get medicinesSettingsSubtitle;
+
+  /// medicineFormNewTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое лекарство'**
+  String get medicineFormNewTitle;
+
+  /// medicineFormEditTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство'**
+  String get medicineFormEditTitle;
+
+  /// medicineNameLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get medicineNameLabel;
+
+  /// medicineNameHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Антигельминтик'**
+  String get medicineNameHint;
+
+  /// medicineNameRequired
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите название'**
+  String get medicineNameRequired;
+
+  /// medicineDescriptionLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание'**
+  String get medicineDescriptionLabel;
+
+  /// medicineDescriptionHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Дозировка, как принимать, заметки'**
+  String get medicineDescriptionHint;
+
+  /// medicineSaved
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство сохранено'**
+  String get medicineSaved;
+
+  /// medicineDeleted
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство удалено'**
+  String get medicineDeleted;
+
+  /// medicineSaveFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить лекарство'**
+  String get medicineSaveFailed;
+
+  /// medicineDeleteConfirmTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить лекарство?'**
+  String get medicineDeleteConfirmTitle;
+
+  /// medicineDeleteConfirmMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить «{name}» из справочника?'**
+  String medicineDeleteConfirmMessage(String name);
+
+  /// medicineDeleteConfirm
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get medicineDeleteConfirm;
+
+  /// medicineInUseTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Нельзя удалить'**
+  String get medicineInUseTitle;
+
+  /// medicineInUse
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство используется в записях дневника ({count}) и не может быть удалено.'**
+  String medicineInUse(int count);
+
   /// diarySaveFailed
   ///
   /// In ru, this message translates to:
@@ -1194,6 +1338,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отображение'**
   String get settingsDisplaySection;
+
+  /// settingsHealthSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье'**
+  String get settingsHealthSection;
 
   /// settingsThemeLabel
   ///

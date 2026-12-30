@@ -249,6 +249,112 @@
   "@diaryPetLabel": {
     "description": "diaryPetLabel"
   },
+  "diaryMedicineLabel": "Лекарство",
+  "@diaryMedicineLabel": {
+    "description": "diaryMedicineLabel"
+  },
+  "diaryMedicineNone": "Без лекарства",
+  "@diaryMedicineNone": {
+    "description": "diaryMedicineNone"
+  },
+  "diaryMedicineEmptyHint": "Справочник лекарств пуст.",
+  "@diaryMedicineEmptyHint": {
+    "description": "diaryMedicineEmptyHint"
+  },
+  "diaryMedicineAdd": "Добавить лекарство",
+  "@diaryMedicineAdd": {
+    "description": "diaryMedicineAdd"
+  },
+  "medicinesTitle": "Лекарства",
+  "@medicinesTitle": {
+    "description": "medicinesTitle"
+  },
+  "medicinesAdd": "Новое лекарство",
+  "@medicinesAdd": {
+    "description": "medicinesAdd"
+  },
+  "medicinesEmptyTitle": "Лекарств нет",
+  "@medicinesEmptyTitle": {
+    "description": "medicinesEmptyTitle"
+  },
+  "medicinesEmptyMessage": "Добавьте лекарства, чтобы выбирать их в записях дневника.",
+  "@medicinesEmptyMessage": {
+    "description": "medicinesEmptyMessage"
+  },
+  "medicinesSettingsSubtitle": "Название и описание",
+  "@medicinesSettingsSubtitle": {
+    "description": "medicinesSettingsSubtitle"
+  },
+  "medicineFormNewTitle": "Новое лекарство",
+  "@medicineFormNewTitle": {
+    "description": "medicineFormNewTitle"
+  },
+  "medicineFormEditTitle": "Лекарство",
+  "@medicineFormEditTitle": {
+    "description": "medicineFormEditTitle"
+  },
+  "medicineNameLabel": "Название",
+  "@medicineNameLabel": {
+    "description": "medicineNameLabel"
+  },
+  "medicineNameHint": "Например, Антигельминтик",
+  "@medicineNameHint": {
+    "description": "medicineNameHint"
+  },
+  "medicineNameRequired": "Укажите название",
+  "@medicineNameRequired": {
+    "description": "medicineNameRequired"
+  },
+  "medicineDescriptionLabel": "Описание",
+  "@medicineDescriptionLabel": {
+    "description": "medicineDescriptionLabel"
+  },
+  "medicineDescriptionHint": "Дозировка, как принимать, заметки",
+  "@medicineDescriptionHint": {
+    "description": "medicineDescriptionHint"
+  },
+  "medicineSaved": "Лекарство сохранено",
+  "@medicineSaved": {
+    "description": "medicineSaved"
+  },
+  "medicineDeleted": "Лекарство удалено",
+  "@medicineDeleted": {
+    "description": "medicineDeleted"
+  },
+  "medicineSaveFailed": "Не удалось сохранить лекарство",
+  "@medicineSaveFailed": {
+    "description": "medicineSaveFailed"
+  },
+  "medicineDeleteConfirmTitle": "Удалить лекарство?",
+  "@medicineDeleteConfirmTitle": {
+    "description": "medicineDeleteConfirmTitle"
+  },
+  "medicineDeleteConfirmMessage": "Удалить «{name}» из справочника?",
+  "@medicineDeleteConfirmMessage": {
+    "description": "medicineDeleteConfirmMessage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medicineDeleteConfirm": "Удалить",
+  "@medicineDeleteConfirm": {
+    "description": "medicineDeleteConfirm"
+  },
+  "medicineInUseTitle": "Нельзя удалить",
+  "@medicineInUseTitle": {
+    "description": "medicineInUseTitle"
+  },
+  "medicineInUse": "Лекарство используется в записях дневника ({count}) и не может быть удалено.",
+  "@medicineInUse": {
+    "description": "medicineInUse",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diarySaveFailed": "Не удалось сохранить запись",
   "@diarySaveFailed": {
     "description": "diarySaveFailed"
@@ -805,6 +911,10 @@
   "settingsDisplaySection": "Отображение",
   "@settingsDisplaySection": {
     "description": "settingsDisplaySection"
+  },
+  "settingsHealthSection": "Здоровье",
+  "@settingsHealthSection": {
+    "description": "settingsHealthSection"
   },
   "settingsThemeLabel": "Тема",
   "@settingsThemeLabel": {
