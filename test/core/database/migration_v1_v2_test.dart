@@ -47,7 +47,11 @@ void main() {
     expect(await db.weightDao.all(), isEmpty);
     expect(await db.feedingDao.all(), isEmpty);
     expect(await db.documentsDao.all(), isEmpty);
-    expect(await db.procedureCategoriesDao.all(), isEmpty);
+    final categories = await db.procedureCategoriesDao.all();
+    expect(
+      categories.map((c) => c.systemKey),
+      containsAll(['walk', 'feeding']),
+    );
     expect(await db.proceduresDao.all(), isEmpty);
     expect(await db.procedureOccurrencesDao.watchAll().first, isEmpty);
     await db.close();

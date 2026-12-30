@@ -43,6 +43,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
   DateTime? _endDate;
   bool _active = true;
   bool _requiresData = false;
+  bool _showOnHome = true;
 
   @override
   void initState() {
@@ -55,12 +56,11 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
     if (!mounted) return;
     final existing = _viewModel.existing.value;
     final categories = _viewModel.categories.value;
-    _categoryId ??=
-        existing?.categoryId ??
-        (categories.isNotEmpty ? categories.first.id : null);
+    final pets = _viewModel.pets.value;
     if (existing != null) {
       _categoryId = existing.categoryId;
       _petId = existing.petId;
+      _showOnHome = existing.showOnHome;
       _title.text = existing.title;
       _notes.text = existing.notes;
       _scheduleType = existing.scheduleType;
@@ -87,6 +87,21 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
             );
       _active = existing.active;
       _requiresData = existing.requiresData;
+    } else {
+      final key = _viewModel.initialCategoryKey;
+      if (_categoryId == null && categories.isNotEmpty) {
+        _categoryId = categories
+            .where((category) => key != null && category.systemKey == key)
+            .map((category) => category.id)
+            .firstOrNull;
+        _categoryId ??= categories.first.id;
+      }
+      final initialPet = _viewModel.initialPetId;
+      if (_petId == null && pets.isNotEmpty) {
+        _petId = pets.any((pet) => pet.id == initialPet)
+            ? initialPet
+            : pets.first.id;
+      }
     }
     if (mounted) setState(() {});
   }
@@ -150,6 +165,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
           : null,
       active: _active,
       requiresData: _requiresData,
+      showOnHome: _showOnHome,
       notificationBody: l10n.procedureNotificationBody,
     );
     if (!mounted) return;
@@ -220,7 +236,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
             ),
             children: [
               AppFormSection(
-                title: l10n.procedureFormNewTitle,
+                title: l10n.procedureFormMainSection,
                 children: [
                   if (categories.isEmpty) ...[
                     AppWarningBanner(
@@ -449,6 +465,12 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                     value: _requiresData,
                     label: l10n.procedureRequiresDataLabel,
                     onChanged: (value) => setState(() => _requiresData = value),
+                  ),
+                  AppCheckbox(
+                    value: _showOnHome,
+                    label: l10n.procedureShowOnHomeLabel,
+                    onChanged: (value) =>
+                        setState(() => _showOnHome = value ?? false),
                   ),
                 ],
               ),

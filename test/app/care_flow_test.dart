@@ -71,6 +71,129 @@ void main() {
       );
       expect(find.text('Новая процедура'), findsWidgets);
 
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.text('Норма корма'), findsOneWidget);
+
+      await _dispose(tester, locator);
+    },
+  );
+
+  testWidgets(
+    'кормление: после удаления плана порции очищаются, а сумма без двойного «г»',
+    (tester) async {
+      final ServiceLocator locator = await buildTestLocator();
+      await locator.get<PetRepository>().create(
+        name: 'Рекс',
+        breed: '',
+        weightGrams: 12000,
+        notes: '',
+        emoji: '🐶',
+      );
+
+      await tester.pumpWidget(PetDiaryApp(locator: locator));
+      await _settle(tester);
+      await tester.tap(find.bySemanticsLabel('Ещё').first);
+      await _settle(tester);
+      await tester.tap(find.text('Кормление'));
+      await _settle(tester);
+
+      final meals = find.byWidgetPredicate(
+        (w) => w is AppTextField && w.label == 'Кормлений в день',
+      );
+      await tester.scrollUntilVisible(
+        meals,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(
+        find.descendant(of: meals, matching: find.byType(EditableText)),
+        '2',
+      );
+      await _settle(tester);
+
+      final portion1 = find.byWidgetPredicate(
+        (w) => w is AppTextField && w.label == 'Порция 1, г',
+      );
+      final portion2 = find.byWidgetPredicate(
+        (w) => w is AppTextField && w.label == 'Порция 2, г',
+      );
+      await tester.scrollUntilVisible(
+        portion2,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.enterText(
+        find.descendant(of: portion1, matching: find.byType(EditableText)),
+        '120',
+      );
+      await tester.enterText(
+        find.descendant(of: portion2, matching: find.byType(EditableText)),
+        '80',
+      );
+      await _settle(tester);
+      expect(find.text('Всего в день: 200 г'), findsOneWidget);
+
+      await _tapScrolled(
+        tester,
+        find.widgetWithText(AppButton, 'Сохранить план'),
+      );
+      expect(find.text('За день: 0 г'), findsOneWidget);
+      expect(find.textContaining('г г'), findsNothing);
+
+      await _tapScrolled(
+        tester,
+        find.widgetWithText(AppButton, 'Удалить план'),
+      );
+      await _settle(tester);
+      expect(find.text('Удалить план кормления?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(AppButton, 'Удалить').last);
+      await _settle(tester);
+      final portion1After = find.byWidgetPredicate(
+        (w) => w is AppTextField && w.label == 'Порция 1, г',
+      );
+      final portion1Text = tester.widget<EditableText>(
+        find.descendant(of: portion1After, matching: find.byType(EditableText)),
+      );
+      expect(portion1Text.controller.text, isEmpty);
+      expect(find.text('Порция 2, г'), findsNothing);
+
+      await _dispose(tester, locator);
+    },
+  );
+
+  testWidgets(
+    'аналитика: CTA пустого периода открывает форму записи и возвращает назад',
+    (tester) async {
+      final ServiceLocator locator = await buildTestLocator();
+      await locator.get<PetRepository>().create(
+        name: 'Рекс',
+        breed: '',
+        notes: '',
+        emoji: '🐶',
+      );
+
+      await tester.pumpWidget(PetDiaryApp(locator: locator));
+      await _settle(tester);
+      await tester.tap(find.bySemanticsLabel('Аналитика').first);
+      await _settle(tester);
+      expect(find.text('За этот период данных нет'), findsOneWidget);
+
+      final cta = find.widgetWithText(AppButton, 'Добавить запись');
+      await tester.scrollUntilVisible(
+        cta,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _settle(tester);
+      await tester.tap(cta);
+      await _settle(tester);
+      expect(find.text('Новая запись'), findsWidgets);
+
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.text('За этот период данных нет'), findsOneWidget);
+
       await _dispose(tester, locator);
     },
   );

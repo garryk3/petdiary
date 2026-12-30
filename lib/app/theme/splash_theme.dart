@@ -6,5 +6,6 @@ import 'package:flutter/services.dart';
 /// белой вспышки до первого кадра Flutter.
 abstract final class AppSplashTheme {
   static const Color background = Color(0xFFFFF7EC);
+  static const Color hintColor = Color(0xFF6B5545);
   static const SystemUiOverlayStyle overlayStyle = SystemUiOverlayStyle.dark;
 }

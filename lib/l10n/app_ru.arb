@@ -2514,5 +2514,269 @@
   "homePassportSubtitle": "Профиль, промеры, вес и процедуры",
   "@homePassportSubtitle": {
     "description": "Подпись плитки паспорта питомца."
+  },
+  "splashSkip": "Нажмите, чтобы пропустить",
+  "@splashSkip": {
+    "description": "splashSkip"
+  },
+  "homeSwitchPetTooltip": "Сменить питомца",
+  "@homeSwitchPetTooltip": {
+    "description": "homeSwitchPetTooltip"
+  },
+  "homeSwitchPetTitle": "Выберите питомца",
+  "@homeSwitchPetTitle": {
+    "description": "homeSwitchPetTitle"
+  },
+  "homePetMeta": "{age} · {weight}",
+  "@homePetMeta": {
+    "description": "homePetMeta"
+  },
+  "petWeightUnknown": "Вес не указан",
+  "@petWeightUnknown": {
+    "description": "petWeightUnknown"
+  },
+  "feedingGramsValue": "{grams} г",
+  "@feedingGramsValue": {
+    "description": "feedingGramsValue"
+  },
+  "feedingMealsPerDayLabel": "Кормлений в день",
+  "@feedingMealsPerDayLabel": {
+    "description": "feedingMealsPerDayLabel"
+  },
+  "feedingMealsPerDayInvalid": "Введите целое число от 1 до 10",
+  "@feedingMealsPerDayInvalid": {
+    "description": "feedingMealsPerDayInvalid"
+  },
+  "feedingPortionLabel": "Порция {index}, г",
+  "@feedingPortionLabel": {
+    "description": "feedingPortionLabel"
+  },
+  "feedingPortionHint": "Необязательно",
+  "@feedingPortionHint": {
+    "description": "feedingPortionHint"
+  },
+  "feedingPortionInvalid": "Введите число больше 0",
+  "@feedingPortionInvalid": {
+    "description": "feedingPortionInvalid"
+  },
+  "feedingTotalPortion": "Всего в день: {grams} г",
+  "@feedingTotalPortion": {
+    "description": "feedingTotalPortion"
+  },
+  "feedingTotalPortionUnknown": "Всего в день: —",
+  "@feedingTotalPortionUnknown": {
+    "description": "feedingTotalPortionUnknown"
+  },
+  "feedingHistoryDateLabel": "Дата",
+  "@feedingHistoryDateLabel": {
+    "description": "feedingHistoryDateLabel"
+  },
+  "feedingHistoryAllDates": "Все даты",
+  "@feedingHistoryAllDates": {
+    "description": "feedingHistoryAllDates"
+  },
+  "feedingGramsForDay": "За день: {grams} г",
+  "@feedingGramsForDay": {
+    "description": "feedingGramsForDay"
+  },
+  "feedingGramsAllTime": "За всё время: {grams} г",
+  "@feedingGramsAllTime": {
+    "description": "feedingGramsAllTime"
+  },
+  "feedingHistoryEmptyDay": "За выбранный день кормлений нет",
+  "@feedingHistoryEmptyDay": {
+    "description": "feedingHistoryEmptyDay"
+  },
+  "feedingLoadMore": "Показать ещё",
+  "@feedingLoadMore": {
+    "description": "feedingLoadMore"
+  },
+  "procedureShowOnHomeLabel": "Показывать на главной",
+  "@procedureShowOnHomeLabel": {
+    "description": "procedureShowOnHomeLabel"
+  },
+  "procedureDoneDurationLabel": "Длительность прогулки, мин",
+  "@procedureDoneDurationLabel": {
+    "description": "procedureDoneDurationLabel"
+  },
+  "procedureDoneDurationInvalid": "Введите целое число минут (до 1440)",
+  "@procedureDoneDurationInvalid": {
+    "description": "procedureDoneDurationInvalid"
+  },
+  "procedureDoneGramsLabel": "Количество корма, г",
+  "@procedureDoneGramsLabel": {
+    "description": "procedureDoneGramsLabel"
+  },
+  "procedureDoneGramsInvalid": "Введите целое число грамм (до 10000)",
+  "@procedureDoneGramsInvalid": {
+    "description": "procedureDoneGramsInvalid"
+  },
+  "procedureCategoryKindLabel": "Тип категории",
+  "@procedureCategoryKindLabel": {
+    "description": "procedureCategoryKindLabel"
+  },
+  "procedureCategoryKindWalk": "Прогулка",
+  "@procedureCategoryKindWalk": {
+    "description": "procedureCategoryKindWalk"
+  },
+  "procedureCategoryKindFeeding": "Кормление",
+  "@procedureCategoryKindFeeding": {
+    "description": "procedureCategoryKindFeeding"
+  },
+  "procedureCategoryKindOther": "Другое",
+  "@procedureCategoryKindOther": {
+    "description": "procedureCategoryKindOther"
+  },
+  "procedureCategorySystemProtected": "Системную категорию нельзя удалить",
+  "@procedureCategorySystemProtected": {
+    "description": "procedureCategorySystemProtected"
+  },
+  "analyticsAvgWalksPerDay": "Прогулок в день",
+  "@analyticsAvgWalksPerDay": {
+    "description": "analyticsAvgWalksPerDay"
+  },
+  "analyticsAvgWalkDuration": "Средняя прогулка",
+  "@analyticsAvgWalkDuration": {
+    "description": "analyticsAvgWalkDuration"
+  },
+  "analyticsAvgFoodPerDay": "Корма в день",
+  "@analyticsAvgFoodPerDay": {
+    "description": "analyticsAvgFoodPerDay"
+  },
+  "analyticsLatestWeight": "Текущий вес",
+  "@analyticsLatestWeight": {
+    "description": "analyticsLatestWeight"
+  },
+  "analyticsTargetWeight": "Ожидаемый вес",
+  "@analyticsTargetWeight": {
+    "description": "analyticsTargetWeight"
+  },
+  "analyticsWeightStatusAbove": "Выше цели на {diff}",
+  "@analyticsWeightStatusAbove": {
+    "description": "analyticsWeightStatusAbove"
+  },
+  "analyticsWeightStatusBelow": "Ниже цели на {diff}",
+  "@analyticsWeightStatusBelow": {
+    "description": "analyticsWeightStatusBelow"
+  },
+  "analyticsWeightStatusNormal": "В пределах нормы",
+  "@analyticsWeightStatusNormal": {
+    "description": "analyticsWeightStatusNormal"
+  },
+  "analyticsWeightStatusUnknown": "Укажите целевой вес в профиле",
+  "@analyticsWeightStatusUnknown": {
+    "description": "analyticsWeightStatusUnknown"
+  },
+  "analyticsWeightStatusAddWeight": "Добавьте взвешивание или вес в профиле",
+  "@analyticsWeightStatusAddWeight": {
+    "description": "analyticsWeightStatusAddWeight"
+  },
+  "analyticsWeightDynamics": "Динамика веса",
+  "@analyticsWeightDynamics": {
+    "description": "analyticsWeightDynamics"
+  },
+  "analyticsBestWeekday": "Лучший день для прогулок",
+  "@analyticsBestWeekday": {
+    "description": "analyticsBestWeekday"
+  },
+  "analyticsSkippedProcedures": "Пропущено процедур",
+  "@analyticsSkippedProcedures": {
+    "description": "analyticsSkippedProcedures"
+  },
+  "analyticsAvgFeedingsPerDay": "Кормлений в день",
+  "@analyticsAvgFeedingsPerDay": {
+    "description": "analyticsAvgFeedingsPerDay"
+  },
+  "analyticsNearestVaccination": "Ближайшая прививка",
+  "@analyticsNearestVaccination": {
+    "description": "analyticsNearestVaccination"
+  },
+  "analyticsNearestProcedure": "Ближайшая процедура",
+  "@analyticsNearestProcedure": {
+    "description": "analyticsNearestProcedure"
+  },
+  "analyticsDiaryRegularity": "Регулярность дневника",
+  "@analyticsDiaryRegularity": {
+    "description": "analyticsDiaryRegularity"
+  },
+  "analyticsNoDataValue": "—",
+  "@analyticsNoDataValue": {
+    "description": "analyticsNoDataValue"
+  },
+  "analyticsMinutesValue": "{minutes} мин",
+  "@analyticsMinutesValue": {
+    "description": "analyticsMinutesValue"
+  },
+  "analyticsPercentValue": "{value}%",
+  "@analyticsPercentValue": {
+    "description": "analyticsPercentValue"
+  },
+  "analyticsWeightSection": "Вес и цель",
+  "@analyticsWeightSection": {
+    "description": "analyticsWeightSection"
+  },
+  "analyticsAdditionalSection": "Полезные метрики",
+  "@analyticsAdditionalSection": {
+    "description": "analyticsAdditionalSection"
+  },
+  "homeUpcomingProceduresEmpty": "На ближайшие 3 дня процедур нет",
+  "@homeUpcomingProceduresEmpty": {
+    "description": "homeUpcomingProceduresEmpty"
+  },
+  "diaryAmountLabel": "Количество корма, г",
+  "@diaryAmountLabel": {
+    "description": "diaryAmountLabel"
+  },
+  "diaryAmountHint": "Необязательно",
+  "@diaryAmountHint": {
+    "description": "diaryAmountHint"
+  },
+  "diaryAmountInvalid": "Введите целое число грамм (до 10000)",
+  "@diaryAmountInvalid": {
+    "description": "diaryAmountInvalid"
+  },
+  "feedingDeleteConfirmTitle": "Удалить план кормления?",
+  "@feedingDeleteConfirmTitle": {
+    "description": "feedingDeleteConfirmTitle"
+  },
+  "feedingDeleteConfirmMessage": "Бренд, норма и порции плана будут удалены. Это действие нельзя отменить.",
+  "@feedingDeleteConfirmMessage": {
+    "description": "feedingDeleteConfirmMessage"
+  },
+  "feedingDeleteConfirm": "Удалить",
+  "@feedingDeleteConfirm": {
+    "description": "feedingDeleteConfirm"
+  },
+  "analyticsNoPetTitle": "Сначала добавьте питомца",
+  "@analyticsNoPetTitle": {
+    "description": "analyticsNoPetTitle"
+  },
+  "analyticsNoPetMessage": "Аналитика считается по активному питомцу. Добавьте питомца, чтобы увидеть статистику.",
+  "@analyticsNoPetMessage": {
+    "description": "analyticsNoPetMessage"
+  },
+  "analyticsEmptyPeriodTitle": "За этот период данных нет",
+  "@analyticsEmptyPeriodTitle": {
+    "description": "analyticsEmptyPeriodTitle"
+  },
+  "analyticsEmptyPeriodMessage": "Добавьте прогулку, кормление или взвешивание — метрики появятся сразу.",
+  "@analyticsEmptyPeriodMessage": {
+    "description": "analyticsEmptyPeriodMessage"
+  },
+  "analyticsEmptyPeriodAction": "Добавить запись",
+  "@analyticsEmptyPeriodAction": {
+    "description": "analyticsEmptyPeriodAction"
+  },
+  "weightChartNeedTwo": "Нужно минимум 2 взвешивания, чтобы построить график",
+  "@weightChartNeedTwo": {
+    "description": "weightChartNeedTwo"
+  },
+  "procedureFormMainSection": "Основное",
+  "@procedureFormMainSection": {
+    "description": "procedureFormMainSection"
+  },
+  "procedureCategoryKindSystemHint": "Системный тип категории изменить нельзя",
+  "@procedureCategoryKindSystemHint": {
+    "description": "procedureCategoryKindSystemHint"
   }
 }

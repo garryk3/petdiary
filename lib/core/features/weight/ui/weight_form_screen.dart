@@ -37,7 +37,14 @@ class _WeightFormScreenState extends State<WeightFormScreen> {
     if (!mounted) return;
     final existing = _viewModel.existing.value;
     final pets = _viewModel.pets.value;
-    _petId ??= existing?.petId ?? (pets.isNotEmpty ? pets.first.id : null);
+    if (existing != null) {
+      _petId = existing.petId;
+    } else {
+      final initial = _viewModel.initialPetId;
+      _petId ??= initial != null && pets.any((p) => p.id == initial)
+          ? initial
+          : (pets.isNotEmpty ? pets.first.id : null);
+    }
     if (existing != null) {
       _petId = existing.petId;
       _weight.text = _kg(existing.weightGrams);

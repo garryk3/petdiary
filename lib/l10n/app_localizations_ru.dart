@@ -1851,4 +1851,231 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homePassportSubtitle => 'Профиль, промеры, вес и процедуры';
+
+  @override
+  String get splashSkip => 'Нажмите, чтобы пропустить';
+
+  @override
+  String get homeSwitchPetTooltip => 'Сменить питомца';
+
+  @override
+  String get homeSwitchPetTitle => 'Выберите питомца';
+
+  @override
+  String homePetMeta(Object age, Object weight) {
+    return '$age · $weight';
+  }
+
+  @override
+  String get petWeightUnknown => 'Вес не указан';
+
+  @override
+  String feedingGramsValue(Object grams) {
+    return '$grams г';
+  }
+
+  @override
+  String get feedingMealsPerDayLabel => 'Кормлений в день';
+
+  @override
+  String get feedingMealsPerDayInvalid => 'Введите целое число от 1 до 10';
+
+  @override
+  String feedingPortionLabel(Object index) {
+    return 'Порция $index, г';
+  }
+
+  @override
+  String get feedingPortionHint => 'Необязательно';
+
+  @override
+  String get feedingPortionInvalid => 'Введите число больше 0';
+
+  @override
+  String feedingTotalPortion(Object grams) {
+    return 'Всего в день: $grams г';
+  }
+
+  @override
+  String get feedingTotalPortionUnknown => 'Всего в день: —';
+
+  @override
+  String get feedingHistoryDateLabel => 'Дата';
+
+  @override
+  String get feedingHistoryAllDates => 'Все даты';
+
+  @override
+  String feedingGramsForDay(Object grams) {
+    return 'За день: $grams г';
+  }
+
+  @override
+  String feedingGramsAllTime(Object grams) {
+    return 'За всё время: $grams г';
+  }
+
+  @override
+  String get feedingHistoryEmptyDay => 'За выбранный день кормлений нет';
+
+  @override
+  String get feedingLoadMore => 'Показать ещё';
+
+  @override
+  String get procedureShowOnHomeLabel => 'Показывать на главной';
+
+  @override
+  String get procedureDoneDurationLabel => 'Длительность прогулки, мин';
+
+  @override
+  String get procedureDoneDurationInvalid =>
+      'Введите целое число минут (до 1440)';
+
+  @override
+  String get procedureDoneGramsLabel => 'Количество корма, г';
+
+  @override
+  String get procedureDoneGramsInvalid =>
+      'Введите целое число грамм (до 10000)';
+
+  @override
+  String get procedureCategoryKindLabel => 'Тип категории';
+
+  @override
+  String get procedureCategoryKindWalk => 'Прогулка';
+
+  @override
+  String get procedureCategoryKindFeeding => 'Кормление';
+
+  @override
+  String get procedureCategoryKindOther => 'Другое';
+
+  @override
+  String get procedureCategorySystemProtected =>
+      'Системную категорию нельзя удалить';
+
+  @override
+  String get analyticsAvgWalksPerDay => 'Прогулок в день';
+
+  @override
+  String get analyticsAvgWalkDuration => 'Средняя прогулка';
+
+  @override
+  String get analyticsAvgFoodPerDay => 'Корма в день';
+
+  @override
+  String get analyticsLatestWeight => 'Текущий вес';
+
+  @override
+  String get analyticsTargetWeight => 'Ожидаемый вес';
+
+  @override
+  String analyticsWeightStatusAbove(Object diff) {
+    return 'Выше цели на $diff';
+  }
+
+  @override
+  String analyticsWeightStatusBelow(Object diff) {
+    return 'Ниже цели на $diff';
+  }
+
+  @override
+  String get analyticsWeightStatusNormal => 'В пределах нормы';
+
+  @override
+  String get analyticsWeightStatusUnknown => 'Укажите целевой вес в профиле';
+
+  @override
+  String get analyticsWeightStatusAddWeight =>
+      'Добавьте взвешивание или вес в профиле';
+
+  @override
+  String get analyticsWeightDynamics => 'Динамика веса';
+
+  @override
+  String get analyticsBestWeekday => 'Лучший день для прогулок';
+
+  @override
+  String get analyticsSkippedProcedures => 'Пропущено процедур';
+
+  @override
+  String get analyticsAvgFeedingsPerDay => 'Кормлений в день';
+
+  @override
+  String get analyticsNearestVaccination => 'Ближайшая прививка';
+
+  @override
+  String get analyticsNearestProcedure => 'Ближайшая процедура';
+
+  @override
+  String get analyticsDiaryRegularity => 'Регулярность дневника';
+
+  @override
+  String get analyticsNoDataValue => '—';
+
+  @override
+  String analyticsMinutesValue(Object minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String analyticsPercentValue(Object value) {
+    return '$value%';
+  }
+
+  @override
+  String get analyticsWeightSection => 'Вес и цель';
+
+  @override
+  String get analyticsAdditionalSection => 'Полезные метрики';
+
+  @override
+  String get homeUpcomingProceduresEmpty => 'На ближайшие 3 дня процедур нет';
+
+  @override
+  String get diaryAmountLabel => 'Количество корма, г';
+
+  @override
+  String get diaryAmountHint => 'Необязательно';
+
+  @override
+  String get diaryAmountInvalid => 'Введите целое число грамм (до 10000)';
+
+  @override
+  String get feedingDeleteConfirmTitle => 'Удалить план кормления?';
+
+  @override
+  String get feedingDeleteConfirmMessage =>
+      'Бренд, норма и порции плана будут удалены. Это действие нельзя отменить.';
+
+  @override
+  String get feedingDeleteConfirm => 'Удалить';
+
+  @override
+  String get analyticsNoPetTitle => 'Сначала добавьте питомца';
+
+  @override
+  String get analyticsNoPetMessage =>
+      'Аналитика считается по активному питомцу. Добавьте питомца, чтобы увидеть статистику.';
+
+  @override
+  String get analyticsEmptyPeriodTitle => 'За этот период данных нет';
+
+  @override
+  String get analyticsEmptyPeriodMessage =>
+      'Добавьте прогулку, кормление или взвешивание — метрики появятся сразу.';
+
+  @override
+  String get analyticsEmptyPeriodAction => 'Добавить запись';
+
+  @override
+  String get weightChartNeedTwo =>
+      'Нужно минимум 2 взвешивания, чтобы построить график';
+
+  @override
+  String get procedureFormMainSection => 'Основное';
+
+  @override
+  String get procedureCategoryKindSystemHint =>
+      'Системный тип категории изменить нельзя';
 }

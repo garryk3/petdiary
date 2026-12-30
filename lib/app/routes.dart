@@ -17,6 +17,7 @@ abstract final class AppRoutes {
   static const petEdit = '/pets/:id/edit';
 
   static const procedureNew = '/procedures/new';
+  static const feedingProcedureNew = '/feeding/procedure-new';
   static const procedureEdit = '/procedures/:id/edit';
   static const procedureCategories = '/procedure-categories';
   static const procedureCategoryNew = '/procedure-categories/new';

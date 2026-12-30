@@ -14,12 +14,14 @@ class DiaryEntryFormViewModel {
     required this.petRepository,
     required this.notifications,
     this.entryId,
+    this.initialPetId,
   });
 
   final DiaryEntryRepository repository;
   final PetRepository petRepository;
   final NotificationRepository notifications;
   final int? entryId;
+  final int? initialPetId;
 
   final Signal<DiaryEntry?> existing = signal(null);
   final Signal<List<Pet>> pets = signal(const []);
@@ -27,6 +29,7 @@ class DiaryEntryFormViewModel {
   final Signal<bool> saving = signal(false);
   final Signal<bool> petInvalid = signal(false);
   final Signal<bool> durationInvalid = signal(false);
+  final Signal<bool> amountInvalid = signal(false);
   final Signal<bool> saveFailed = signal(false);
 
   bool _disposed = false;
@@ -62,13 +65,22 @@ class DiaryEntryFormViewModel {
     required String title,
     required String notes,
     required String durationRaw,
+    required String amountRaw,
     required DateTime occurredAt,
   }) async {
     if (_disposed || saving.value) return false;
     petInvalid.value = petId == null;
-    final duration = _parseDuration(durationRaw);
-    durationInvalid.value = durationRaw.trim().isNotEmpty && duration == null;
-    if (petInvalid.value || durationInvalid.value) return false;
+    final showDuration = kind == DiaryEntryKind.walk;
+    final showAmount = kind == DiaryEntryKind.feeding;
+    final duration = showDuration ? _parseDuration(durationRaw) : null;
+    durationInvalid.value =
+        showDuration && durationRaw.trim().isNotEmpty && duration == null;
+    final amount = showAmount ? _parseGrams(amountRaw) : null;
+    amountInvalid.value =
+        showAmount && amountRaw.trim().isNotEmpty && amount == null;
+    if (petInvalid.value || durationInvalid.value || amountInvalid.value) {
+      return false;
+    }
     saving.value = true;
     saveFailed.value = false;
     try {
@@ -80,6 +92,7 @@ class DiaryEntryFormViewModel {
           title: title,
           notes: notes.trim(),
           durationMinutes: duration,
+          amountGrams: amount,
           occurredAt: occurredAt,
         );
         await notifications.addIfAbsent(
@@ -97,6 +110,8 @@ class DiaryEntryFormViewModel {
             notes: notes.trim(),
             durationMinutes: duration,
             clearDuration: duration == null,
+            amountGrams: amount,
+            clearAmount: amount == null,
             occurredAt: occurredAt.toUtc(),
           ),
         );
@@ -121,6 +136,14 @@ class DiaryEntryFormViewModel {
     if (text.isEmpty) return null;
     final value = int.tryParse(text);
     if (value == null || value <= 0 || value > 1440) return null;
+    return value;
+  }
+
+  static int? _parseGrams(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) return null;
+    final value = int.tryParse(text);
+    if (value == null || value <= 0 || value > 10000) return null;
     return value;
   }
 

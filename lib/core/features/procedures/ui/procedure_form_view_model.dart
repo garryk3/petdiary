@@ -18,6 +18,8 @@ class ProcedureFormViewModel {
     required this.notifications,
     required this.scheduler,
     this.procedureId,
+    this.initialCategoryKey,
+    this.initialPetId,
   });
 
   final ProcedureRepository repository;
@@ -26,6 +28,8 @@ class ProcedureFormViewModel {
   final NotificationRepository notifications;
   final ProcedureScheduler scheduler;
   final int? procedureId;
+  final String? initialCategoryKey;
+  final int? initialPetId;
 
   final Signal<Procedure?> existing = signal(null);
   final Signal<List<ProcedureCategory>> categories = signal(const []);
@@ -75,6 +79,7 @@ class ProcedureFormViewModel {
     required LocalDate? endDate,
     required bool active,
     required bool requiresData,
+    required bool showOnHome,
     required String notificationBody,
   }) async {
     if (_disposed || saving.value) return false;
@@ -144,6 +149,7 @@ class ProcedureFormViewModel {
       endDate: endDate,
       active: active,
       requiresData: requiresData,
+      showOnHome: showOnHome,
     );
 
     saving.value = true;

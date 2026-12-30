@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:petdiary/core/features/procedures/domain/procedure_category.dart';
 import 'package:petdiary/core/features/procedures/ui/procedure_category_form_view_model.dart';
 import 'package:petdiary/core/presentation/procedure_category_icons.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
@@ -25,6 +26,7 @@ class _ProcedureCategoryFormScreenState
   late ProcedureCategoryFormViewModel _viewModel = widget.viewModel;
   final TextEditingController _name = TextEditingController();
   String _iconKey = ProcedureCategoryIcons.defaultKey;
+  ProcedureCategoryKind _kind = ProcedureCategoryKind.other;
 
   @override
   void initState() {
@@ -39,6 +41,7 @@ class _ProcedureCategoryFormScreenState
     if (existing != null) {
       _name.text = existing.name;
       _iconKey = ProcedureCategoryIcons.normalize(existing.iconKey);
+      _kind = existing.kind;
       setState(() {});
     }
   }
@@ -62,7 +65,11 @@ class _ProcedureCategoryFormScreenState
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    final ok = await _viewModel.save(name: _name.text, iconKey: _iconKey);
+    final ok = await _viewModel.save(
+      name: _name.text,
+      iconKey: _iconKey,
+      kind: _kind,
+    );
     if (!mounted) return;
     if (!ok) {
       if (_viewModel.saveFailed.value) {
@@ -99,6 +106,25 @@ class _ProcedureCategoryFormScreenState
     final ok = await _viewModel.delete();
     if (!mounted) return;
     if (!ok) {
+      if (_viewModel.systemProtected.value) {
+        await showAppDialog<void>(
+          context: context,
+          builder: (context) => AppDialog(
+            title: AppText(
+              l10n.procedureCategoriesTitle,
+              style: AppTheme.of(context).textTheme.titleLarge,
+            ),
+            content: AppText(l10n.procedureCategorySystemProtected),
+            actions: [
+              AppButton(
+                label: l10n.commonDone,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
       final used = _viewModel.blockedByUsage.value;
       if (used != null) {
         await showAppDialog<void>(
@@ -166,23 +192,83 @@ class _ProcedureCategoryFormScreenState
                         : null,
                     textInputAction: TextInputAction.next,
                   ),
+                  AppSelect<ProcedureCategoryKind>(
+                    label: l10n.procedureCategoryKindLabel,
+                    value: _kind,
+                    enabled: vm.existing.value?.isSystem != true,
+                    items: [
+                      for (final kind in ProcedureCategoryKind.values)
+                        AppSelectItem<ProcedureCategoryKind>(
+                          value: kind,
+                          label: _kindLabel(l10n, kind),
+                        ),
+                    ],
+                    onChanged: (value) => setState(() => _kind = value),
+                  ),
+                  if (vm.existing.value?.isSystem == true)
+                    AppText(
+                      l10n.procedureCategoryKindSystemHint,
+                      style: AppTheme.of(context).textTheme.bodySmall,
+                    ),
                   AppText(
                     l10n.procedureCategoryIconLabel,
                     style: AppTheme.of(context).textTheme.bodyMedium,
                   ),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      for (final option in ProcedureCategoryIcons.options)
-                        AppFilterChip(
-                          label: ProcedureCategoryIcons.label(l10n, option.key),
-                          icon: option.icon,
-                          selected: _iconKey == option.key,
-                          onSelected: (_) =>
-                              setState(() => _iconKey = option.key),
-                        ),
-                    ],
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      const spacing = AppSpacing.xs;
+                      final columns = (constraints.maxWidth / 56).floor().clamp(
+                        4,
+                        8,
+                      );
+                      final tileSize =
+                          (constraints.maxWidth - spacing * (columns - 1)) /
+                          columns;
+                      final scheme = AppTheme.of(context).colorScheme;
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: [
+                          for (final option in ProcedureCategoryIcons.options)
+                            AppTooltip(
+                              message: ProcedureCategoryIcons.label(
+                                l10n,
+                                option.key,
+                              ),
+                              child: AppInkWell(
+                                selected: _iconKey == option.key,
+                                semanticLabel: ProcedureCategoryIcons.label(
+                                  l10n,
+                                  option.key,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.md,
+                                ),
+                                onTap: () =>
+                                    setState(() => _iconKey = option.key),
+                                child: AppBox(
+                                  width: tileSize,
+                                  height: tileSize,
+                                  color: _iconKey == option.key
+                                      ? scheme.secondaryContainer
+                                      : scheme.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.md,
+                                  ),
+                                  child: Center(
+                                    child: AppIcon(
+                                      option.icon,
+                                      color: _iconKey == option.key
+                                          ? scheme.primary
+                                          : scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
@@ -193,7 +279,7 @@ class _ProcedureCategoryFormScreenState
                 pending: vm.saving.value,
                 onPressed: () => unawaited(_save()),
               ),
-              if (vm.isEditing) ...[
+              if (vm.isEditing && vm.existing.value?.isSystem != true) ...[
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(
                   label: l10n.delete,
@@ -207,4 +293,11 @@ class _ProcedureCategoryFormScreenState
       ),
     );
   }
+
+  static String _kindLabel(AppLocalizations l10n, ProcedureCategoryKind kind) =>
+      switch (kind) {
+        ProcedureCategoryKind.walk => l10n.procedureCategoryKindWalk,
+        ProcedureCategoryKind.feeding => l10n.procedureCategoryKindFeeding,
+        ProcedureCategoryKind.other => l10n.procedureCategoryKindOther,
+      };
 }

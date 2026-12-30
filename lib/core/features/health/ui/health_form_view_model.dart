@@ -136,6 +136,15 @@ class HealthFormViewModel {
         await repository.update(saved);
       }
       await scheduler.syncHealthRecord(saved, body: notificationBody);
+      if (current != null &&
+          current.attachmentPath != attachmentPath &&
+          current.attachmentPath != null) {
+        try {
+          await attachments.delete(current.attachmentPath);
+        } catch (_) {
+          // Старое вложение удаляется best effort.
+        }
+      }
       return true;
     } catch (_) {
       saveFailed.value = true;
@@ -148,8 +157,17 @@ class HealthFormViewModel {
   Future<void> delete() async {
     final id = recordId;
     if (id == null) return;
+    final current = existing.value ?? await repository.findById(id);
     await repository.delete(id);
     await scheduler.cancelHealthRecord(id);
+    final attachment = current?.attachmentPath;
+    if (attachment != null) {
+      try {
+        await attachments.delete(attachment);
+      } catch (_) {
+        // Вложение удаляется best effort.
+      }
+    }
   }
 
   void dispose() {

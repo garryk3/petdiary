@@ -31,7 +31,7 @@ class HealthDao extends DatabaseAccessor<AppDatabase> with _$HealthDaoMixin {
       into(healthRecords).insert(value);
 
   Future<void> updateOne(HealthRecordRow row) =>
-      (update(healthRecords)..where((r) => r.id.equals(row.id))).write(row);
+      update(healthRecords).replace(row);
 
   Future<void> deleteById(int id) =>
       (delete(healthRecords)..where((r) => r.id.equals(id))).go();

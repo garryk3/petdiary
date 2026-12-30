@@ -7,6 +7,12 @@ class ProcedureCategories extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
   TextColumn get emoji => text().withDefault(const Constant('📋'))();
+
+  /// Тип для аналитики и выполнения: `walk | feeding | other`.
+  TextColumn get kind => text().withDefault(const Constant('other'))();
+
+  /// Ключ предустановленной категории: `walk | feeding`; null у кастомных.
+  TextColumn get systemKey => text().nullable()();
   TextColumn get createdAt => text().map(const UtcTimestampConverter())();
   TextColumn get updatedAt => text().map(const UtcTimestampConverter())();
 }

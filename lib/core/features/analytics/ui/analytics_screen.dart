@@ -1,13 +1,15 @@
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/features/analytics/ui/analytics_view_model.dart';
-import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
+import 'package:petdiary/core/presentation/date_formatter.dart';
 import 'package:petdiary/core/presentation/labels.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
-/// Аналитика: сводка по периодам, типам записей и питомцам.
+/// Аналитика по активному питомцу: прогулки, еда, вес и полезные метрики.
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key, required this.viewModel});
 
@@ -69,24 +71,96 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               onRetry: vm.init,
             );
           }
-          final filtered = vm.filteredEntries;
-          if (vm.entries.value.isEmpty) {
+          final pet = vm.activePetValue;
+          if (pet == null) {
             return AppEmptyState(
-              icon: shadcn.LucideIcons.chartColumn,
-              title: l10n.analyticsEmptyTitle,
-              message: l10n.analyticsEmptyMessage,
+              icon: shadcn.LucideIcons.pawPrint,
+              title: l10n.analyticsNoPetTitle,
+              message: l10n.analyticsNoPetMessage,
+              actionLabel: l10n.homeAddPet,
+              onAction: () => context.push(AppRoutes.petNew),
             );
           }
-          final byKind = vm.byKind;
-          final byPet = vm.byPet;
-          final maxKind = byKind.values.fold<int>(0, (a, b) => a > b ? a : b);
-          final maxPet = byPet.values.fold<int>(0, (a, b) => a > b ? a : b);
+          final noData = l10n.analyticsNoDataValue;
+          final avgWalks = formatDecimal(vm.avgWalksPerDay);
+          final avgDuration = vm.avgWalkDuration == null
+              ? noData
+              : l10n.analyticsMinutesValue(formatDecimal(vm.avgWalkDuration!));
+          final avgFood = vm.avgFoodPerDay == null
+              ? noData
+              : l10n.feedingGramsValue(formatDecimal(vm.avgFoodPerDay!));
+          final avgFeedings = formatDecimal(vm.avgFeedingsPerDay);
+          final weights = vm.filteredWeights;
+          final latest = vm.latestWeightGrams;
+          final target = vm.targetWeightGrams;
+          final statusText = switch (vm.weightGoalStatus) {
+            WeightGoalStatus.above => l10n.analyticsWeightStatusAbove(
+              l10n.petWeightValue(formatKgFromGrams(vm.weightDiffGrams ?? 0)),
+            ),
+            WeightGoalStatus.below => l10n.analyticsWeightStatusBelow(
+              l10n.petWeightValue(formatKgFromGrams(vm.weightDiffGrams ?? 0)),
+            ),
+            WeightGoalStatus.normal => l10n.analyticsWeightStatusNormal,
+            WeightGoalStatus.unknown =>
+              latest == null
+                  ? l10n.analyticsWeightStatusAddWeight
+                  : l10n.analyticsWeightStatusUnknown,
+          };
+          final statusTone = switch (vm.weightGoalStatus) {
+            WeightGoalStatus.above ||
+            WeightGoalStatus.below => AppStatusTone.warning,
+            WeightGoalStatus.normal => AppStatusTone.success,
+            WeightGoalStatus.unknown => AppStatusTone.neutral,
+          };
+          final dynamics = vm.weightDynamicsGrams;
+          final dynamicsText = dynamics == null
+              ? noData
+              : '${dynamics > 0
+                        ? '+'
+                        : dynamics < 0
+                        ? '−'
+                        : ''}'
+                    '${l10n.petWeightValue(formatKgFromGrams(dynamics.abs()))}';
+          final nearestVaccination = vm.nearestVaccination;
+          final nearestProcedure = vm.nearestProcedure;
+          final formatter = const DateFormatter();
+          final chartPoints = <AppChartPoint>[
+            for (final entry in weights)
+              AppChartPoint(
+                x: DateTime(
+                  entry.measuredOn.year,
+                  entry.measuredOn.month,
+                  entry.measuredOn.day,
+                ),
+                y: entry.weightGrams / 1000,
+                label:
+                    '${entry.measuredOn.day.toString().padLeft(2, '0')}.'
+                    '${entry.measuredOn.month.toString().padLeft(2, '0')}',
+                valueText: l10n.weightKgValue(
+                  (entry.weightGrams / 1000).toStringAsFixed(1),
+                ),
+              ),
+          ];
+          final summary = l10n.weightChartSummary(
+            weights.length,
+            latest == null
+                ? noData
+                : l10n.weightKgValue(formatKgFromGrams(latest)),
+          );
           return AppListView(
             padding: const EdgeInsets.only(
               top: AppSpacing.sm,
               bottom: AppSpacing.xl,
             ),
             children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: AppText(
+                  '${pet.emoji} ${pet.name}',
+                  style: AppTheme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: AppSegmentedControl<AnalyticsPeriod>(
@@ -109,13 +183,44 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       vm.setPeriod(selection.first),
                 ),
               ),
+              if (vm.filteredEntries.isEmpty && weights.isEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppText(
+                          l10n.analyticsEmptyPeriodTitle,
+                          style: AppTheme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        AppText(
+                          l10n.analyticsEmptyPeriodMessage,
+                          style: AppTheme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        AppButton(
+                          label: l10n.analyticsEmptyPeriodAction,
+                          variant: AppButtonVariant.tonal,
+                          icon: shadcn.LucideIcons.plus,
+                          onPressed: () => context.push(AppRoutes.entryNew),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: AppCard(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final columns = constraints.maxWidth >= 560 ? 4 : 2;
+                      const columns = 2;
                       final width =
                           (constraints.maxWidth -
                               AppSpacing.sm * (columns - 1)) /
@@ -127,34 +232,33 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           SizedBox(
                             width: width,
                             child: AppMetric(
-                              icon: shadcn.LucideIcons.bookHeart,
-                              label: l10n.analyticsTotalEntries,
-                              value: '${filtered.length}',
+                              icon: shadcn.LucideIcons.footprints,
+                              label: l10n.analyticsAvgWalksPerDay,
+                              value: avgWalks,
                             ),
                           ),
                           SizedBox(
                             width: width,
                             child: AppMetric(
-                              icon: shadcn.LucideIcons.footprints,
-                              label: l10n.analyticsWalks,
-                              value: '${vm.countKind(DiaryEntryKind.walk)}',
+                              icon: shadcn.LucideIcons.timer,
+                              label: l10n.analyticsAvgWalkDuration,
+                              value: avgDuration,
                             ),
                           ),
                           SizedBox(
                             width: width,
                             child: AppMetric(
                               icon: shadcn.LucideIcons.utensils,
-                              label: l10n.analyticsFeedings,
-                              value: '${vm.countKind(DiaryEntryKind.feeding)}',
+                              label: l10n.analyticsAvgFoodPerDay,
+                              value: avgFood,
                             ),
                           ),
                           SizedBox(
                             width: width,
                             child: AppMetric(
-                              icon: shadcn.LucideIcons.pill,
-                              label: l10n.analyticsMedications,
-                              value:
-                                  '${vm.countKind(DiaryEntryKind.medication)}',
+                              icon: shadcn.LucideIcons.drumstick,
+                              label: l10n.analyticsAvgFeedingsPerDay,
+                              value: avgFeedings,
                             ),
                           ),
                         ],
@@ -165,72 +269,142 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
-                header: l10n.analyticsByKind,
-                child: AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final entry in byKind.entries) ...[
-                        Row(
-                          children: [
-                            Expanded(
-                              child: AppText(
-                                diaryKindLabel(l10n, entry.key),
-                                style: AppTheme.of(context)
-                                    .textTheme
-                                    .bodyMedium,
+                header: l10n.analyticsWeightSection,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Wrap(
+                            spacing: AppSpacing.lg,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              AppMetric(
+                                icon: shadcn.LucideIcons.scale,
+                                label: l10n.analyticsLatestWeight,
+                                value: latest == null
+                                    ? noData
+                                    : l10n.petWeightValue(
+                                        formatKgFromGrams(latest),
+                                      ),
                               ),
-                            ),
-                            AppText(
-                              l10n.analyticsCount(entry.value),
-                              style: AppTheme.of(context).textTheme.titleSmall,
+                              AppMetric(
+                                icon: shadcn.LucideIcons.target,
+                                label: l10n.analyticsTargetWeight,
+                                value: target == null
+                                    ? noData
+                                    : l10n.petWeightValue(
+                                        formatKgFromGrams(target),
+                                      ),
+                              ),
+                              AppMetric(
+                                icon: shadcn.LucideIcons.trendingUp,
+                                label: l10n.analyticsWeightDynamics,
+                                value: dynamicsText,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          AppText(
+                            statusText,
+                            style: AppTheme.of(context).textTheme.bodyMedium
+                                .copyWith(
+                                  color: resolveStatusToneColor(
+                                    context,
+                                    statusTone,
+                                  ),
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (weights.length >= 2)
+                      AppChartFrame(
+                        title: l10n.weightChartTitle,
+                        accessibleSummary: summary,
+                        height: 200,
+                        child: AppLineChart(
+                          series: [
+                            AppLineChartSeries(
+                              id: 'weight',
+                              label: l10n.weightTitle,
+                              colorKey: AppChartSeriesKey.netWorth,
+                              points: chartPoints,
                             ),
                           ],
+                          accessibleSummary: summary,
                         ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        AppProgress(
-                          value: maxKind == 0 ? 0 : entry.value / maxKind,
-                          semanticLabel: diaryKindLabel(l10n, entry.key),
-                          semanticsValue: l10n.analyticsCount(entry.value),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
-                    ],
-                  ),
+                      )
+                    else
+                      AppCard(child: AppText(l10n.weightChartNeedTwo)),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
-                header: l10n.analyticsByPet,
+                header: l10n.analyticsAdditionalSection,
                 child: AppCard(
+                  padding: EdgeInsets.zero,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final entry in byPet.entries) ...[
-                        Row(
-                          children: [
-                            Expanded(
-                              child: AppText(
-                                _petName(l10n, vm, entry.key),
-                                style: AppTheme.of(context)
-                                    .textTheme
-                                    .bodyMedium,
-                              ),
-                            ),
-                            AppText(
-                              l10n.analyticsCount(entry.value),
-                              style: AppTheme.of(context).textTheme.titleSmall,
-                            ),
-                          ],
+                      AppListTile(
+                        title: l10n.analyticsBestWeekday,
+                        trailing: AppText(
+                          vm.bestWeekday == null
+                              ? noData
+                              : weekdayShortLabel(l10n, vm.bestWeekday!),
                         ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        AppProgress(
-                          value: maxPet == 0 ? 0 : entry.value / maxPet,
-                          semanticLabel: _petName(l10n, vm, entry.key),
-                          semanticsValue: l10n.analyticsCount(entry.value),
+                      ),
+                      const AppDivider(
+                        indent: AppSpacing.md,
+                        endIndent: AppSpacing.md,
+                      ),
+                      AppListTile(
+                        title: l10n.analyticsSkippedProcedures,
+                        trailing: AppText('${vm.skippedProcedures}'),
+                      ),
+                      const AppDivider(
+                        indent: AppSpacing.md,
+                        endIndent: AppSpacing.md,
+                      ),
+                      AppListTile(
+                        title: l10n.analyticsNearestVaccination,
+                        trailing: AppText(
+                          nearestVaccination == null
+                              ? noData
+                              : formatter.format(nearestVaccination),
                         ),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
+                      ),
+                      const AppDivider(
+                        indent: AppSpacing.md,
+                        endIndent: AppSpacing.md,
+                      ),
+                      AppListTile(
+                        title: l10n.analyticsNearestProcedure,
+                        subtitle: nearestProcedure == null
+                            ? null
+                            : '${nearestProcedure.title} · '
+                                  '${formatter.formatDateTime(nearestProcedure.scheduledAt)}',
+                        trailing: nearestProcedure == null
+                            ? AppText(noData)
+                            : null,
+                      ),
+                      const AppDivider(
+                        indent: AppSpacing.md,
+                        endIndent: AppSpacing.md,
+                      ),
+                      AppListTile(
+                        title: l10n.analyticsDiaryRegularity,
+                        trailing: AppText(
+                          l10n.analyticsPercentValue(
+                            '${vm.diaryRegularityPercent}',
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -240,16 +414,5 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         },
       ),
     );
-  }
-
-  static String _petName(
-    AppLocalizations l10n,
-    AnalyticsViewModel vm,
-    int petId,
-  ) {
-    for (final pet in vm.pets.value) {
-      if (pet.id == petId) return '${pet.emoji} ${pet.name}';
-    }
-    return l10n.petsTitle;
   }
 }

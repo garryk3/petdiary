@@ -11,6 +11,7 @@ import 'package:petdiary/core/features/health/domain/health_record.dart';
 import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
 import 'package:petdiary/core/features/weight/domain/weight_entry.dart';
 import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
 import 'package:signals/signals.dart';
@@ -24,6 +25,7 @@ class HomeViewModel {
     required this.weightRepository,
     required this.feedingRepository,
     required this.documentRepository,
+    required this.activePet,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -33,6 +35,7 @@ class HomeViewModel {
   final WeightRepository weightRepository;
   final FeedingRepository feedingRepository;
   final DocumentRepository documentRepository;
+  final ActivePetController activePet;
   final DateTime Function() _clock;
 
   final Signal<List<DiaryEntry>> entries = signal(const []);
@@ -53,8 +56,11 @@ class HomeViewModel {
   int _initialPending = 6;
   bool _disposed = false;
 
+  DateTime get now => _clock();
+
   void init() {
     _cancelSubs();
+    activePet.init();
     _initialPending = 6;
     loading.value = true;
     failed.value = false;
@@ -112,45 +118,51 @@ class HomeViewModel {
 
   LocalDate get today => LocalDate.fromDateTime(_clock());
 
-  List<DiaryEntry> get todayEntries => [
+  int? get activePetId => activePet.activePetId.value;
+
+  List<Pet> get allPets => pets.value;
+
+  Pet? get primaryPet => activePet.activePet;
+
+  bool _isActive(int petId) => activePetId != null && petId == activePetId;
+
+  List<DiaryEntry> get _activeEntries => [
     for (final entry in entries.value)
+      if (_isActive(entry.petId)) entry,
+  ];
+
+  List<DiaryEntry> get todayEntries => [
+    for (final entry in _activeEntries)
       if (LocalDate.fromDateTime(entry.occurredAt.toLocal()) == today) entry,
   ];
 
   int get walksToday =>
       todayEntries.where((entry) => entry.kind == DiaryEntryKind.walk).length;
 
-  List<DiaryEntry> get recentEntries => entries.value.take(5).toList();
+  List<DiaryEntry> get recentEntries => _activeEntries.take(5).toList();
 
-  Pet? get primaryPet => pets.value.isEmpty ? null : pets.value.first;
+  List<HealthRecord> get _activeHealthRecords => [
+    for (final record in healthRecords.value)
+      if (_isActive(record.petId)) record,
+  ];
 
-  int get overdueHealthCount => healthRecords.value
+  int get overdueHealthCount => _activeHealthRecords
       .where((r) => r.statusOn(today) == HealthStatus.overdue)
       .length;
 
-  int get dueSoonHealthCount => healthRecords.value
+  int get dueSoonHealthCount => _activeHealthRecords
       .where((r) => r.statusOn(today) == HealthStatus.dueSoon)
       .length;
 
-  List<HealthRecord> get upcomingProcedures {
-    final list = [
-      for (final record in healthRecords.value)
-        if (record.nextDate != null &&
-            record.statusOn(today) != HealthStatus.done)
-          record,
-    ];
-    list.sort((a, b) => a.nextDate!.compareTo(b.nextDate!));
-    return list.take(3).toList();
-  }
-
   int? get latestWeightGramsForPrimary {
+    final id = activePetId;
+    if (id == null) return null;
     final pet = primaryPet;
-    if (pet == null) return null;
     final list = [
       for (final entry in weights.value)
-        if (entry.petId == pet.id) entry,
+        if (entry.petId == id) entry,
     ];
-    if (list.isEmpty) return pet.weightGrams;
+    if (list.isEmpty) return pet?.weightGrams;
     list.sort((a, b) {
       final byDate = a.measuredOn.compareTo(b.measuredOn);
       return byDate != 0 ? byDate : a.id.compareTo(b.id);
@@ -159,10 +171,10 @@ class HomeViewModel {
   }
 
   FeedingPlan? get feedingPlanForPrimary {
-    final pet = primaryPet;
-    if (pet == null) return null;
+    final id = activePetId;
+    if (id == null) return null;
     for (final plan in feedingPlans.value) {
-      if (plan.petId == pet.id) return plan;
+      if (plan.petId == id) return plan;
     }
     return null;
   }
@@ -186,17 +198,19 @@ class HomeViewModel {
   }
 
   int get documentsCountForPrimary {
-    final pet = primaryPet;
-    if (pet == null) return 0;
-    return documents.value.where((d) => d.petId == pet.id).length;
+    final id = activePetId;
+    if (id == null) return 0;
+    return documents.value.where((d) => d.petId == id).length;
   }
 
   bool isBirthdayToday(Pet pet) {
     final birth = pet.birthDate;
     if (birth == null) return false;
-    final now = _clock();
-    return birth.month == now.month && birth.day == now.day;
+    final current = _clock();
+    return birth.month == current.month && birth.day == current.day;
   }
+
+  void selectPet(int id) => activePet.select(id);
 
   void dispose() {
     _disposed = true;

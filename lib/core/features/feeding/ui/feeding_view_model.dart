@@ -1,36 +1,35 @@
 import 'dart:async';
 
+import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
-import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
-import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
+import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
 import 'package:petdiary/core/features/weight/domain/weight_entry.dart';
+import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
 import 'package:signals/signals.dart';
 
-/// ViewModel экрана кормления: план, расчёт нормы и история кормлений.
+/// ViewModel экрана кормления активного питомца: план, норма и история.
 class FeedingViewModel {
   FeedingViewModel({
     required this.feedingRepository,
-    required this.petRepository,
     required this.weightRepository,
     required this.diaryRepository,
+    required this.activePet,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
   final FeedingRepository feedingRepository;
-  final PetRepository petRepository;
   final WeightRepository weightRepository;
   final DiaryEntryRepository diaryRepository;
+  final ActivePetController activePet;
   final DateTime Function() _clock;
 
-  final Signal<Map<int, Pet>> pets = signal(const {});
   final Signal<List<FeedingPlan>> plans = signal(const []);
   final Signal<List<WeightEntry>> weights = signal(const []);
   final Signal<List<DiaryEntry>> entries = signal(const []);
-  final Signal<int?> selectedPetId = signal(null);
   final Signal<bool> loading = signal(true);
   final Signal<bool> failed = signal(false);
   final Signal<bool> saving = signal(false);
@@ -38,34 +37,34 @@ class FeedingViewModel {
   final Signal<bool> caloriesInvalid = signal(false);
   final Signal<bool> packageInvalid = signal(false);
   final Signal<bool> manualInvalid = signal(false);
+  final Signal<bool> mealsInvalid = signal(false);
+  final Signal<bool> portionInvalid = signal(false);
+  final Signal<List<bool>> portionInvalidFlags = signal(const []);
 
-  StreamSubscription<List<Pet>>? _petsSub;
+  /// Фильтр истории: `true` — все даты, `false` — выбранный день.
+  final Signal<bool> historyAllDates = signal(false);
+  final Signal<DateTime> historyDate = signal(DateTime.now());
+  final Signal<int> historyLimit = signal(5);
+
   StreamSubscription<List<FeedingPlan>>? _plansSub;
   StreamSubscription<List<WeightEntry>>? _weightsSub;
   StreamSubscription<List<DiaryEntry>>? _entriesSub;
-  int _initialPending = 4;
+  int _initialPending = 3;
   bool _disposed = false;
 
+  static const int _historyStep = 5;
+
   void init() {
-    _petsSub?.cancel();
     _plansSub?.cancel();
     _weightsSub?.cancel();
     _entriesSub?.cancel();
-    _initialPending = 4;
+    activePet.init();
+    _initialPending = 3;
     loading.value = true;
     failed.value = false;
-    _petsSub = petRepository.watchAll().listen((list) {
-      if (_disposed) return;
-      final map = {for (final pet in list) pet.id: pet};
-      pets.value = map;
-      if (selectedPetId.value == null && list.isNotEmpty) {
-        selectedPetId.value = list.first.id;
-      } else if (selectedPetId.value != null &&
-          !map.containsKey(selectedPetId.value)) {
-        selectedPetId.value = list.isEmpty ? null : list.first.id;
-      }
-      _markLoaded();
-    }, onError: _onError);
+    historyDate.value = _clock();
+    historyAllDates.value = false;
+    historyLimit.value = _historyStep;
     _plansSub = feedingRepository.watchAll().listen((list) {
       if (_disposed) return;
       plans.value = list;
@@ -94,15 +93,16 @@ class FeedingViewModel {
     loading.value = false;
   }
 
-  void selectPet(int? id) => selectedPetId.value = id;
+  Map<int, Pet> get pets => {
+    for (final pet in activePet.pets.value) pet.id: pet,
+  };
 
-  Pet? get selectedPet {
-    final id = selectedPetId.value;
-    return id == null ? null : pets.value[id];
-  }
+  int? get selectedPetId => activePet.activePetId.value;
+
+  Pet? get selectedPet => activePet.activePet;
 
   FeedingPlan? get planForSelected {
-    final id = selectedPetId.value;
+    final id = selectedPetId;
     if (id == null) return null;
     for (final plan in plans.value) {
       if (plan.petId == id) return plan;
@@ -136,15 +136,61 @@ class FeedingViewModel {
     return list.last.weightGrams / 1000;
   }
 
-  List<DiaryEntry> get feedingHistory {
-    final id = selectedPetId.value;
+  List<DiaryEntry> get _feedingEntries {
+    final id = selectedPetId;
     if (id == null) return const [];
     final list = [
       for (final entry in entries.value)
         if (entry.petId == id && entry.kind == DiaryEntryKind.feeding) entry,
     ];
     list.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
-    return list.take(5).toList();
+    return list;
+  }
+
+  /// История с учётом выбранного фильтра даты (без пагинации).
+  List<DiaryEntry> get filteredHistory {
+    final all = _feedingEntries;
+    if (historyAllDates.value) return all;
+    final selected = LocalDate.fromDateTime(historyDate.value);
+    return [
+      for (final entry in all)
+        if (LocalDate.fromDateTime(entry.occurredAt.toLocal()) == selected)
+          entry,
+    ];
+  }
+
+  /// Видимая страница истории.
+  List<DiaryEntry> get history {
+    final filtered = filteredHistory;
+    final limit = historyLimit.value;
+    return filtered.length <= limit ? filtered : filtered.sublist(0, limit);
+  }
+
+  bool get hasMoreHistory => filteredHistory.length > historyLimit.value;
+
+  /// Сумма грамм за выбранный день или за всё время.
+  int get gramsTotal {
+    var sum = 0;
+    for (final entry in filteredHistory) {
+      sum += entry.amountGrams ?? 0;
+    }
+    return sum;
+  }
+
+  void setHistoryAllDates(bool value) {
+    historyAllDates.value = value;
+    historyLimit.value = _historyStep;
+  }
+
+  void setHistoryDate(DateTime value) {
+    historyDate.value = value;
+    historyAllDates.value = false;
+    historyLimit.value = _historyStep;
+  }
+
+  void loadMoreHistory() {
+    if (!hasMoreHistory) return;
+    historyLimit.value = historyLimit.value + _historyStep;
   }
 
   Future<bool> save({
@@ -154,9 +200,11 @@ class FeedingViewModel {
     required String packageRaw,
     required FeedingActivityLevel activityLevel,
     required String manualRaw,
+    required String mealsRaw,
+    required List<String> portionsRaw,
     required String notes,
   }) async {
-    final petId = selectedPetId.value;
+    final petId = selectedPetId;
     if (_disposed || saving.value || petId == null) return false;
     final calories = _parseInt(caloriesRaw);
     caloriesInvalid.value = caloriesRaw.trim().isNotEmpty && calories == null;
@@ -164,7 +212,37 @@ class FeedingViewModel {
     packageInvalid.value = packageRaw.trim().isNotEmpty && packageKg == null;
     final manual = _parseInt(manualRaw);
     manualInvalid.value = manualRaw.trim().isNotEmpty && manual == null;
-    if (caloriesInvalid.value || packageInvalid.value || manualInvalid.value) {
+    final meals = int.tryParse(mealsRaw.trim());
+    mealsInvalid.value = meals == null || meals < 1 || meals > 10;
+    var portionsInvalid = false;
+    final portions = <int>[];
+    final flags = <bool>[];
+    if (!mealsInvalid.value) {
+      for (var i = 0; i < meals!; i++) {
+        final raw = i < portionsRaw.length ? portionsRaw[i].trim() : '';
+        if (raw.isEmpty) {
+          portions.add(0);
+          flags.add(false);
+          continue;
+        }
+        final parsed = int.tryParse(raw);
+        if (parsed == null || parsed <= 0 || parsed > 10000) {
+          portionsInvalid = true;
+          flags.add(true);
+          portions.add(0);
+          continue;
+        }
+        portions.add(parsed);
+        flags.add(false);
+      }
+    }
+    portionInvalid.value = portionsInvalid;
+    portionInvalidFlags.value = flags;
+    if (caloriesInvalid.value ||
+        packageInvalid.value ||
+        manualInvalid.value ||
+        mealsInvalid.value ||
+        portionInvalid.value) {
       return false;
     }
     saving.value = true;
@@ -180,6 +258,8 @@ class FeedingViewModel {
             : (packageKg * 1000).round(),
         activityLevel: activityLevel,
         manualNormGramsPerDay: manual,
+        mealsPerDay: meals!,
+        portionGrams: portions,
         notes: notes.trim(),
       );
       return true;
@@ -192,7 +272,7 @@ class FeedingViewModel {
   }
 
   Future<void> deletePlan() async {
-    final petId = selectedPetId.value;
+    final petId = selectedPetId;
     if (petId == null) return;
     await feedingRepository.deleteByPet(petId);
   }
@@ -201,6 +281,9 @@ class FeedingViewModel {
     caloriesInvalid.value = false;
     packageInvalid.value = false;
     manualInvalid.value = false;
+    mealsInvalid.value = false;
+    portionInvalid.value = false;
+    portionInvalidFlags.value = const [];
   }
 
   static int? _parseInt(String raw) {
@@ -225,11 +308,9 @@ class FeedingViewModel {
 
   void dispose() {
     _disposed = true;
-    unawaited(_petsSub?.cancel());
     unawaited(_plansSub?.cancel());
     unawaited(_weightsSub?.cancel());
     unawaited(_entriesSub?.cancel());
-    _petsSub = null;
     _plansSub = null;
     _weightsSub = null;
     _entriesSub = null;

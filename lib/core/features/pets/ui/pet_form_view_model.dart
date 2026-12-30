@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/documents/domain/document_repository.dart';
 import 'package:petdiary/core/features/health/domain/health_record.dart';
 import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
 import 'package:petdiary/core/features/notifications/domain/notification.dart';
@@ -20,6 +21,7 @@ class PetFormViewModel {
     required this.attachments,
     this.weightRepository,
     this.healthRepository,
+    this.documentRepository,
     this.petId,
   });
 
@@ -28,6 +30,7 @@ class PetFormViewModel {
   final AttachmentGateway attachments;
   final WeightRepository? weightRepository;
   final HealthRecordRepository? healthRepository;
+  final DocumentRepository? documentRepository;
   final int? petId;
 
   final Signal<Pet?> existing = signal(null);
@@ -232,6 +235,14 @@ class PetFormViewModel {
             clearPhoto: photoPath == null,
           ),
         );
+        final oldPhoto = current.photoPath;
+        if (oldPhoto != null && oldPhoto != photoPath) {
+          try {
+            await attachments.delete(oldPhoto);
+          } catch (_) {
+            // Старое вложение удаляется best effort.
+          }
+        }
       }
       return true;
     } catch (_) {
@@ -289,7 +300,39 @@ class PetFormViewModel {
   Future<void> delete() async {
     final id = petId;
     if (id == null) return;
+    final current = existing.value ?? await repository.findById(id);
+    // Вложения каскадно удаляемых записей собираем до удаления питомца.
+    final paths = <String>{?current?.photoPath};
+    final health = healthRepository;
+    if (health != null) {
+      try {
+        for (final record in await health.getAll()) {
+          final path = record.attachmentPath;
+          if (record.petId == id && path != null) paths.add(path);
+        }
+      } catch (_) {
+        // Сбор вложений каскада — best effort.
+      }
+    }
+    final documents = documentRepository;
+    if (documents != null) {
+      try {
+        for (final document in await documents.getAll()) {
+          final path = document.filePath;
+          if (document.petId == id && path != null) paths.add(path);
+        }
+      } catch (_) {
+        // Сбор вложений каскада — best effort.
+      }
+    }
     await repository.delete(id);
+    for (final path in paths) {
+      try {
+        await attachments.delete(path);
+      } catch (_) {
+        // Вложение удаляется best effort.
+      }
+    }
   }
 
   static int? _parseWeight(String raw) {

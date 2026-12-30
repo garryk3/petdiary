@@ -3516,6 +3516,402 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Профиль, промеры, вес и процедуры'**
   String get homePassportSubtitle;
+
+  /// splashSkip
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите, чтобы пропустить'**
+  String get splashSkip;
+
+  /// homeSwitchPetTooltip
+  ///
+  /// In ru, this message translates to:
+  /// **'Сменить питомца'**
+  String get homeSwitchPetTooltip;
+
+  /// homeSwitchPetTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите питомца'**
+  String get homeSwitchPetTitle;
+
+  /// homePetMeta
+  ///
+  /// In ru, this message translates to:
+  /// **'{age} · {weight}'**
+  String homePetMeta(Object age, Object weight);
+
+  /// petWeightUnknown
+  ///
+  /// In ru, this message translates to:
+  /// **'Вес не указан'**
+  String get petWeightUnknown;
+
+  /// feedingGramsValue
+  ///
+  /// In ru, this message translates to:
+  /// **'{grams} г'**
+  String feedingGramsValue(Object grams);
+
+  /// feedingMealsPerDayLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Кормлений в день'**
+  String get feedingMealsPerDayLabel;
+
+  /// feedingMealsPerDayInvalid
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите целое число от 1 до 10'**
+  String get feedingMealsPerDayInvalid;
+
+  /// feedingPortionLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Порция {index}, г'**
+  String feedingPortionLabel(Object index);
+
+  /// feedingPortionHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно'**
+  String get feedingPortionHint;
+
+  /// feedingPortionInvalid
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите число больше 0'**
+  String get feedingPortionInvalid;
+
+  /// feedingTotalPortion
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего в день: {grams} г'**
+  String feedingTotalPortion(Object grams);
+
+  /// feedingTotalPortionUnknown
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего в день: —'**
+  String get feedingTotalPortionUnknown;
+
+  /// feedingHistoryDateLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get feedingHistoryDateLabel;
+
+  /// feedingHistoryAllDates
+  ///
+  /// In ru, this message translates to:
+  /// **'Все даты'**
+  String get feedingHistoryAllDates;
+
+  /// feedingGramsForDay
+  ///
+  /// In ru, this message translates to:
+  /// **'За день: {grams} г'**
+  String feedingGramsForDay(Object grams);
+
+  /// feedingGramsAllTime
+  ///
+  /// In ru, this message translates to:
+  /// **'За всё время: {grams} г'**
+  String feedingGramsAllTime(Object grams);
+
+  /// feedingHistoryEmptyDay
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный день кормлений нет'**
+  String get feedingHistoryEmptyDay;
+
+  /// feedingLoadMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ещё'**
+  String get feedingLoadMore;
+
+  /// procedureShowOnHomeLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Показывать на главной'**
+  String get procedureShowOnHomeLabel;
+
+  /// procedureDoneDurationLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Длительность прогулки, мин'**
+  String get procedureDoneDurationLabel;
+
+  /// procedureDoneDurationInvalid
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите целое число минут (до 1440)'**
+  String get procedureDoneDurationInvalid;
+
+  /// procedureDoneGramsLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество корма, г'**
+  String get procedureDoneGramsLabel;
+
+  /// procedureDoneGramsInvalid
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите целое число грамм (до 10000)'**
+  String get procedureDoneGramsInvalid;
+
+  /// procedureCategoryKindLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип категории'**
+  String get procedureCategoryKindLabel;
+
+  /// procedureCategoryKindWalk
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогулка'**
+  String get procedureCategoryKindWalk;
+
+  /// procedureCategoryKindFeeding
+  ///
+  /// In ru, this message translates to:
+  /// **'Кормление'**
+  String get procedureCategoryKindFeeding;
+
+  /// procedureCategoryKindOther
+  ///
+  /// In ru, this message translates to:
+  /// **'Другое'**
+  String get procedureCategoryKindOther;
+
+  /// procedureCategorySystemProtected
+  ///
+  /// In ru, this message translates to:
+  /// **'Системную категорию нельзя удалить'**
+  String get procedureCategorySystemProtected;
+
+  /// analyticsAvgWalksPerDay
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогулок в день'**
+  String get analyticsAvgWalksPerDay;
+
+  /// analyticsAvgWalkDuration
+  ///
+  /// In ru, this message translates to:
+  /// **'Средняя прогулка'**
+  String get analyticsAvgWalkDuration;
+
+  /// analyticsAvgFoodPerDay
+  ///
+  /// In ru, this message translates to:
+  /// **'Корма в день'**
+  String get analyticsAvgFoodPerDay;
+
+  /// analyticsLatestWeight
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий вес'**
+  String get analyticsLatestWeight;
+
+  /// analyticsTargetWeight
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемый вес'**
+  String get analyticsTargetWeight;
+
+  /// analyticsWeightStatusAbove
+  ///
+  /// In ru, this message translates to:
+  /// **'Выше цели на {diff}'**
+  String analyticsWeightStatusAbove(Object diff);
+
+  /// analyticsWeightStatusBelow
+  ///
+  /// In ru, this message translates to:
+  /// **'Ниже цели на {diff}'**
+  String analyticsWeightStatusBelow(Object diff);
+
+  /// analyticsWeightStatusNormal
+  ///
+  /// In ru, this message translates to:
+  /// **'В пределах нормы'**
+  String get analyticsWeightStatusNormal;
+
+  /// analyticsWeightStatusUnknown
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите целевой вес в профиле'**
+  String get analyticsWeightStatusUnknown;
+
+  /// analyticsWeightStatusAddWeight
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте взвешивание или вес в профиле'**
+  String get analyticsWeightStatusAddWeight;
+
+  /// analyticsWeightDynamics
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамика веса'**
+  String get analyticsWeightDynamics;
+
+  /// analyticsBestWeekday
+  ///
+  /// In ru, this message translates to:
+  /// **'Лучший день для прогулок'**
+  String get analyticsBestWeekday;
+
+  /// analyticsSkippedProcedures
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущено процедур'**
+  String get analyticsSkippedProcedures;
+
+  /// analyticsAvgFeedingsPerDay
+  ///
+  /// In ru, this message translates to:
+  /// **'Кормлений в день'**
+  String get analyticsAvgFeedingsPerDay;
+
+  /// analyticsNearestVaccination
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшая прививка'**
+  String get analyticsNearestVaccination;
+
+  /// analyticsNearestProcedure
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшая процедура'**
+  String get analyticsNearestProcedure;
+
+  /// analyticsDiaryRegularity
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярность дневника'**
+  String get analyticsDiaryRegularity;
+
+  /// analyticsNoDataValue
+  ///
+  /// In ru, this message translates to:
+  /// **'—'**
+  String get analyticsNoDataValue;
+
+  /// analyticsMinutesValue
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин'**
+  String analyticsMinutesValue(Object minutes);
+
+  /// analyticsPercentValue
+  ///
+  /// In ru, this message translates to:
+  /// **'{value}%'**
+  String analyticsPercentValue(Object value);
+
+  /// analyticsWeightSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Вес и цель'**
+  String get analyticsWeightSection;
+
+  /// analyticsAdditionalSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Полезные метрики'**
+  String get analyticsAdditionalSection;
+
+  /// homeUpcomingProceduresEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'На ближайшие 3 дня процедур нет'**
+  String get homeUpcomingProceduresEmpty;
+
+  /// diaryAmountLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество корма, г'**
+  String get diaryAmountLabel;
+
+  /// diaryAmountHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Необязательно'**
+  String get diaryAmountHint;
+
+  /// diaryAmountInvalid
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите целое число грамм (до 10000)'**
+  String get diaryAmountInvalid;
+
+  /// feedingDeleteConfirmTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить план кормления?'**
+  String get feedingDeleteConfirmTitle;
+
+  /// feedingDeleteConfirmMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Бренд, норма и порции плана будут удалены. Это действие нельзя отменить.'**
+  String get feedingDeleteConfirmMessage;
+
+  /// feedingDeleteConfirm
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get feedingDeleteConfirm;
+
+  /// analyticsNoPetTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала добавьте питомца'**
+  String get analyticsNoPetTitle;
+
+  /// analyticsNoPetMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Аналитика считается по активному питомцу. Добавьте питомца, чтобы увидеть статистику.'**
+  String get analyticsNoPetMessage;
+
+  /// analyticsEmptyPeriodTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'За этот период данных нет'**
+  String get analyticsEmptyPeriodTitle;
+
+  /// analyticsEmptyPeriodMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте прогулку, кормление или взвешивание — метрики появятся сразу.'**
+  String get analyticsEmptyPeriodMessage;
+
+  /// analyticsEmptyPeriodAction
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить запись'**
+  String get analyticsEmptyPeriodAction;
+
+  /// weightChartNeedTwo
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно минимум 2 взвешивания, чтобы построить график'**
+  String get weightChartNeedTwo;
+
+  /// procedureFormMainSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Основное'**
+  String get procedureFormMainSection;
+
+  /// procedureCategoryKindSystemHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Системный тип категории изменить нельзя'**
+  String get procedureCategoryKindSystemHint;
 }
 
 class _AppLocalizationsDelegate

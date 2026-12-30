@@ -290,6 +290,8 @@ void main() {
     );
     await procedureRepo.delete(id);
     await categoryRepo.delete(categoryId);
-    expect(await categoryRepo.getAll(), isEmpty);
+    final remaining = await categoryRepo.getAll();
+    expect(remaining.where((c) => c.id == categoryId), isEmpty);
+    expect(remaining.every((c) => c.isSystem), isTrue);
   });
 }

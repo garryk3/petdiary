@@ -25,7 +25,7 @@ class FeedingDao extends DatabaseAccessor<AppDatabase> with _$FeedingDaoMixin {
       into(feedingPlans).insert(value);
 
   Future<void> updateOne(FeedingPlanRow row) =>
-      (update(feedingPlans)..where((p) => p.id.equals(row.id))).write(row);
+      update(feedingPlans).replace(row);
 
   Future<void> deleteByPet(int petId) =>
       (delete(feedingPlans)..where((p) => p.petId.equals(petId))).go();

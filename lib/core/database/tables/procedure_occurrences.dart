@@ -23,5 +23,11 @@ class ProcedureOccurrences extends Table {
   TextColumn get completedAt =>
       text().map(const UtcTimestampConverter()).nullable()();
   TextColumn get note => text().withDefault(const Constant(''))();
+
+  /// Введено при выполнении прогулки (минуты).
+  IntColumn get durationMinutes => integer().nullable()();
+
+  /// Введено при выполнении кормления (граммы).
+  IntColumn get amountGrams => integer().nullable()();
   TextColumn get createdAt => text().map(const UtcTimestampConverter())();
 }

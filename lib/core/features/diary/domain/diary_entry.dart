@@ -20,6 +20,7 @@ final class DiaryEntry {
     required this.title,
     required this.notes,
     required this.durationMinutes,
+    this.amountGrams,
     required this.occurredAt,
     required this.createdAt,
     required this.updatedAt,
@@ -31,6 +32,7 @@ final class DiaryEntry {
   final String title;
   final String notes;
   final int? durationMinutes;
+  final int? amountGrams;
   final DateTime occurredAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -42,6 +44,8 @@ final class DiaryEntry {
     String? notes,
     int? durationMinutes,
     bool clearDuration = false,
+    int? amountGrams,
+    bool clearAmount = false,
     DateTime? occurredAt,
     DateTime? updatedAt,
   }) => DiaryEntry(
@@ -53,6 +57,7 @@ final class DiaryEntry {
     durationMinutes: clearDuration
         ? null
         : durationMinutes ?? this.durationMinutes,
+    amountGrams: clearAmount ? null : amountGrams ?? this.amountGrams,
     occurredAt: occurredAt ?? this.occurredAt,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,

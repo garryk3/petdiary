@@ -476,29 +476,6 @@ class _PetFormScreenState extends State<PetFormScreen> {
     final theme = AppTheme.of(context);
     final entries = vm.weightsForPet;
     final latest = entries.isEmpty ? null : entries.last;
-    final points = <AppChartPoint>[
-      for (final entry in entries)
-        AppChartPoint(
-          x: DateTime(
-            entry.measuredOn.year,
-            entry.measuredOn.month,
-            entry.measuredOn.day,
-          ),
-          y: entry.weightGrams / 1000,
-          label:
-              '${entry.measuredOn.day.toString().padLeft(2, '0')}.'
-              '${entry.measuredOn.month.toString().padLeft(2, '0')}',
-          valueText: l10n.weightKgValue(
-            (entry.weightGrams / 1000).toStringAsFixed(1),
-          ),
-        ),
-    ];
-    final summary = l10n.weightChartSummary(
-      entries.length,
-      latest == null
-          ? '—'
-          : l10n.weightKgValue((latest.weightGrams / 1000).toStringAsFixed(1)),
-    );
     return AppFormSection(
       title: l10n.petWeightHistorySection,
       children: [
@@ -523,23 +500,6 @@ class _PetFormScreenState extends State<PetFormScreen> {
             ],
           ),
         ),
-        if (entries.length >= 2)
-          AppChartFrame(
-            title: l10n.weightChartTitle,
-            accessibleSummary: summary,
-            height: 200,
-            child: AppLineChart(
-              series: [
-                AppLineChartSeries(
-                  id: 'weight',
-                  label: l10n.weightTitle,
-                  colorKey: AppChartSeriesKey.netWorth,
-                  points: points,
-                ),
-              ],
-              accessibleSummary: summary,
-            ),
-          ),
         if (entries.isNotEmpty)
           AppCard(
             padding: EdgeInsets.zero,

@@ -1,13 +1,21 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
+import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
+import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_category.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_occurrence.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_repositories.dart';
 import 'package:petdiary/core/features/procedures/logic/procedure_scheduler.dart';
+import 'package:petdiary/core/features/weight/domain/weight_entry.dart';
+import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
 import 'package:signals/signals.dart';
 
 /// Запись «процедура на сегодня» с раскрытыми связями.
@@ -25,13 +33,17 @@ final class TodayProcedureItem {
   final Pet? pet;
 }
 
-/// ViewModel блока «Процедуры на сегодня» на Главной.
+/// ViewModel блоков «Процедуры на сегодня» и «Ближайшие процедуры» на Главной.
 class ProceduresTodayViewModel {
   ProceduresTodayViewModel({
     required this.occurrenceRepository,
     required this.procedureRepository,
     required this.categoryRepository,
     required this.petRepository,
+    required this.diaryRepository,
+    required this.feedingRepository,
+    required this.weightRepository,
+    required this.activePet,
     required this.scheduler,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
@@ -40,6 +52,10 @@ class ProceduresTodayViewModel {
   final ProcedureRepository procedureRepository;
   final ProcedureCategoryRepository categoryRepository;
   final PetRepository petRepository;
+  final DiaryEntryRepository diaryRepository;
+  final FeedingRepository feedingRepository;
+  final WeightRepository weightRepository;
+  final ActivePetController activePet;
   final ProcedureScheduler scheduler;
   final DateTime Function() _clock;
 
@@ -47,6 +63,8 @@ class ProceduresTodayViewModel {
   final Signal<Map<int, Procedure>> procedures = signal(const {});
   final Signal<Map<int, ProcedureCategory>> categories = signal(const {});
   final Signal<Map<int, Pet>> pets = signal(const {});
+  final Signal<List<WeightEntry>> weights = signal(const []);
+  final Signal<List<FeedingPlan>> feedingPlans = signal(const []);
   final Signal<bool> loading = signal(true);
   final Signal<bool> failed = signal(false);
 
@@ -54,27 +72,27 @@ class ProceduresTodayViewModel {
   StreamSubscription<List<Procedure>>? _proceduresSub;
   StreamSubscription<List<ProcedureCategory>>? _categoriesSub;
   StreamSubscription<List<Pet>>? _petsSub;
-  int _initialPending = 4;
+  StreamSubscription<List<WeightEntry>>? _weightsSub;
+  StreamSubscription<List<FeedingPlan>>? _plansSub;
+  int _initialPending = 6;
   bool _disposed = false;
+
+  LocalDate get today => LocalDate.fromDateTime(_clock());
 
   void init() {
     _occurrencesSub?.cancel();
     _proceduresSub?.cancel();
     _categoriesSub?.cancel();
     _petsSub?.cancel();
-    _initialPending = 4;
+    _weightsSub?.cancel();
+    _plansSub?.cancel();
+    _initialPending = 6;
     loading.value = true;
     failed.value = false;
-    final dayStart = DateTime(
-      _clock().year,
-      _clock().month,
-      _clock().day,
-    ).toUtc();
-    final dayEnd = DateTime(
-      _clock().year,
-      _clock().month,
-      _clock().day + 1,
-    ).toUtc();
+    final now = _clock();
+    final dayStart = DateTime(now.year, now.month, now.day).toUtc();
+    // Три календарных дня: сегодня, завтра и послезавтра.
+    final dayEnd = DateTime(now.year, now.month, now.day + 3).toUtc();
     _occurrencesSub = occurrenceRepository
         .watchBetween(dayStart, dayEnd)
         .listen((list) {
@@ -97,6 +115,16 @@ class ProceduresTodayViewModel {
       pets.value = {for (final p in list) p.id: p};
       _markLoaded();
     }, onError: _onError);
+    _weightsSub = weightRepository.watchAll().listen((list) {
+      if (_disposed) return;
+      weights.value = list;
+      _markLoaded();
+    }, onError: _onError);
+    _plansSub = feedingRepository.watchAll().listen((list) {
+      if (_disposed) return;
+      feedingPlans.value = list;
+      _markLoaded();
+    }, onError: _onError);
   }
 
   void _markLoaded() {
@@ -110,12 +138,22 @@ class ProceduresTodayViewModel {
     loading.value = false;
   }
 
-  List<TodayProcedureItem> get items {
+  int? get activePetId => activePet.activePetId.value;
+
+  bool _belongsToActivePet(Procedure procedure) {
+    final id = activePetId;
+    if (id == null) return procedure.petId == null;
+    return procedure.petId == null || procedure.petId == id;
+  }
+
+  List<TodayProcedureItem> _items([bool Function(Procedure)? filter]) {
     final result = <TodayProcedureItem>[];
     for (final occ in occurrences.value) {
       final procedure = procedures.value[occ.procedureId];
       if (procedure == null) continue;
       if (!procedure.active && occ.isPlanned) continue;
+      if (!_belongsToActivePet(procedure)) continue;
+      if (filter != null && !filter(procedure)) continue;
       final category = categories.value[procedure.categoryId];
       if (category == null) continue;
       final pet = procedure.petId == null ? null : pets.value[procedure.petId];
@@ -134,19 +172,117 @@ class ProceduresTodayViewModel {
     return result;
   }
 
-  LocalDate get today => LocalDate.fromDateTime(_clock());
+  /// Процедуры на сегодня по активному питомцу.
+  List<TodayProcedureItem> get items {
+    final current = today;
+    return _items((_) => true).where((item) {
+      return LocalDate.fromDateTime(item.occurrence.scheduledAt.toLocal()) ==
+          current;
+    }).toList();
+  }
+
+  /// Ближайшие процедуры на 3 дня (сегодня…послезавтра): только запланированные,
+  /// с включённым «Показывать на главной» и без прогулок/кормлений.
+  List<TodayProcedureItem> get upcomingItems => _items((procedure) {
+    final category = categories.value[procedure.categoryId];
+    return category != null &&
+        category.kind == ProcedureCategoryKind.other &&
+        procedure.showOnHome;
+  }).where((item) => item.occurrence.isPlanned).toList();
+
+  /// Предлагаемое количество грамм для кормления из плана/нормы.
+  int? suggestedPortionGrams(TodayProcedureItem item) {
+    final petId = item.procedure.petId ?? activePetId;
+    if (petId == null) return null;
+    FeedingPlan? plan;
+    for (final candidate in feedingPlans.value) {
+      if (candidate.petId == petId) {
+        plan = candidate;
+        break;
+      }
+    }
+    if (plan == null) return null;
+    final pet = pets.value[petId];
+    final weightGrams = _latestWeightGrams(petId) ?? pet?.weightGrams;
+    if (pet == null || weightGrams == null || weightGrams <= 0) {
+      return plan.portionForSlot(item.occurrence.slotIndex, null);
+    }
+    final birth = pet.birthDate;
+    final norm = FeedingCalculator.calculate(
+      weightKg: weightGrams / 1000,
+      ageMonths: birth == null
+          ? null
+          : ageInMonths(DateTime(birth.year, birth.month, birth.day), _clock()),
+      sterilized: pet.sterilized,
+      activity: plan.activityLevel,
+      caloriesPer100g: plan.caloriesPer100g,
+      manualNormGramsPerDay: plan.manualNormGramsPerDay,
+    );
+    return plan.portionForSlot(
+      item.occurrence.slotIndex,
+      norm.gramsPerDay?.round(),
+    );
+  }
+
+  int? _latestWeightGrams(int petId) {
+    final list = [
+      for (final entry in weights.value)
+        if (entry.petId == petId) entry,
+    ];
+    if (list.isEmpty) return null;
+    list.sort((a, b) {
+      final byDate = a.measuredOn.compareTo(b.measuredOn);
+      return byDate != 0 ? byDate : a.id.compareTo(b.id);
+    });
+    return list.last.weightGrams;
+  }
 
   Future<void> markDone(
     TodayProcedureItem item, {
     String? note,
+    int? durationMinutes,
+    int? amountGrams,
     required String notificationBody,
-  }) => scheduler.resolveOccurrence(
-    procedure: item.procedure,
-    occurrence: item.occurrence,
-    status: ProcedureOccurrenceStatus.done,
-    notificationBody: notificationBody,
-    note: note,
-  );
+  }) async {
+    await scheduler.resolveOccurrence(
+      procedure: item.procedure,
+      occurrence: item.occurrence,
+      status: ProcedureOccurrenceStatus.done,
+      notificationBody: notificationBody,
+      note: note,
+      durationMinutes: durationMinutes,
+      amountGrams: amountGrams,
+    );
+    final kind = switch (item.category.kind) {
+      ProcedureCategoryKind.walk => DiaryEntryKind.walk,
+      ProcedureCategoryKind.feeding => DiaryEntryKind.feeding,
+      ProcedureCategoryKind.other => null,
+    };
+    if (kind == null) return;
+    final petId = item.procedure.petId ?? activePetId;
+    if (petId == null) return;
+    try {
+      await diaryRepository.create(
+        petId: petId,
+        kind: kind,
+        title: item.procedure.title.trim().isEmpty
+            ? item.category.name
+            : item.procedure.title.trim(),
+        notes: note?.trim() ?? '',
+        durationMinutes: durationMinutes,
+        amountGrams: amountGrams,
+        occurredAt: _clock(),
+      );
+    } catch (error, stackTrace) {
+      // Вхождение уже отмечено; запись дневника — вспомогательная.
+      log(
+        'Не удалось создать запись дневника для выполненной процедуры',
+        name: 'procedures',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
 
   Future<void> markSkipped(
     TodayProcedureItem item, {
@@ -164,9 +300,13 @@ class ProceduresTodayViewModel {
     unawaited(_proceduresSub?.cancel());
     unawaited(_categoriesSub?.cancel());
     unawaited(_petsSub?.cancel());
+    unawaited(_weightsSub?.cancel());
+    unawaited(_plansSub?.cancel());
     _occurrencesSub = null;
     _proceduresSub = null;
     _categoriesSub = null;
     _petsSub = null;
+    _weightsSub = null;
+    _plansSub = null;
   }
 }

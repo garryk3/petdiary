@@ -30,7 +30,7 @@ class WeightDao extends DatabaseAccessor<AppDatabase> with _$WeightDaoMixin {
       into(weightEntries).insert(value);
 
   Future<void> updateOne(WeightEntryRow row) =>
-      (update(weightEntries)..where((w) => w.id.equals(row.id))).write(row);
+      update(weightEntries).replace(row);
 
   Future<void> deleteById(int id) =>
       (delete(weightEntries)..where((w) => w.id.equals(id))).go();

@@ -13,12 +13,14 @@ class DocumentFormViewModel {
     required this.petRepository,
     required this.attachments,
     this.documentId,
+    this.initialPetId,
   });
 
   final DocumentRepository repository;
   final PetRepository petRepository;
   final AttachmentGateway attachments;
   final int? documentId;
+  final int? initialPetId;
 
   final Signal<Document?> existing = signal(null);
   final Signal<List<Pet>> pets = signal(const []);
@@ -94,6 +96,14 @@ class DocumentFormViewModel {
             notes: notes.trim(),
           ),
         );
+        final oldFile = current.filePath;
+        if (oldFile != null && oldFile != filePath) {
+          try {
+            await attachments.delete(oldFile);
+          } catch (_) {
+            // Старое вложение удаляется best effort.
+          }
+        }
       }
       return true;
     } catch (_) {

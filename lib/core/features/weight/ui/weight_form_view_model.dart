@@ -11,11 +11,13 @@ class WeightFormViewModel {
     required this.repository,
     required this.petRepository,
     this.entryId,
+    this.initialPetId,
   });
 
   final WeightRepository repository;
   final PetRepository petRepository;
   final int? entryId;
+  final int? initialPetId;
 
   final Signal<WeightEntry?> existing = signal(null);
   final Signal<List<Pet>> pets = signal(const []);

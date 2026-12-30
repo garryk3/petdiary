@@ -17,6 +17,8 @@ final class FeedingPlan {
     required this.packageWeightGrams,
     required this.activityLevel,
     required this.manualNormGramsPerDay,
+    this.mealsPerDay = 1,
+    this.portionGrams = const [],
     required this.notes,
     required this.createdAt,
     required this.updatedAt,
@@ -30,9 +32,40 @@ final class FeedingPlan {
   final int? packageWeightGrams;
   final FeedingActivityLevel activityLevel;
   final int? manualNormGramsPerDay;
+
+  /// Сколько раз в день кормить.
+  final int mealsPerDay;
+
+  /// Размеры разовых порций в граммах по приёмам (может быть короче mealsPerDay).
+  final List<int> portionGrams;
   final String notes;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Сумма заданных порций по приёмам; 0, если порции не заданы.
+  int get totalPortionGrams =>
+      portionGrams.fold(0, (sum, grams) => sum + (grams > 0 ? grams : 0));
+
+  /// Число фактически заполненных порций.
+  int get filledPortions => portionGrams.where((grams) => grams > 0).length;
+
+  /// Порция для слота [slotIndex], иначе — средняя из нормы/порций.
+  int? portionForSlot(int slotIndex, int? fallbackNormGrams) {
+    if (slotIndex >= 0 &&
+        slotIndex < portionGrams.length &&
+        portionGrams[slotIndex] > 0) {
+      return portionGrams[slotIndex];
+    }
+    final filled = filledPortions;
+    if (totalPortionGrams > 0 && filled > 0) {
+      return (totalPortionGrams / filled).round();
+    }
+    if (fallbackNormGrams != null && fallbackNormGrams > 0) {
+      final meals = mealsPerDay < 1 ? 1 : mealsPerDay;
+      return (fallbackNormGrams / meals).round();
+    }
+    return null;
+  }
 }
 
 /// Результат расчёта суточной нормы.
