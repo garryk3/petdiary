@@ -187,6 +187,7 @@ class _ProcedureCategoryFormScreenState
                     label: l10n.procedureCategoryNameLabel,
                     controller: _name,
                     hint: l10n.procedureCategoryNameHint,
+                    enabled: vm.existing.value?.isSystem != true,
                     errorText: vm.nameInvalid.value
                         ? l10n.procedureCategoryNameRequired
                         : null,

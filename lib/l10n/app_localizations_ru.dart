@@ -680,6 +680,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsHealthSection => 'Здоровье';
 
   @override
+  String get healthPageTitle => 'Здоровье';
+
+  @override
+  String get healthNoPetTitle => 'Нет активного питомца';
+
+  @override
+  String get healthNoPetMessage =>
+      'Добавьте питомца, чтобы вести раздел здоровья.';
+
+  @override
+  String get healthUpcomingSection => 'Ближайшие процедуры здоровья';
+
+  @override
+  String get healthUpcomingEmpty => 'На ближайшее время процедур здоровья нет';
+
+  @override
+  String get healthMedicinesSection => 'Лекарства';
+
+  @override
+  String get healthAddMedicine => 'Добавить лекарство';
+
+  @override
+  String get healthMedicationsEmpty => 'Записей о приёме лекарств пока нет';
+
+  @override
+  String get healthMedicationHistoryOpen => 'Вся история';
+
+  @override
+  String get healthPassportSection => 'Прививки и ветпаспорт';
+
+  @override
+  String get healthPassportEmpty => 'Записей ветпаспорта пока нет';
+
+  @override
+  String get healthPassportAdd => 'Добавить запись';
+
+  @override
+  String get healthAllergiesSection => 'Аллергии и хронические болезни';
+
+  @override
+  String get healthAllergiesEmpty => 'Не указано';
+
+  @override
+  String get healthOpenPassport => 'Открыть паспорт питомца';
+
+  @override
+  String get healthSymptomsSection => 'Симптомы и визиты к врачу';
+
+  @override
+  String get healthSymptomsEmpty => 'Записей о симптомах и визитах нет';
+
+  @override
   String get settingsThemeLabel => 'Тема';
 
   @override

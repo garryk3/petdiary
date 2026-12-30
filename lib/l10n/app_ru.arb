@@ -916,6 +916,74 @@
   "@settingsHealthSection": {
     "description": "settingsHealthSection"
   },
+  "healthPageTitle": "Здоровье",
+  "@healthPageTitle": {
+    "description": "healthPageTitle"
+  },
+  "healthNoPetTitle": "Нет активного питомца",
+  "@healthNoPetTitle": {
+    "description": "healthNoPetTitle"
+  },
+  "healthNoPetMessage": "Добавьте питомца, чтобы вести раздел здоровья.",
+  "@healthNoPetMessage": {
+    "description": "healthNoPetMessage"
+  },
+  "healthUpcomingSection": "Ближайшие процедуры здоровья",
+  "@healthUpcomingSection": {
+    "description": "healthUpcomingSection"
+  },
+  "healthUpcomingEmpty": "На ближайшее время процедур здоровья нет",
+  "@healthUpcomingEmpty": {
+    "description": "healthUpcomingEmpty"
+  },
+  "healthMedicinesSection": "Лекарства",
+  "@healthMedicinesSection": {
+    "description": "healthMedicinesSection"
+  },
+  "healthAddMedicine": "Добавить лекарство",
+  "@healthAddMedicine": {
+    "description": "healthAddMedicine"
+  },
+  "healthMedicationsEmpty": "Записей о приёме лекарств пока нет",
+  "@healthMedicationsEmpty": {
+    "description": "healthMedicationsEmpty"
+  },
+  "healthMedicationHistoryOpen": "Вся история",
+  "@healthMedicationHistoryOpen": {
+    "description": "healthMedicationHistoryOpen"
+  },
+  "healthPassportSection": "Прививки и ветпаспорт",
+  "@healthPassportSection": {
+    "description": "healthPassportSection"
+  },
+  "healthPassportEmpty": "Записей ветпаспорта пока нет",
+  "@healthPassportEmpty": {
+    "description": "healthPassportEmpty"
+  },
+  "healthPassportAdd": "Добавить запись",
+  "@healthPassportAdd": {
+    "description": "healthPassportAdd"
+  },
+  "healthAllergiesSection": "Аллергии и хронические болезни",
+  "@healthAllergiesSection": {
+    "description": "healthAllergiesSection"
+  },
+  "healthAllergiesEmpty": "Не указано",
+  "@healthAllergiesEmpty": {
+    "description": "healthAllergiesEmpty"
+  },
+  "healthOpenPassport": "Открыть паспорт питомца",
+  "@healthOpenPassport": {
+    "description": "healthOpenPassport"
+  },
+  "healthSymptomsSection": "Симптомы и визиты к врачу",
+  "@healthSymptomsSection": {
+    "description": "healthSymptomsSection"
+  },
+  "healthSymptomsEmpty": "Записей о симптомах и визитах нет",
+  "@healthSymptomsEmpty": {
+    "description": "healthSymptomsEmpty"
+  },
   "settingsThemeLabel": "Тема",
   "@settingsThemeLabel": {
     "description": "settingsThemeLabel"

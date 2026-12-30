@@ -29,8 +29,10 @@ abstract final class AppRoutes {
   static const medicineEdit = '/more/settings/medicines/:id/edit';
   static const about = '/more/about';
 
+  static const health = '/health';
   static const healthNew = '/health/new';
   static const healthEdit = '/health/:id/edit';
+  static const medicationHistory = '/health/medications';
   static const weightNew = '/weight/new';
   static const weightEdit = '/weight/:id/edit';
   static const feeding = '/feeding';
@@ -44,6 +46,7 @@ abstract final class AppRoutes {
   static String procedureCategoryEditPath(int id) =>
       '/procedure-categories/$id/edit';
   static String healthEditPath(int id) => '/health/$id/edit';
+  static String healthNewPath(int petId) => '/health/new?petId=$petId';
   static String weightEditPath(int id) => '/weight/$id/edit';
   static String documentEditPath(int id) => '/documents/$id/edit';
   static String medicineEditPath(int id) => '/more/settings/medicines/$id/edit';
