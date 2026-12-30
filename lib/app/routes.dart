@@ -36,6 +36,7 @@ abstract final class AppRoutes {
   static const weightNew = '/weight/new';
   static const weightEdit = '/weight/:id/edit';
   static const feeding = '/feeding';
+  static const feedingHistory = '/feeding/history';
   static const documents = '/documents';
   static const documentNew = '/documents/new';
   static const documentEdit = '/documents/:id/edit';

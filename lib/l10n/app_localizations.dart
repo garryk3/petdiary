@@ -403,6 +403,108 @@ abstract class AppLocalizations {
   /// **'Питомец'**
   String get diaryFilterPet;
 
+  /// diarySearchLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get diarySearchLabel;
+
+  /// diarySearchHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Заголовок или заметка'**
+  String get diarySearchHint;
+
+  /// diarySearchClear
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить поиск'**
+  String get diarySearchClear;
+
+  /// diaryKindFilterLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид записи'**
+  String get diaryKindFilterLabel;
+
+  /// diaryKindFilterAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Все виды'**
+  String get diaryKindFilterAll;
+
+  /// diaryPeriodAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё время'**
+  String get diaryPeriodAll;
+
+  /// diaryPeriodToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get diaryPeriodToday;
+
+  /// diaryPeriodWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'7 дней'**
+  String get diaryPeriodWeek;
+
+  /// diaryPeriodMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'30 дней'**
+  String get diaryPeriodMonth;
+
+  /// diaryPeriodCustom
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get diaryPeriodCustom;
+
+  /// diaryDateFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get diaryDateFrom;
+
+  /// diaryDateTo
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get diaryDateTo;
+
+  /// diaryDatePlaceholder
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату'**
+  String get diaryDatePlaceholder;
+
+  /// diaryFiltersReset
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get diaryFiltersReset;
+
+  /// diaryNothingFoundTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get diaryNothingFoundTitle;
+
+  /// diaryNothingFoundMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Измените фильтры или сбросьте их.'**
+  String get diaryNothingFoundMessage;
+
+  /// diaryFiltersResetAction
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтры'**
+  String get diaryFiltersResetAction;
+
   /// diaryKindLabel
   ///
   /// In ru, this message translates to:
@@ -3888,6 +3990,114 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Показать ещё'**
   String get feedingLoadMore;
+
+  /// feedingStatsAvgPerDay
+  ///
+  /// In ru, this message translates to:
+  /// **'В среднем в день'**
+  String get feedingStatsAvgPerDay;
+
+  /// feedingStatsTrendLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Тенденция'**
+  String get feedingStatsTrendLabel;
+
+  /// feedingStatsTrendUp
+  ///
+  /// In ru, this message translates to:
+  /// **'↑ +{percent}%'**
+  String feedingStatsTrendUp(String percent);
+
+  /// feedingStatsTrendDown
+  ///
+  /// In ru, this message translates to:
+  /// **'↓ −{percent}%'**
+  String feedingStatsTrendDown(String percent);
+
+  /// feedingStatsTrendFlat
+  ///
+  /// In ru, this message translates to:
+  /// **'→ 0%'**
+  String get feedingStatsTrendFlat;
+
+  /// feedingStatsNoData
+  ///
+  /// In ru, this message translates to:
+  /// **'За последние 3 месяца записей о кормлении нет'**
+  String get feedingStatsNoData;
+
+  /// feedingHistoryOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Вся история'**
+  String get feedingHistoryOpen;
+
+  /// feedingHistoryTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'История кормлений'**
+  String get feedingHistoryTitle;
+
+  /// feedingHistoryPeriodAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё время'**
+  String get feedingHistoryPeriodAll;
+
+  /// feedingHistoryPeriodWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'7 дней'**
+  String get feedingHistoryPeriodWeek;
+
+  /// feedingHistoryPeriodMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'30 дней'**
+  String get feedingHistoryPeriodMonth;
+
+  /// feedingHistoryPeriodQuarter
+  ///
+  /// In ru, this message translates to:
+  /// **'3 месяца'**
+  String get feedingHistoryPeriodQuarter;
+
+  /// feedingHistoryPeriodCustom
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get feedingHistoryPeriodCustom;
+
+  /// feedingHistoryPeriodFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get feedingHistoryPeriodFrom;
+
+  /// feedingHistoryPeriodTo
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get feedingHistoryPeriodTo;
+
+  /// feedingHistoryDatePlaceholder
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату'**
+  String get feedingHistoryDatePlaceholder;
+
+  /// feedingHistoryEmptyPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный период кормлений нет'**
+  String get feedingHistoryEmptyPeriod;
+
+  /// feedingGramsPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'За период: {grams} г'**
+  String feedingGramsPeriod(String grams);
 
   /// procedureShowOnHomeLabel
   ///
