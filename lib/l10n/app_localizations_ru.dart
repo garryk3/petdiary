@@ -185,28 +185,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryKindFilterAll => 'Все виды';
 
   @override
-  String get diaryPeriodAll => 'Всё время';
-
-  @override
-  String get diaryPeriodToday => 'Сегодня';
-
-  @override
-  String get diaryPeriodWeek => '7 дней';
-
-  @override
-  String get diaryPeriodMonth => '30 дней';
-
-  @override
-  String get diaryPeriodCustom => 'Период';
-
-  @override
   String get diaryDateFrom => 'С';
 
   @override
   String get diaryDateTo => 'По';
-
-  @override
-  String get diaryDatePlaceholder => 'Выберите дату';
 
   @override
   String get diaryFiltersReset => 'Сбросить';

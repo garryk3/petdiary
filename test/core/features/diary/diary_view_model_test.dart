@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:petdiary/core/database/app_database.dart';
+import 'package:petdiary/core/domain/date_range.dart';
 import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/data/diary_entry_repository_impl.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
@@ -143,25 +144,33 @@ void main() {
     expect(vm.visibleEntries.map((entry) => entry.title), ['Таблетка']);
 
     vm.setKind(null);
-    vm.setDatePeriod(DiaryDatePeriod.today);
-    expect(vm.visibleEntries.map((entry) => entry.title), [
-      'Утренняя прогулка',
-    ]);
-
-    vm.setDatePeriod(DiaryDatePeriod.week);
-    expect(vm.visibleEntries, hasLength(2));
-
-    vm.setDatePeriod(DiaryDatePeriod.month);
+    vm.setPeriod(DiaryDatePreset.month);
     expect(vm.visibleEntries, hasLength(4));
+    expect(
+      vm.displayedRange,
+      const DateRange(
+        start: LocalDate(2026, 12, 1),
+        end: LocalDate(2026, 12, 30),
+      ),
+    );
 
-    vm.setDateFrom(const LocalDate(2026, 12, 20));
-    vm.setDateTo(const LocalDate(2026, 12, 29));
-    expect(vm.datePeriod.value, DiaryDatePeriod.custom);
+    vm.setPeriod(DiaryDatePreset.year);
+    expect(vm.visibleEntries, hasLength(4));
+    expect(vm.displayedRange.start, const LocalDate(2026, 1, 1));
+
+    vm.setPeriod(
+      DiaryDatePreset.custom,
+      range: const DateRange(
+        start: LocalDate(2026, 12, 20),
+        end: LocalDate(2026, 12, 29),
+      ),
+    );
+    expect(vm.datePreset.value, DiaryDatePreset.custom);
     expect(vm.visibleEntries.map((entry) => entry.title), ['Корм', 'Таблетка']);
 
     vm.setFilter(null);
     vm.resetFilters();
-    expect(vm.datePeriod.value, DiaryDatePeriod.all);
+    expect(vm.datePreset.value, DiaryDatePreset.all);
     expect(vm.visibleEntries, hasLength(5));
     expect(vm.activeFilterCount, 0);
     expect(vm.hasActiveFilters, isFalse);

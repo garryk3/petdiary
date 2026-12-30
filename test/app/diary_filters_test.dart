@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glfuikit/glfuikit.dart';
+import 'package:petdiary/core/presentation/app_period_field.dart';
 import 'package:petdiary/app/app.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/di/service_locator.dart';
@@ -83,21 +84,28 @@ void main() {
 
     await tester.enterText(search, '');
     await _settle(tester);
-    await tester.tap(find.text('7 дней'));
+
+    // Период выбирается компонентом AppPeriodField (пресеты + диапазон).
+    await tester.tap(find.byType(AppPeriodField));
+    await _settle(tester);
+    expect(find.text('Месяц'), findsOneWidget);
+    expect(find.text('Год'), findsOneWidget);
+    expect(find.text('Всё время'), findsOneWidget);
+    expect(find.text('С'), findsOneWidget);
+    expect(find.text('По'), findsOneWidget);
+    await tester.tap(find.text('Месяц'));
     await _settle(tester);
     expect(find.text('Утренняя прогулка'), findsOneWidget);
     expect(find.text('Корм вечером'), findsOneWidget);
     expect(find.text('Таблетка'), findsNothing);
 
-    await tester.tap(find.text('Сегодня'));
+    await tester.tap(find.byType(AppPeriodField));
+    await _settle(tester);
+    await tester.tap(find.text('Всё время'));
     await _settle(tester);
     expect(find.text('Утренняя прогулка'), findsOneWidget);
-    expect(find.text('Корм вечером'), findsNothing);
-
-    await tester.tap(find.text('Период'));
-    await _settle(tester);
-    expect(find.text('С'), findsOneWidget);
-    expect(find.text('По'), findsOneWidget);
+    expect(find.text('Корм вечером'), findsOneWidget);
+    expect(find.text('Таблетка'), findsOneWidget);
 
     await _dispose(tester, locator);
   });

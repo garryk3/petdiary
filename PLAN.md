@@ -32,7 +32,7 @@
 | 4 | Периодические процедуры: категории, расписания, вхождения, быстрые отметки, уведомления | 4.1–4.4 | ✅ | 2026-12-29 |
 | 5 | Единый паспорт питомца, промеры, фото, иконки категорий | 5.1–5.2 | ✅ | 2026-12-29 |
 | 6 | Активный питомец, аналитика и кормление по активному питомцу, предустановленные прогулка/кормление, вложения в БД, иконка и видеозаставка | 6.1–6.8 | ✅ | 2026-12-30 |
-| 7 | Старт, Главная, Аналитика, Дневник, Кормление, Здоровье, лекарства, график веса, пропущенные процедуры, иконка Здоровья в баре и исправления ревью 0.3.0 | 7.1–7.17 | ⏳ | — |
+| 7 | Старт, Главная, Аналитика, Дневник, Кормление, Здоровье, лекарства, график веса, пропущенные процедуры, иконка Здоровья в баре, исправления ревью 0.3.0 и фильтры Дневника | 7.1–7.18 | ⏳ | — |
 
 ## Этап 2 — Интеграционный e2e и Android QA (ожидает запроса владельца)
 
@@ -144,12 +144,12 @@
 ### 7.6 Дневник: фильтры поиска записей — [x] 2026-12-30
 
 - **Суть:** на `DiaryScreen` добавить поиск по заголовку и заметкам
-  (регистронезависимо), фильтр по виду записи (все виды / конкретный), фильтр по
-  периоду (всё время / сегодня / 7 дней / 30 дней / произвольный период с
-  `AppDatePickerField` «с» и «по») через `AppFilterBar`/`AppSearchField` glfuikit;
-  существующий фильтр по питомцу сохраняется; фильтры комбинируются по AND, есть
-  сброс. Пустое состояние «ничего не найдено» с кнопкой сброса отличается от
-  «записей нет». Состояние фильтров — сигналы `DiaryViewModel`.
+  (регистринезависимо), фильтр по виду записи (`AppSelect`), период через
+  `AppPeriodField` (пресеты «Месяц»/«Год»/«Всё время» + произвольный диапазон в
+  диалоге, см. 7.18), поиск `AppSearchField`; существующий фильтр по питомцу
+  (`AppSelect`) сохраняется; фильтры комбинируются по AND, есть сброс. Пустое
+  состояние «ничего не найдено» с кнопкой сброса отличается от «записей нет».
+  Состояние фильтров — сигналы `DiaryViewModel`.
 - **Files:** `lib/core/features/diary/ui/diary_view_model.dart`,
   `lib/core/features/diary/ui/diary_screen.dart`, `lib/l10n/app_ru.arb`,
   `test/` (VM/widget), `docs/architecture/navigation_and_screens.md`.
@@ -416,6 +416,7 @@
   `MediaQuery.disableAnimationsOf` и не запускает видео при reduce motion;
   `DiaryEntryFormViewModel.init()` проверяет `_disposed` перед подпиской на
   лекарства (нет утечки подписки при быстром закрытии формы). Тесты обновлены.
+- **По follow-up task-reviewer 7.17:** `DiaryScreen` держит фильтры в одном `Column` в обеих ветках (поиск не теряет фокус при переходе «результаты ↔ пусто»), пустое состояние скроллится в `AppListView`; на desktop/в тестах `SplashVideoOverlay` при `skip == null` сразу показывает child (`_supported` в условии ожидания).
 - **WILL ROT/мелочи:** общий хелпер `markProcedureItemDone` для «Сегодня» и
   «Пропущенных» (без дублирования выбора полей диалога); `avgFeedingsPerDay` в
   PLAN 7.5 уточнён (дни с любыми записями кормления); `data_schema.md` — миграция
@@ -428,8 +429,47 @@
   `lib/core/database/daos/procedure_occurrences_dao.dart`,
   `lib/core/features/procedures/domain/procedure_repositories.dart`,
   `lib/core/features/procedures/data/procedure_occurrence_repository_impl.dart`,
-  `lib/app/splash/splash_video_overlay.dart`,
+  `lib/app/app.dart`, `lib/app/splash/splash_video_overlay.dart`,
   `lib/core/features/diary/ui/diary_entry_form_view_model.dart`,
+  `lib/core/features/diary/ui/diary_screen.dart`,
+  `lib/core/features/feeding/ui/feeding_history_screen.dart`,
+  `lib/core/features/feeding/ui/feeding_screen.dart`,
+  `lib/core/features/health/ui/health_screen.dart`,
+  `lib/core/features/health/ui/medication_history_screen.dart`,
+  `lib/core/features/health/ui/medication_history_view_model.dart`,
+  `lib/core/features/home/ui/home_screen.dart`,
   `lib/core/features/procedures/ui/procedures_done_dialog.dart`,
   `procedures_today_section.dart`, `missed_procedures_section.dart`,
-  `lib/l10n/app_ru.arb`, `docs/architecture/*`, `TEST_PLAN.md`, `PLAN.md`, `test/**`.
+  `lib/core/presentation/date_range_fields.dart`,
+  `lib/l10n/app_ru.arb`, `DESIGN.md`, `docs/architecture/*`,
+  `TEST_PLAN.md`, `PLAN.md`, `test/app/release_ui_320_test.dart`, `test/**`.
+
+### 7.18 Фильтры Дневника через AppSelect и AppPeriodField — [x] 2026-12-30
+
+- **Суть:** заменить самодельные чипы периода и два инлайн-поля дат на компонент
+  выбора интервала `AppPeriodField` (порт `AppPeriodField`/`DateRange` из
+  finanseapp в `core/domain/date_range.dart` и `core/presentation/app_period_field.dart`
+  на `glfuikit`: поле показывает диапазон «дата–дата», диалог — пресеты
+  «Месяц»/«Год»/«Всё время» и произвольный диапазон, использует
+  `AppDialog`/`AppButton`/`AppDateRangeFields`); фильтр вида и питомца — через
+  `AppSelect`. `DiaryViewModel` хранит `datePreset` (`all/month/year/custom`) и
+  `customRange`; «Всё время» — от первой записи до сегодня; фильтрация по
+  включительному `DateRange`. Убраны неиспользуемые l10n-ключи `diaryPeriod*`.
+- **H2 design-reviewer:** для пустого отфильтрованного состояния панель фильтров
+  остаётся фиксированной в одном `Column` (поиск не теряет фокус), а список
+  пустого состояния получает нижний inset бара/FAB в layout
+  (`AppScaffold.bottomContentInsetOf`), поэтому CTA не перекрывается FAB на
+  высоких 320dp-экранах без скролла.
+- **Files:** `lib/core/domain/date_range.dart`,
+  `lib/core/presentation/app_period_field.dart`,
+  `lib/core/presentation/date_range_fields.dart`,
+  `lib/core/features/diary/ui/diary_view_model.dart`,
+  `lib/core/features/diary/ui/diary_screen.dart`, `lib/l10n/app_ru.arb`,
+  `test/core/features/diary/diary_view_model_test.dart`,
+  `test/app/diary_filters_test.dart`, `test/app/release_ui_320_test.dart`,
+  `docs/architecture/navigation_and_screens.md`, `TEST_PLAN.md`, `PLAN.md`.
+- **Тесты:** VM — пресеты месяц/год/всё время и произвольный `DateRange`,
+  включительные границы, сброс; widget — диалог `AppPeriodField` с пресетами и
+  диапазоном, выбор «Месяц»/«Всё время»; 320dp/1.3 на 320×923 — вертикальные
+  даты в диалоге, фокус поиска сохраняется при пустом результате, CTA сброса не
+  пересекается с FAB без прокрутки.

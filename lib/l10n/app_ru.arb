@@ -233,26 +233,6 @@
   "@diaryKindFilterAll": {
     "description": "diaryKindFilterAll"
   },
-  "diaryPeriodAll": "Всё время",
-  "@diaryPeriodAll": {
-    "description": "diaryPeriodAll"
-  },
-  "diaryPeriodToday": "Сегодня",
-  "@diaryPeriodToday": {
-    "description": "diaryPeriodToday"
-  },
-  "diaryPeriodWeek": "7 дней",
-  "@diaryPeriodWeek": {
-    "description": "diaryPeriodWeek"
-  },
-  "diaryPeriodMonth": "30 дней",
-  "@diaryPeriodMonth": {
-    "description": "diaryPeriodMonth"
-  },
-  "diaryPeriodCustom": "Период",
-  "@diaryPeriodCustom": {
-    "description": "diaryPeriodCustom"
-  },
   "diaryDateFrom": "С",
   "@diaryDateFrom": {
     "description": "diaryDateFrom"
@@ -260,10 +240,6 @@
   "diaryDateTo": "По",
   "@diaryDateTo": {
     "description": "diaryDateTo"
-  },
-  "diaryDatePlaceholder": "Выберите дату",
-  "@diaryDatePlaceholder": {
-    "description": "diaryDatePlaceholder"
   },
   "diaryFiltersReset": "Сбросить",
   "@diaryFiltersReset": {
