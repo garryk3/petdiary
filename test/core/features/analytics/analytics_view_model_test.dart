@@ -200,8 +200,8 @@ void main() {
     expect(vm.byKind, {DiaryEntryKind.walk: 3, DiaryEntryKind.feeding: 2});
     expect(vm.avgWalksPerDay, closeTo(3 / 7, 0.0001));
     expect(vm.avgWalkDuration, closeTo(40, 0.0001));
-    expect(vm.avgFoodPerDay, closeTo(300 / 7, 0.0001));
-    expect(vm.avgFeedingsPerDay, closeTo(2 / 7, 0.0001));
+    expect(vm.avgFoodPerDay, closeTo(300 / 2, 0.0001));
+    expect(vm.avgFeedingsPerDay, closeTo(2 / 2, 0.0001));
     expect(vm.bestWeekday, DateTime.tuesday);
     expect(vm.diaryRegularityPercent, 57);
     expect(vm.periodDays, 7);
@@ -211,8 +211,8 @@ void main() {
     expect(vm.filteredEntries, hasLength(7));
     expect(vm.avgWalksPerDay, closeTo(4 / 30, 0.0001));
     expect(vm.avgWalkDuration, closeTo(35, 0.0001));
-    expect(vm.avgFoodPerDay, closeTo(20, 0.0001));
-    expect(vm.avgFeedingsPerDay, closeTo(3 / 30, 0.0001));
+    expect(vm.avgFoodPerDay, closeTo(600 / 3, 0.0001));
+    expect(vm.avgFeedingsPerDay, closeTo(3 / 3, 0.0001));
     expect(vm.diaryRegularityPercent, 17);
     expect(vm.periodDays, 30);
 
@@ -221,7 +221,7 @@ void main() {
     expect(vm.filteredEntries, hasLength(7));
     expect(vm.periodDays, 16);
     expect(vm.avgWalksPerDay, closeTo(4 / 16, 0.0001));
-    expect(vm.avgFoodPerDay, closeTo(600 / 16, 0.0001));
+    expect(vm.avgFoodPerDay, closeTo(600 / 3, 0.0001));
     expect(vm.diaryRegularityPercent, 31);
 
     // Переключение на второго питомца полностью меняет метрики.
@@ -231,9 +231,34 @@ void main() {
     expect(vm.filteredEntries, hasLength(2));
     expect(vm.avgWalksPerDay, closeTo(1 / 7, 0.0001));
     expect(vm.avgWalkDuration, 999);
-    expect(vm.avgFoodPerDay, closeTo(999 / 7, 0.0001));
+    expect(vm.avgFoodPerDay, 999);
+    expect(vm.avgFeedingsPerDay, 1);
     expect(vm.diaryRegularityPercent, 14);
   });
+
+  test(
+    '50 г за один день недельного периода — это 50 г/день, а не 7',
+    () async {
+      final petId = await createPet('Рекс');
+      await addEntry(
+        petId: petId,
+        kind: DiaryEntryKind.feeding,
+        occurredAt: DateTime(2026, 12, 30, 9),
+        amountGrams: 50,
+      );
+      vm.init();
+      await _waitFor(
+        () =>
+            !vm.loading.value &&
+            vm.activePetId == petId &&
+            vm.entries.value.length == 1,
+      );
+
+      expect(vm.avgFoodPerDay, 50);
+      expect(vm.avgFeedingsPerDay, 1);
+      expect(vm.periodDays, 7);
+    },
+  );
 
   test('график веса использует всю историю независимо от периода', () async {
     final petId = await createPet('Рекс');
