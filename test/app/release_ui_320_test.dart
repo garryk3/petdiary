@@ -1,0 +1,213 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glfuikit/glfuikit.dart';
+import 'package:petdiary/app/app.dart';
+import 'package:petdiary/core/database/app_database.dart';
+import 'package:petdiary/core/di/service_locator.dart';
+import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
+import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
+import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
+import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
+import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+
+import 'test_app_locator.dart';
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _dispose(WidgetTester tester, ServiceLocator locator) async {
+  await tester.pump(const Duration(seconds: 5));
+  await tester.pumpWidget(const SizedBox.shrink());
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await locator.get<AppDatabase>().close();
+}
+
+void _useNarrowLargeText(WidgetTester tester) {
+  tester.view.physicalSize = const Size(320, 640);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+}
+
+void main() {
+  testWidgets(
+    'дневник на 320dp/1.3: даты периода вертикально, CTA сброса не под FAB',
+    (tester) async {
+      _useNarrowLargeText(tester);
+      final locator = await buildTestLocator();
+      final petId = await locator.get<PetRepository>().create(
+        name: 'Рекс',
+        breed: '',
+        weightGrams: 12000,
+        notes: '',
+        emoji: '🐶',
+      );
+      await locator.get<DiaryEntryRepository>().create(
+        petId: petId,
+        kind: DiaryEntryKind.walk,
+        title: 'Утренняя прогулка',
+        notes: '',
+        durationMinutes: 20,
+        occurredAt: DateTime.now(),
+      );
+
+      await tester.pumpWidget(PetDiaryApp(locator: locator));
+      await _settle(tester);
+      await tester.tap(find.bySemanticsLabel('Дневник').first);
+      await _settle(tester);
+      await tester.ensureVisible(find.text('Период'));
+      await tester.pump();
+      await tester.tap(find.text('Период'));
+      await _settle(tester);
+
+      final pickers = find.byType(AppDatePickerField);
+      expect(pickers, findsNWidgets(2));
+      final first = tester.getRect(pickers.at(0));
+      final second = tester.getRect(pickers.at(1));
+      expect(first.bottom, lessThanOrEqualTo(second.top));
+
+      final search = find.descendant(
+        of: find.byType(AppSearchField),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(search, 'несуществующее');
+      await _settle(tester);
+      final resetLabel = find.text('Сбросить фильтры');
+      await tester.scrollUntilVisible(
+        resetLabel,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _settle(tester);
+      final cta = tester.getRect(
+        find.ancestor(of: resetLabel, matching: find.byType(AppButton)),
+      );
+      final fab = tester.getRect(find.byType(AppFloatingActionButton));
+      expect(cta.overlaps(fab), isFalse);
+      expect(tester.takeException(), isNull);
+
+      await _dispose(tester, locator);
+    },
+  );
+
+  testWidgets('история кормления на 320dp/1.3: даты периода вертикально', (
+    tester,
+  ) async {
+    _useNarrowLargeText(tester);
+    final locator = await buildTestLocator();
+    final petId = await locator.get<PetRepository>().create(
+      name: 'Рекс',
+      breed: '',
+      weightGrams: 12000,
+      notes: '',
+      emoji: '🐶',
+    );
+    await locator.get<FeedingRepository>().save(
+      petId: petId,
+      foodKind: FeedingFoodKind.dry,
+      brand: 'Корм',
+      activityLevel: FeedingActivityLevel.normal,
+      notes: '',
+    );
+    await locator.get<DiaryEntryRepository>().create(
+      petId: petId,
+      kind: DiaryEntryKind.feeding,
+      title: 'Кормление',
+      notes: '',
+      amountGrams: 50,
+      occurredAt: DateTime.now(),
+    );
+
+    await tester.pumpWidget(PetDiaryApp(locator: locator));
+    await _settle(tester);
+    await tester.tap(find.bySemanticsLabel('Ещё').first);
+    await _settle(tester);
+    await tester.tap(find.text('Кормление'));
+    await _settle(tester);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Вся история'),
+      250,
+      scrollable: scrollable,
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Вся история'));
+    await _settle(tester);
+    await tester.ensureVisible(find.text('Период'));
+    await tester.pump();
+    await tester.tap(find.text('Период'));
+    await _settle(tester);
+
+    final pickers = find.byType(AppDatePickerField);
+    expect(pickers, findsNWidgets(2));
+    expect(
+      tester.getRect(pickers.at(0)).bottom,
+      lessThanOrEqualTo(tester.getRect(pickers.at(1)).top),
+    );
+    expect(tester.takeException(), isNull);
+    await _dispose(tester, locator);
+  });
+
+  testWidgets('история лекарств на 320dp/1.3: даты периода вертикально', (
+    tester,
+  ) async {
+    _useNarrowLargeText(tester);
+    final locator = await buildTestLocator();
+    final petId = await locator.get<PetRepository>().create(
+      name: 'Рекс',
+      breed: '',
+      weightGrams: 12000,
+      notes: '',
+      emoji: '🐶',
+    );
+    final medicineId = await locator.get<MedicineRepository>().create(
+      name: 'Антигистамин',
+      description: '',
+    );
+    await locator.get<DiaryEntryRepository>().create(
+      petId: petId,
+      kind: DiaryEntryKind.medication,
+      title: 'Приём',
+      notes: '',
+      medicineId: medicineId,
+      occurredAt: DateTime.now(),
+    );
+
+    await tester.pumpWidget(PetDiaryApp(locator: locator));
+    await _settle(tester);
+    await tester.tap(find.bySemanticsLabel('Здоровье').first);
+    await _settle(tester);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Вся история'),
+      250,
+      scrollable: scrollable,
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Вся история'));
+    await _settle(tester);
+    await tester.ensureVisible(find.text('Период'));
+    await tester.pump();
+    await tester.tap(find.text('Период'));
+    await _settle(tester);
+
+    final pickers = find.byType(AppDatePickerField);
+    expect(pickers, findsNWidgets(2));
+    expect(
+      tester.getRect(pickers.at(0)).bottom,
+      lessThanOrEqualTo(tester.getRect(pickers.at(1)).top),
+    );
+    expect(tester.takeException(), isNull);
+    await _dispose(tester, locator);
+  });
+}

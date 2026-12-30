@@ -6,6 +6,7 @@ import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/ui/diary_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
+import 'package:petdiary/core/presentation/date_range_fields.dart';
 import 'package:petdiary/core/presentation/labels.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -93,180 +94,172 @@ class _DiaryScreenState extends State<DiaryScreen> {
           final formatter = const DateFormatter();
           final from = vm.dateFrom.value;
           final to = vm.dateTo.value;
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.sm,
-                  AppSpacing.md,
-                  0,
+          final hasAnyEntries = pets.isNotEmpty && vm.entries.value.isNotEmpty;
+          // Пустой журнал без фильтров — один CTA, панель фильтров не нужна.
+          if (!hasAnyEntries) {
+            return AppEmptyState(
+              icon: shadcn.LucideIcons.bookHeart,
+              title: l10n.diaryEmptyTitle,
+              message: pets.isEmpty
+                  ? l10n.diaryNeedPet
+                  : l10n.diaryEmptyMessage,
+              actionLabel: pets.isEmpty ? l10n.homeAddPet : l10n.diaryAdd,
+              onAction: () => context.push(
+                pets.isEmpty ? AppRoutes.petNew : AppRoutes.entryNew,
+              ),
+            );
+          }
+          final filters = Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (pets.length > 1) ...[
+                  AppSelect<int?>(
+                    label: l10n.diaryFilterPet,
+                    value: vm.filterPetId.value,
+                    items: [
+                      AppSelectItem<int?>(
+                        value: null,
+                        label: l10n.diaryFilterAll,
+                      ),
+                      for (final pet in pets.values)
+                        AppSelectItem<int?>(
+                          value: pet.id,
+                          label: '${pet.emoji} ${pet.name}',
+                        ),
+                    ],
+                    onChanged: vm.setFilter,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                AppSearchField(
+                  controller: _search,
+                  label: l10n.diarySearchLabel,
+                  hint: l10n.diarySearchHint,
+                  clearTooltip: l10n.diarySearchClear,
+                  onChanged: vm.setQuery,
+                  onClear: () => vm.setQuery(''),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                const SizedBox(height: AppSpacing.sm),
+                AppSelect<DiaryEntryKind?>(
+                  label: l10n.diaryKindFilterLabel,
+                  value: vm.filterKind.value,
+                  hint: l10n.diaryKindFilterAll,
+                  items: [
+                    AppSelectItem<DiaryEntryKind?>(
+                      value: null,
+                      label: l10n.diaryKindFilterAll,
+                    ),
+                    for (final kind in DiaryEntryKind.values)
+                      AppSelectItem<DiaryEntryKind?>(
+                        value: kind,
+                        label: diaryKindLabel(l10n, kind),
+                      ),
+                  ],
+                  onChanged: vm.setKind,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppFilterBar(
+                  activeCount: vm.activeFilterCount,
+                  resetLabel: l10n.diaryFiltersReset,
+                  onReset: _resetFilters,
                   children: [
-                    if (pets.length > 1) ...[
-                      AppSelect<int?>(
-                        label: l10n.diaryFilterPet,
-                        value: vm.filterPetId.value,
-                        items: [
-                          AppSelectItem<int?>(
-                            value: null,
-                            label: l10n.diaryFilterAll,
-                          ),
-                          for (final pet in pets.values)
-                            AppSelectItem<int?>(
-                              value: pet.id,
-                              label: '${pet.emoji} ${pet.name}',
-                            ),
-                        ],
-                        onChanged: vm.setFilter,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                    ],
-                    AppSearchField(
-                      controller: _search,
-                      label: l10n.diarySearchLabel,
-                      hint: l10n.diarySearchHint,
-                      clearTooltip: l10n.diarySearchClear,
-                      onChanged: vm.setQuery,
-                      onClear: () => vm.setQuery(''),
+                    AppFilterChip(
+                      label: l10n.diaryPeriodAll,
+                      selected: vm.datePeriod.value == DiaryDatePeriod.all,
+                      onSelected: (_) => vm.setDatePeriod(DiaryDatePeriod.all),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppSelect<DiaryEntryKind?>(
-                      label: l10n.diaryKindFilterLabel,
-                      value: vm.filterKind.value,
-                      hint: l10n.diaryKindFilterAll,
-                      items: [
-                        AppSelectItem<DiaryEntryKind?>(
-                          value: null,
-                          label: l10n.diaryKindFilterAll,
-                        ),
-                        for (final kind in DiaryEntryKind.values)
-                          AppSelectItem<DiaryEntryKind?>(
-                            value: kind,
-                            label: diaryKindLabel(l10n, kind),
-                          ),
-                      ],
-                      onChanged: vm.setKind,
+                    AppFilterChip(
+                      label: l10n.diaryPeriodToday,
+                      selected: vm.datePeriod.value == DiaryDatePeriod.today,
+                      onSelected: (_) =>
+                          vm.setDatePeriod(DiaryDatePeriod.today),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    AppFilterBar(
-                      activeCount: vm.activeFilterCount,
-                      resetLabel: l10n.diaryFiltersReset,
-                      onReset: _resetFilters,
-                      children: [
-                        AppFilterChip(
-                          label: l10n.diaryPeriodAll,
-                          selected: vm.datePeriod.value == DiaryDatePeriod.all,
-                          onSelected: (_) =>
-                              vm.setDatePeriod(DiaryDatePeriod.all),
-                        ),
-                        AppFilterChip(
-                          label: l10n.diaryPeriodToday,
-                          selected:
-                              vm.datePeriod.value == DiaryDatePeriod.today,
-                          onSelected: (_) =>
-                              vm.setDatePeriod(DiaryDatePeriod.today),
-                        ),
-                        AppFilterChip(
-                          label: l10n.diaryPeriodWeek,
-                          selected: vm.datePeriod.value == DiaryDatePeriod.week,
-                          onSelected: (_) =>
-                              vm.setDatePeriod(DiaryDatePeriod.week),
-                        ),
-                        AppFilterChip(
-                          label: l10n.diaryPeriodMonth,
-                          selected:
-                              vm.datePeriod.value == DiaryDatePeriod.month,
-                          onSelected: (_) =>
-                              vm.setDatePeriod(DiaryDatePeriod.month),
-                        ),
-                        AppFilterChip(
-                          label: l10n.diaryPeriodCustom,
-                          selected:
-                              vm.datePeriod.value == DiaryDatePeriod.custom,
-                          onSelected: (_) =>
-                              vm.setDatePeriod(DiaryDatePeriod.custom),
-                        ),
-                      ],
+                    AppFilterChip(
+                      label: l10n.diaryPeriodWeek,
+                      selected: vm.datePeriod.value == DiaryDatePeriod.week,
+                      onSelected: (_) => vm.setDatePeriod(DiaryDatePeriod.week),
                     ),
-                    if (vm.datePeriod.value == DiaryDatePeriod.custom) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: AppDatePickerField(
-                              label: l10n.diaryDateFrom,
-                              valueText: from == null
-                                  ? l10n.diaryDatePlaceholder
-                                  : formatter.format(from),
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 365),
-                              ),
-                              onChanged: (value) =>
-                                  vm.setDateFrom(LocalDate.fromDateTime(value)),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: AppDatePickerField(
-                              label: l10n.diaryDateTo,
-                              valueText: to == null
-                                  ? l10n.diaryDatePlaceholder
-                                  : formatter.format(to),
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 365),
-                              ),
-                              onChanged: (value) =>
-                                  vm.setDateTo(LocalDate.fromDateTime(value)),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    AppFilterChip(
+                      label: l10n.diaryPeriodMonth,
+                      selected: vm.datePeriod.value == DiaryDatePeriod.month,
+                      onSelected: (_) =>
+                          vm.setDatePeriod(DiaryDatePeriod.month),
+                    ),
+                    AppFilterChip(
+                      label: l10n.diaryPeriodCustom,
+                      selected: vm.datePeriod.value == DiaryDatePeriod.custom,
+                      onSelected: (_) =>
+                          vm.setDatePeriod(DiaryDatePeriod.custom),
+                    ),
                   ],
                 ),
-              ),
+                if (vm.datePeriod.value == DiaryDatePeriod.custom) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  AppDateRangeFields(
+                    fromLabel: l10n.diaryDateFrom,
+                    fromText: from == null
+                        ? l10n.diaryDatePlaceholder
+                        : formatter.format(from),
+                    onFromChanged: (value) =>
+                        vm.setDateFrom(LocalDate.fromDateTime(value)),
+                    toLabel: l10n.diaryDateTo,
+                    toText: to == null
+                        ? l10n.diaryDatePlaceholder
+                        : formatter.format(to),
+                    onToChanged: (value) =>
+                        vm.setDateTo(LocalDate.fromDateTime(value)),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                  ),
+                ],
+              ],
+            ),
+          );
+          final emptyState = vm.hasActiveFilters
+              ? AppEmptyState(
+                  icon: shadcn.LucideIcons.searchX,
+                  title: l10n.diaryNothingFoundTitle,
+                  message: l10n.diaryNothingFoundMessage,
+                  actionLabel: l10n.diaryFiltersResetAction,
+                  onAction: _resetFilters,
+                )
+              : AppEmptyState(
+                  icon: shadcn.LucideIcons.bookHeart,
+                  title: l10n.diaryEmptyTitle,
+                  message: l10n.diaryEmptyMessage,
+                  actionLabel: l10n.diaryAdd,
+                  onAction: () => context.push(AppRoutes.entryNew),
+                );
+          if (entries.isEmpty) {
+            // Фильтры и пустое состояние скроллятся вместе: CTA не перекрывает
+            // плавающий FAB на узких экранах (AppListView добавляет lower inset).
+            return AppListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              children: [filters, emptyState],
+            );
+          }
+          return Column(
+            children: [
+              filters,
               Expanded(
-                child: entries.isEmpty
-                    ? (vm.hasActiveFilters
-                          ? AppEmptyState(
-                              icon: shadcn.LucideIcons.searchX,
-                              title: l10n.diaryNothingFoundTitle,
-                              message: l10n.diaryNothingFoundMessage,
-                              actionLabel: l10n.diaryFiltersResetAction,
-                              onAction: _resetFilters,
-                            )
-                          : AppEmptyState(
-                              icon: shadcn.LucideIcons.bookHeart,
-                              title: l10n.diaryEmptyTitle,
-                              message: pets.isEmpty
-                                  ? l10n.diaryNeedPet
-                                  : l10n.diaryEmptyMessage,
-                              actionLabel: pets.isEmpty
-                                  ? l10n.homeAddPet
-                                  : l10n.diaryAdd,
-                              onAction: () => context.push(
-                                pets.isEmpty
-                                    ? AppRoutes.petNew
-                                    : AppRoutes.entryNew,
-                              ),
-                            ))
-                    : AppListView.builder(
-                        padding: const EdgeInsets.only(
-                          top: AppSpacing.sm,
-                          bottom: AppSpacing.xl,
-                        ),
-                        itemCount: entries.length,
-                        itemBuilder: (context, index) {
-                          final entry = entries[index];
-                          return _entryTile(context, l10n, vm, entry);
-                        },
-                      ),
+                child: AppListView.builder(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.sm,
+                    bottom: AppSpacing.xl,
+                  ),
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    return _entryTile(context, l10n, vm, entry);
+                  },
+                ),
               ),
             ],
           );

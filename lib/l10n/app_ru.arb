@@ -960,7 +960,7 @@
   "@aboutFeaturesTitle": {
     "description": "aboutFeaturesTitle"
   },
-  "aboutFeatures": "Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, калькулятор нормы корма, документы, статистика, резервные копии и проверка обновлений.",
+  "aboutFeatures": "Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, план кормления, документы, статистика, здоровье и лекарства, резервные копии и проверка обновлений.",
   "@aboutFeatures": {
     "description": "aboutFeatures"
   },
@@ -1083,6 +1083,14 @@
   "medicationHistoryEmptyPeriod": "За выбранный период записей нет",
   "@medicationHistoryEmptyPeriod": {
     "description": "medicationHistoryEmptyPeriod"
+  },
+  "medicationHistoryEmptyMessage": "Записи о приёме лекарств появляются из дневника (вид «Лекарство»).",
+  "@medicationHistoryEmptyMessage": {
+    "description": "medicationHistoryEmptyMessage"
+  },
+  "medicationHistoryLoadMore": "Показать ещё",
+  "@medicationHistoryLoadMore": {
+    "description": "medicationHistoryLoadMore"
   },
   "settingsThemeLabel": "Тема",
   "@settingsThemeLabel": {
@@ -1924,7 +1932,7 @@
   "@feedingManualNormLabel": {
     "description": "feedingManualNormLabel"
   },
-  "feedingManualNormHint": "Переопределяет расчёт",
+  "feedingManualNormHint": "Сколько корма давать в день",
   "@feedingManualNormHint": {
     "description": "feedingManualNormHint"
   },
@@ -2884,6 +2892,10 @@
   "feedingHistoryEmptyPeriod": "За выбранный период кормлений нет",
   "@feedingHistoryEmptyPeriod": {
     "description": "feedingHistoryEmptyPeriod"
+  },
+  "feedingHistoryEmptyMessage": "Записи о кормлении появляются из дневника и завершённых процедур кормления.",
+  "@feedingHistoryEmptyMessage": {
+    "description": "feedingHistoryEmptyMessage"
   },
   "feedingGramsPeriod": "За период: {grams} г",
   "@feedingGramsPeriod": {

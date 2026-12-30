@@ -96,7 +96,7 @@ void main() {
     expect(find.byType(VideoPlayer), findsNothing);
   });
 
-  testWidgets('до загрузки настройки (skip: null) заставка ждёт', (
+  testWidgets('до загрузки настройки (skip: null) показан фон заставки', (
     tester,
   ) async {
     final controller = _MockVideoController();
@@ -111,8 +111,33 @@ void main() {
       ),
     );
     await tester.pump();
+    expect(find.text('Нажмите, чтобы пропустить'), findsOneWidget);
+    // Видео ещё не запускается до решения настройки.
+    verifyNever(() => controller.initialize());
+  });
+
+  testWidgets('при системном запрете анимаций видео не запускается', (
+    tester,
+  ) async {
+    final controller = _MockVideoController();
+    Widget hostWith(bool? skip) => _host(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: SplashVideoOverlay(
+          skip: skip,
+          forceEnabled: true,
+          controllerFactory: () => controller,
+          child: const AppText('Приложение'),
+        ),
+      ),
+    );
+    await tester.pumpWidget(hostWith(null));
+    await tester.pump();
+    await tester.pumpWidget(hostWith(false));
+    await tester.pump();
     expect(find.text('Нажмите, чтобы пропустить'), findsNothing);
     expect(find.text('Приложение'), findsOneWidget);
+    verifyNever(() => controller.initialize());
   });
 
   testWidgets('тап закрывает заставку и освобождает контроллер', (

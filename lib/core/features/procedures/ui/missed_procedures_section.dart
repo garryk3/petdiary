@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
-import 'package:petdiary/core/features/procedures/domain/procedure_category.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_done_dialog.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
@@ -28,36 +27,39 @@ class MissedProceduresSection extends StatelessWidget {
         if (vm.loading.value || vm.failed.value) return const SizedBox.shrink();
         final items = vm.visibleMissedItems;
         if (items.isEmpty) return const SizedBox.shrink();
-        return AppSection(
-          header: l10n.missedProceduresSection,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < items.length; i++) ...[
-                      if (i > 0)
-                        const AppDivider(
-                          indent: AppSpacing.md,
-                          endIndent: AppSpacing.md,
-                        ),
-                      _itemTile(context, l10n, vm, items[i]),
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: AppSection(
+            header: l10n.missedProceduresSection,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < items.length; i++) ...[
+                        if (i > 0)
+                          const AppDivider(
+                            indent: AppSpacing.md,
+                            endIndent: AppSpacing.md,
+                          ),
+                        _itemTile(context, l10n, vm, items[i]),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              if (vm.hasMoreMissed) ...[
-                const SizedBox(height: AppSpacing.xs),
-                AppButton(
-                  label: l10n.missedProceduresLoadMore,
-                  variant: AppButtonVariant.tonal,
-                  onPressed: vm.loadMoreMissed,
-                ),
+                if (vm.hasMoreMissed) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  AppButton(
+                    label: l10n.missedProceduresLoadMore,
+                    variant: AppButtonVariant.tonal,
+                    onPressed: vm.loadMoreMissed,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },
@@ -94,7 +96,14 @@ class MissedProceduresSection extends StatelessWidget {
           AppIconButton(
             icon: shadcn.LucideIcons.check,
             tooltip: l10n.procedureMarkDone,
-            onPressed: () => unawaited(_markDone(context, l10n, vm, item)),
+            onPressed: () => unawaited(
+              markProcedureItemDone(
+                context: context,
+                l10n: l10n,
+                vm: vm,
+                item: item,
+              ),
+            ),
           ),
           const SizedBox(width: AppSpacing.xs),
           AppIconButton(
@@ -109,39 +118,6 @@ class MissedProceduresSection extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Future<void> _markDone(
-    BuildContext context,
-    AppLocalizations l10n,
-    ProceduresTodayViewModel vm,
-    TodayProcedureItem item,
-  ) async {
-    final kind = item.category.kind;
-    final needsDuration = kind == ProcedureCategoryKind.walk;
-    final needsGrams = kind == ProcedureCategoryKind.feeding;
-    ProcedureDoneInput input;
-    if (needsDuration || needsGrams || item.procedure.requiresData) {
-      final result = await askProcedureDoneInput(
-        context: context,
-        l10n: l10n,
-        needsDuration: needsDuration,
-        needsGrams: needsGrams,
-        needsNote: item.procedure.requiresData,
-        initialGrams: needsGrams ? vm.suggestedPortionGrams(item) : null,
-      );
-      if (result == null) return;
-      input = result;
-    } else {
-      input = const ProcedureDoneInput();
-    }
-    await vm.markDone(
-      item,
-      note: input.note,
-      durationMinutes: input.durationMinutes,
-      amountGrams: input.amountGrams,
-      notificationBody: l10n.procedureNotificationBody,
     );
   }
 }

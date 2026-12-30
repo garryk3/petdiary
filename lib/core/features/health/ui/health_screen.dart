@@ -78,7 +78,7 @@ class _HealthScreenState extends State<HealthScreen> {
           if (pet == null) {
             return AppEmptyState(
               icon: shadcn.LucideIcons.stethoscope,
-              title: l10n.healthNoPetTitle,
+              title: vm.hasPets ? l10n.healthNoPetTitle : l10n.petsEmptyTitle,
               message: l10n.healthNoPetMessage,
               actionLabel: l10n.homeAddPet,
               onAction: () => context.push(AppRoutes.petNew),
@@ -90,16 +90,17 @@ class _HealthScreenState extends State<HealthScreen> {
           final medications = vm.recentMedicationEntries;
           final symptoms = vm.recentSymptomVetEntries;
           return AppListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.sm,
-              AppSpacing.md,
-              AppSpacing.xl,
+            padding: const EdgeInsets.only(
+              top: AppSpacing.sm,
+              bottom: AppSpacing.xl,
             ),
             children: [
-              AppText(
-                '${pet.emoji} ${pet.name}',
-                style: AppTheme.of(context).textTheme.titleMedium,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: AppText(
+                  '${pet.emoji} ${pet.name}',
+                  style: AppTheme.of(context).textTheme.titleMedium,
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppSection(

@@ -1414,7 +1414,7 @@ abstract class AppLocalizations {
   /// aboutFeatures
   ///
   /// In ru, this message translates to:
-  /// **'Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, калькулятор нормы корма, документы, статистика, резервные копии и проверка обновлений.'**
+  /// **'Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, план кормления, документы, статистика, здоровье и лекарства, резервные копии и проверка обновлений.'**
   String get aboutFeatures;
 
   /// aboutDisclaimerTitle
@@ -1596,6 +1596,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'За выбранный период записей нет'**
   String get medicationHistoryEmptyPeriod;
+
+  /// medicationHistoryEmptyMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи о приёме лекарств появляются из дневника (вид «Лекарство»).'**
+  String get medicationHistoryEmptyMessage;
+
+  /// medicationHistoryLoadMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ещё'**
+  String get medicationHistoryLoadMore;
 
   /// settingsThemeLabel
   ///
@@ -2768,7 +2780,7 @@ abstract class AppLocalizations {
   /// feedingManualNormHint
   ///
   /// In ru, this message translates to:
-  /// **'Переопределяет расчёт'**
+  /// **'Сколько корма давать в день'**
   String get feedingManualNormHint;
 
   /// feedingManualNormInvalid
@@ -4048,6 +4060,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'За выбранный период кормлений нет'**
   String get feedingHistoryEmptyPeriod;
+
+  /// feedingHistoryEmptyMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи о кормлении появляются из дневника и завершённых процедур кормления.'**
+  String get feedingHistoryEmptyMessage;
 
   /// feedingGramsPeriod
   ///

@@ -32,8 +32,11 @@ class MedicationHistoryViewModel {
   );
   final Signal<LocalDate?> dateFrom = signal(null);
   final Signal<LocalDate?> dateTo = signal(null);
+  final Signal<int> limit = signal(pageSize);
   final Signal<bool> loading = signal(true);
   final Signal<bool> failed = signal(false);
+
+  static const int pageSize = 20;
 
   StreamSubscription<List<DiaryEntry>>? _entriesSub;
   StreamSubscription<List<Medicine>>? _medicinesSub;
@@ -48,6 +51,7 @@ class MedicationHistoryViewModel {
     _medicinesSub?.cancel();
     activePet.init();
     _initialPending = 2;
+    limit.value = pageSize;
     loading.value = true;
     failed.value = false;
     _entriesSub = diaryRepository.watchAll().listen((list) {
@@ -104,6 +108,20 @@ class MedicationHistoryViewModel {
     return result;
   }
 
+  /// Видимая страница истории (пагинация по 20).
+  List<DiaryEntry> get visibleEntries {
+    final all = filteredEntries;
+    final current = limit.value;
+    return all.length <= current ? all : all.sublist(0, current);
+  }
+
+  bool get hasMore => filteredEntries.length > limit.value;
+
+  void loadMore() {
+    if (!hasMore) return;
+    limit.value = limit.value + pageSize;
+  }
+
   String? medicineNameFor(DiaryEntry entry) {
     final id = entry.medicineId;
     if (id == null) return null;
@@ -117,16 +135,19 @@ class MedicationHistoryViewModel {
       dateFrom.value ??= current.addDays(-29);
       dateTo.value ??= current;
     }
+    limit.value = pageSize;
   }
 
   void setDateFrom(LocalDate value) {
     dateFrom.value = value;
     period.value = MedicationHistoryPeriod.custom;
+    limit.value = pageSize;
   }
 
   void setDateTo(LocalDate value) {
     dateTo.value = value;
     period.value = MedicationHistoryPeriod.custom;
+    limit.value = pageSize;
   }
 
   void dispose() {

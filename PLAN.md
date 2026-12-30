@@ -134,8 +134,8 @@
   дни без записей: 50 г за один день в недельном периоде дают 50/7 ≈ 7 г/день.
 - **Суть:** средний расход корма в день = сумма `amountGrams` записей кормления за
   период / число календарных дней в периоде, **в которых есть записи кормления с
-  граммами > 0**; если таких дней нет — `null`. Тот же знаменатель применить к
-  среднему числу кормлений в день (`avgFeedingsPerDay`) для согласованности.
+  граммами > 0**; если таких дней нет — `null`. `avgFeedingsPerDay` считать по
+  дням с любыми записями кормления (включая записи без грамм) для согласованности.
 - **Files:** `lib/core/features/analytics/ui/analytics_view_model.dart`,
   `test/core/features/analytics/analytics_view_model_test.dart`.
 - **Тесты:** 50 г в один день недельного периода → 50, а не 7; несколько дней →
@@ -189,7 +189,8 @@
   `DiaryEntryKind.feeding`; переход к редактированию записи по тапу.
 - **Files:** `lib/core/features/feeding/ui/feeding_screen.dart`,
   `lib/core/features/feeding/ui/feeding_view_model.dart`,
-  новые `lib/core/features/feeding/ui/feeding_history_screen.dart` и
+  новые `lib/core/features/feeding/domain/feeding_statistics.dart`,
+  `lib/core/features/feeding/ui/feeding_history_screen.dart` и
   `feeding_history_view_model.dart`, `lib/app/routes.dart`, `lib/app/router.dart`,
   `lib/core/di/register_core_services.dart`, `lib/l10n/app_ru.arb`,
   `docs/architecture/navigation_and_screens.md`.
@@ -216,7 +217,11 @@
   `lib/core/features/health/domain/medicine_repository.dart`,
   `lib/core/features/health/data/medicine_repository_impl.dart`,
   `lib/core/features/diary/domain/diary_entry.dart`,
+  `lib/core/features/diary/domain/diary_entry_repository.dart`,
   `lib/core/features/diary/data/diary_entry_repository_impl.dart`,
+  `lib/core/features/procedures/domain/procedure_category.dart`,
+  `lib/core/features/procedures/ui/procedure_category_form_screen.dart`,
+  `lib/core/features/procedures/ui/procedure_category_form_view_model.dart`,
   `lib/core/di/register_core_services.dart`,
   `docs/architecture/data_schema.md`.
 - **Generated:** `dart run build_runner build`, schema dump v6,
@@ -371,8 +376,8 @@
   `lib/core/database/daos/procedure_occurrences_dao.dart`,
   `lib/core/features/procedures/domain/procedure_repositories.dart`,
   `lib/core/features/procedures/ui/procedures_today_view_model.dart`,
-  новый `lib/core/features/procedures/ui/missed_procedures_section.dart` (и общий
-  диалог выполнения), `lib/core/features/home/ui/home_screen.dart`,
+  новый `lib/core/features/procedures/ui/missed_procedures_section.dart` и общий
+  `lib/core/features/procedures/ui/procedures_done_dialog.dart`, `lib/core/features/home/ui/home_screen.dart`,
   `lib/l10n/app_ru.arb`,
   `test/core/features/procedures/procedures_today_view_model_test.dart`,
   `test/app/**`, `docs/architecture/navigation_and_screens.md`.

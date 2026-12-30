@@ -167,7 +167,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               ProceduresTodaySection(viewModel: _todayViewModel),
-              const SizedBox(height: AppSpacing.md),
               MissedProceduresSection(viewModel: _todayViewModel),
               const SizedBox(height: AppSpacing.md),
               _upcomingProceduresSection(context, l10n),

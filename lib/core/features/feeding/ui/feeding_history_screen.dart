@@ -5,6 +5,7 @@ import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_history_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
+import 'package:petdiary/core/presentation/date_range_fields.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
@@ -102,7 +103,7 @@ class _FeedingHistoryScreenState extends State<FeedingHistoryScreen> {
                   children: [
                     AppFilterBar(
                       activeCount: period == FeedingHistoryPeriod.all ? 0 : 1,
-                      resetLabel: l10n.feedingHistoryPeriodAll,
+                      resetLabel: l10n.diaryFiltersReset,
                       onReset: () => vm.setPeriod(FeedingHistoryPeriod.all),
                       children: [
                         AppFilterChip(
@@ -139,39 +140,21 @@ class _FeedingHistoryScreenState extends State<FeedingHistoryScreen> {
                     ),
                     if (period == FeedingHistoryPeriod.custom) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: AppDatePickerField(
-                              label: l10n.feedingHistoryPeriodFrom,
-                              valueText: from == null
-                                  ? l10n.feedingHistoryDatePlaceholder
-                                  : formatter.format(from),
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 365),
-                              ),
-                              onChanged: (value) =>
-                                  vm.setDateFrom(LocalDate.fromDateTime(value)),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: AppDatePickerField(
-                              label: l10n.feedingHistoryPeriodTo,
-                              valueText: to == null
-                                  ? l10n.feedingHistoryDatePlaceholder
-                                  : formatter.format(to),
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 365),
-                              ),
-                              onChanged: (value) =>
-                                  vm.setDateTo(LocalDate.fromDateTime(value)),
-                            ),
-                          ),
-                        ],
+                      AppDateRangeFields(
+                        fromLabel: l10n.feedingHistoryPeriodFrom,
+                        fromText: from == null
+                            ? l10n.feedingHistoryDatePlaceholder
+                            : formatter.format(from),
+                        onFromChanged: (value) =>
+                            vm.setDateFrom(LocalDate.fromDateTime(value)),
+                        toLabel: l10n.feedingHistoryPeriodTo,
+                        toText: to == null
+                            ? l10n.feedingHistoryDatePlaceholder
+                            : formatter.format(to),
+                        onToChanged: (value) =>
+                            vm.setDateTo(LocalDate.fromDateTime(value)),
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
                       ),
                     ],
                     const SizedBox(height: AppSpacing.sm),
@@ -184,12 +167,18 @@ class _FeedingHistoryScreenState extends State<FeedingHistoryScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               if (entries.isEmpty)
-                AppCard(
-                  child: AppText(
-                    period == FeedingHistoryPeriod.all
-                        ? l10n.feedingHistoryEmpty
-                        : l10n.feedingHistoryEmptyPeriod,
-                  ),
+                AppEmptyState(
+                  icon: shadcn.LucideIcons.utensils,
+                  title: period == FeedingHistoryPeriod.all
+                      ? l10n.feedingHistoryEmpty
+                      : l10n.feedingHistoryEmptyPeriod,
+                  message: l10n.feedingHistoryEmptyMessage,
+                  actionLabel: period == FeedingHistoryPeriod.all
+                      ? null
+                      : l10n.diaryFiltersResetAction,
+                  onAction: period == FeedingHistoryPeriod.all
+                      ? null
+                      : () => vm.setPeriod(FeedingHistoryPeriod.all),
                 )
               else
                 AppCard(

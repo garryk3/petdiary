@@ -72,6 +72,8 @@ class HealthViewModel {
 
   int? get activePetId => activePet.activePetId.value;
 
+  bool get hasPets => activePet.pets.value.isNotEmpty;
+
   Pet? get activePetValue => activePet.activePet;
 
   void init() {
@@ -88,8 +90,7 @@ class HealthViewModel {
     failed.value = false;
     final now = _clock();
     final start = DateTime(now.year, now.month, now.day).toUtc();
-    final end = DateTime(now.year, now.month, now.day + 61).toUtc();
-    _occurrencesSub = occurrenceRepository.watchBetween(start, end).listen((
+    _occurrencesSub = occurrenceRepository.watchPlannedFrom(start).listen((
       list,
     ) {
       if (_disposed) return;

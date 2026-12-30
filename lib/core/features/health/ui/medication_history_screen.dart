@@ -6,6 +6,7 @@ import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/health/ui/medication_history_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
+import 'package:petdiary/core/presentation/date_range_fields.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
@@ -76,7 +77,7 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
           if (!vm.hasPets) {
             return AppEmptyState(
               icon: shadcn.LucideIcons.stethoscope,
-              title: l10n.healthNoPetTitle,
+              title: l10n.petsEmptyTitle,
               message: l10n.healthNoPetMessage,
               actionLabel: l10n.homeAddPet,
               onAction: () => context.push(AppRoutes.petNew),
@@ -86,7 +87,7 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
           final period = vm.period.value;
           final from = vm.dateFrom.value;
           final to = vm.dateTo.value;
-          final entries = vm.filteredEntries;
+          final entries = vm.visibleEntries;
           return AppListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -103,7 +104,7 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
                       activeCount: period == MedicationHistoryPeriod.all
                           ? 0
                           : 1,
-                      resetLabel: l10n.medicationHistoryAll,
+                      resetLabel: l10n.diaryFiltersReset,
                       onReset: () => vm.setPeriod(MedicationHistoryPeriod.all),
                       children: [
                         AppFilterChip(
@@ -122,39 +123,21 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
                     ),
                     if (period == MedicationHistoryPeriod.custom) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: AppDatePickerField(
-                              label: l10n.medicationHistoryFrom,
-                              valueText: from == null
-                                  ? l10n.medicationHistoryDatePlaceholder
-                                  : formatter.format(from),
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 365),
-                              ),
-                              onChanged: (value) =>
-                                  vm.setDateFrom(LocalDate.fromDateTime(value)),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: AppDatePickerField(
-                              label: l10n.medicationHistoryTo,
-                              valueText: to == null
-                                  ? l10n.medicationHistoryDatePlaceholder
-                                  : formatter.format(to),
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 365),
-                              ),
-                              onChanged: (value) =>
-                                  vm.setDateTo(LocalDate.fromDateTime(value)),
-                            ),
-                          ),
-                        ],
+                      AppDateRangeFields(
+                        fromLabel: l10n.medicationHistoryFrom,
+                        fromText: from == null
+                            ? l10n.medicationHistoryDatePlaceholder
+                            : formatter.format(from),
+                        onFromChanged: (value) =>
+                            vm.setDateFrom(LocalDate.fromDateTime(value)),
+                        toLabel: l10n.medicationHistoryTo,
+                        toText: to == null
+                            ? l10n.medicationHistoryDatePlaceholder
+                            : formatter.format(to),
+                        onToChanged: (value) =>
+                            vm.setDateTo(LocalDate.fromDateTime(value)),
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
                       ),
                     ],
                   ],
@@ -162,18 +145,44 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               if (entries.isEmpty)
-                AppCard(
-                  child: AppText(
-                    period == MedicationHistoryPeriod.all
-                        ? l10n.medicationHistoryEmpty
-                        : l10n.medicationHistoryEmptyPeriod,
-                  ),
+                AppEmptyState(
+                  icon: shadcn.LucideIcons.pill,
+                  title: period == MedicationHistoryPeriod.all
+                      ? l10n.medicationHistoryEmpty
+                      : l10n.medicationHistoryEmptyPeriod,
+                  message: l10n.medicationHistoryEmptyMessage,
+                  actionLabel: period == MedicationHistoryPeriod.all
+                      ? null
+                      : l10n.diaryFiltersResetAction,
+                  onAction: period == MedicationHistoryPeriod.all
+                      ? null
+                      : () => vm.setPeriod(MedicationHistoryPeriod.all),
                 )
               else
-                for (final entry in entries) ...[
-                  _entryCard(context, l10n, vm, entry, formatter),
-                  const SizedBox(height: AppSpacing.xs),
-                ],
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < entries.length; i++) ...[
+                        if (i > 0)
+                          const AppDivider(
+                            indent: AppSpacing.md,
+                            endIndent: AppSpacing.md,
+                          ),
+                        _entryTile(context, l10n, vm, entries[i], formatter),
+                      ],
+                    ],
+                  ),
+                ),
+              if (vm.hasMore) ...[
+                const SizedBox(height: AppSpacing.sm),
+                AppButton(
+                  label: l10n.medicationHistoryLoadMore,
+                  variant: AppButtonVariant.tonal,
+                  onPressed: vm.loadMore,
+                ),
+              ],
             ],
           );
         },
@@ -181,7 +190,7 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
     );
   }
 
-  Widget _entryCard(
+  Widget _entryTile(
     BuildContext context,
     AppLocalizations l10n,
     MedicationHistoryViewModel vm,
@@ -192,21 +201,18 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
     final title = medicineName != null && medicineName.isNotEmpty
         ? medicineName
         : (entry.title.isEmpty ? l10n.entryKindMedication : entry.title);
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: AppListTile(
-        title: title,
-        subtitle: [
-          formatter.formatDateTime(entry.occurredAt),
-          if (entry.notes.trim().isNotEmpty) entry.notes.trim(),
-        ].join(' · '),
-        leading: AppIcon(
-          shadcn.LucideIcons.pill,
-          color: AppTheme.of(context).colorScheme.primary,
-        ),
-        trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
-        onTap: () => context.push(AppRoutes.entryEditPath(entry.id)),
+    return AppListTile(
+      title: title,
+      subtitle: [
+        formatter.formatDateTime(entry.occurredAt),
+        if (entry.notes.trim().isNotEmpty) entry.notes.trim(),
+      ].join(' · '),
+      leading: AppIcon(
+        shadcn.LucideIcons.pill,
+        color: AppTheme.of(context).colorScheme.primary,
       ),
+      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+      onTap: () => context.push(AppRoutes.entryEditPath(entry.id)),
     );
   }
 }

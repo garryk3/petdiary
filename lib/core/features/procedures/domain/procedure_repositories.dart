@@ -100,6 +100,9 @@ abstract interface class ProcedureOccurrenceRepository {
 
   Stream<List<ProcedureOccurrence>> watchAll();
 
+  /// Запланированные вхождения начиная с [startUtc] (без верхней границы).
+  Stream<List<ProcedureOccurrence>> watchPlannedFrom(DateTime startUtc);
+
   /// Просроченные запланированные вхождения (scheduledAt < [beforeUtc]),
   /// свежие сверху.
   Stream<List<ProcedureOccurrence>> watchOverduePlanned(DateTime beforeUtc);
