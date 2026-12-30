@@ -17,4 +17,13 @@ final class SettingsRepositoryImpl implements DisplaySettingsRepository {
   @override
   Future<void> setThemePreference(AppThemePreference preference) =>
       _dao.setThemePreference(preference);
+
+  @override
+  Stream<bool> watchSkipSplashVideo() => _dao.watchSkipSplashVideo();
+
+  @override
+  Future<bool> getSkipSplashVideo() => _dao.getSkipSplashVideo();
+
+  @override
+  Future<void> setSkipSplashVideo(bool skip) => _dao.setSkipSplashVideo(skip);
 }
