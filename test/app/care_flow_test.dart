@@ -138,7 +138,10 @@ void main() {
         tester,
         find.widgetWithText(AppButton, 'Сохранить план'),
       );
-      expect(find.text('За день: 0 г'), findsOneWidget);
+      expect(
+        find.text('За последние 3 месяца записей о кормлении нет'),
+        findsOneWidget,
+      );
       expect(find.textContaining('г г'), findsNothing);
 
       await _tapScrolled(

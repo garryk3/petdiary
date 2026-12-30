@@ -22,6 +22,7 @@ import 'package:petdiary/core/features/documents/domain/document_repository.dart
 import 'package:petdiary/core/features/documents/ui/documents_view_model.dart';
 import 'package:petdiary/core/features/feeding/data/feeding_repository_impl.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
+import 'package:petdiary/core/features/feeding/ui/feeding_history_view_model.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
 import 'package:petdiary/core/features/health/data/health_record_repository_impl.dart';
 import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
@@ -206,6 +207,12 @@ Future<ServiceLocator> registerCoreServices(
   locator.registerFactory<FeedingViewModel>(
     () => FeedingViewModel(
       feedingRepository: locator.get<FeedingRepository>(),
+      diaryRepository: locator.get<DiaryEntryRepository>(),
+      activePet: locator.get<ActivePetController>(),
+    ),
+  );
+  locator.registerFactory<FeedingHistoryViewModel>(
+    () => FeedingHistoryViewModel(
       diaryRepository: locator.get<DiaryEntryRepository>(),
       activePet: locator.get<ActivePetController>(),
     ),
