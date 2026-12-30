@@ -1976,6 +1976,67 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingLoadMore => 'Показать ещё';
 
   @override
+  String get feedingStatsAvgPerDay => 'В среднем в день';
+
+  @override
+  String get feedingStatsTrendLabel => 'Тенденция';
+
+  @override
+  String feedingStatsTrendUp(String percent) {
+    return '↑ +$percent%';
+  }
+
+  @override
+  String feedingStatsTrendDown(String percent) {
+    return '↓ −$percent%';
+  }
+
+  @override
+  String get feedingStatsTrendFlat => '→ 0%';
+
+  @override
+  String get feedingStatsNoData =>
+      'За последние 3 месяца записей о кормлении нет';
+
+  @override
+  String get feedingHistoryOpen => 'Вся история';
+
+  @override
+  String get feedingHistoryTitle => 'История кормлений';
+
+  @override
+  String get feedingHistoryPeriodAll => 'Всё время';
+
+  @override
+  String get feedingHistoryPeriodWeek => '7 дней';
+
+  @override
+  String get feedingHistoryPeriodMonth => '30 дней';
+
+  @override
+  String get feedingHistoryPeriodQuarter => '3 месяца';
+
+  @override
+  String get feedingHistoryPeriodCustom => 'Период';
+
+  @override
+  String get feedingHistoryPeriodFrom => 'С';
+
+  @override
+  String get feedingHistoryPeriodTo => 'По';
+
+  @override
+  String get feedingHistoryDatePlaceholder => 'Выберите дату';
+
+  @override
+  String get feedingHistoryEmptyPeriod => 'За выбранный период кормлений нет';
+
+  @override
+  String feedingGramsPeriod(String grams) {
+    return 'За период: $grams г';
+  }
+
+  @override
   String get procedureShowOnHomeLabel => 'Показывать на главной';
 
   @override

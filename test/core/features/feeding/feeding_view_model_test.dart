@@ -198,92 +198,40 @@ void main() {
     vm.dispose();
   });
 
-  test('история фильтруется по дате, листается и суммирует граммы', () async {
-    final petId = await createPet(
-      'Рекс',
-      weightGrams: 12000,
-      birthDate: const LocalDate(2025, 12, 30),
-    );
-    final otherId = await createPet('Бим', weightGrams: 8000);
-
-    for (var i = 0; i < 7; i++) {
-      await diaryRepository.create(
-        petId: petId,
-        kind: DiaryEntryKind.feeding,
-        title: 'Кормление',
-        notes: '',
-        amountGrams: (i + 1) * 10,
-        occurredAt: DateTime(2026, 12, 30, 8 + i),
-      );
-    }
-    await diaryRepository.create(
-      petId: petId,
-      kind: DiaryEntryKind.feeding,
-      title: 'Вчера',
-      notes: '',
-      amountGrams: 100,
-      occurredAt: DateTime(2026, 12, 29, 12),
-    );
-    await diaryRepository.create(
-      petId: petId,
-      kind: DiaryEntryKind.walk,
-      title: 'Прогулка',
-      notes: '',
-      durationMinutes: 30,
-      occurredAt: DateTime(2026, 12, 30, 10),
-    );
-    await diaryRepository.create(
-      petId: otherId,
-      kind: DiaryEntryKind.feeding,
-      title: 'Чужое кормление',
-      notes: '',
-      amountGrams: 500,
-      occurredAt: DateTime(2026, 12, 29, 13),
-    );
+  test('статистика 90 дней: среднее по дням с данными и тенденция', () async {
+    final petId = await createPet('Рекс');
+    final otherId = await createPet('Бим');
+    Future<void> add({required int pet, required DateTime at, int? grams}) =>
+        diaryRepository.create(
+          petId: pet,
+          kind: DiaryEntryKind.feeding,
+          title: 'Кормление',
+          notes: '',
+          amountGrams: grams,
+          occurredAt: at,
+        );
+    await add(pet: petId, at: DateTime(2026, 10, 10, 9), grams: 100);
+    await add(pet: petId, at: DateTime(2026, 10, 11, 9), grams: 100);
+    await add(pet: petId, at: DateTime(2026, 12, 20, 9), grams: 200);
+    await add(pet: petId, at: DateTime(2026, 9, 1, 9), grams: 999);
+    await add(pet: petId, at: DateTime(2026, 12, 21, 9));
+    await add(pet: otherId, at: DateTime(2026, 12, 21, 9), grams: 999);
 
     final vm = buildViewModel();
     vm.init();
-    await _waitFor(() => !vm.loading.value && vm.filteredHistory.length == 7);
+    await _waitFor(
+      () =>
+          !vm.loading.value &&
+          vm.selectedPetId == petId &&
+          vm.entries.value.length == 6,
+    );
 
-    expect(vm.selectedPet?.name, 'Рекс');
-
-    expect(vm.filteredHistory, hasLength(7));
-    expect(vm.gramsTotal, 280);
-    expect(vm.history, hasLength(5));
-    expect(vm.hasMoreHistory, isTrue);
-    expect(vm.history.first.amountGrams, 70);
-    expect(vm.history.last.amountGrams, 30);
-
-    vm.loadMoreHistory();
-    expect(vm.history, hasLength(7));
-    expect(vm.hasMoreHistory, isFalse);
-    expect(vm.gramsTotal, 280);
-
-    vm.setHistoryAllDates(true);
-    expect(vm.filteredHistory, hasLength(8));
-    expect(vm.gramsTotal, 380);
-    expect(vm.history, hasLength(5));
-    expect(vm.hasMoreHistory, isTrue);
-
-    vm.setHistoryDate(DateTime(2026, 12, 29, 9));
-    expect(vm.historyAllDates.value, isFalse);
-    expect(vm.filteredHistory, hasLength(1));
-    expect(vm.gramsTotal, 100);
-    expect(vm.hasMoreHistory, isFalse);
-
-    activePet.select(otherId);
-    await _waitFor(() => vm.selectedPetId == otherId);
-    expect(vm.selectedPet?.name, 'Бим');
-    expect(vm.filteredHistory, hasLength(1));
-    expect(vm.gramsTotal, 500);
-
-    vm.setHistoryDate(DateTime(2026, 12, 30, 9));
-    expect(vm.filteredHistory, isEmpty);
-    expect(vm.gramsTotal, 0);
-
-    vm.setHistoryAllDates(true);
-    expect(vm.filteredHistory, hasLength(1));
-    expect(vm.gramsTotal, 500);
+    final stats = vm.statistics;
+    expect(stats.hasData, isTrue);
+    expect(stats.avgGramsPerDay, closeTo(400 / 3, 0.0001));
+    expect(stats.trendPercent, closeTo(100, 0.0001));
+    expect(stats.trend.name, 'up');
+    expect(stats.daysWithData, 3);
     vm.dispose();
   });
 }

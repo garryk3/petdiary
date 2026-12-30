@@ -2663,6 +2663,93 @@
   "@feedingLoadMore": {
     "description": "feedingLoadMore"
   },
+  "feedingStatsAvgPerDay": "В среднем в день",
+  "@feedingStatsAvgPerDay": {
+    "description": "feedingStatsAvgPerDay"
+  },
+  "feedingStatsTrendLabel": "Тенденция",
+  "@feedingStatsTrendLabel": {
+    "description": "feedingStatsTrendLabel"
+  },
+  "feedingStatsTrendUp": "↑ +{percent}%",
+  "@feedingStatsTrendUp": {
+    "description": "feedingStatsTrendUp",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "feedingStatsTrendDown": "↓ −{percent}%",
+  "@feedingStatsTrendDown": {
+    "description": "feedingStatsTrendDown",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "feedingStatsTrendFlat": "→ 0%",
+  "@feedingStatsTrendFlat": {
+    "description": "feedingStatsTrendFlat"
+  },
+  "feedingStatsNoData": "За последние 3 месяца записей о кормлении нет",
+  "@feedingStatsNoData": {
+    "description": "feedingStatsNoData"
+  },
+  "feedingHistoryOpen": "Вся история",
+  "@feedingHistoryOpen": {
+    "description": "feedingHistoryOpen"
+  },
+  "feedingHistoryTitle": "История кормлений",
+  "@feedingHistoryTitle": {
+    "description": "feedingHistoryTitle"
+  },
+  "feedingHistoryPeriodAll": "Всё время",
+  "@feedingHistoryPeriodAll": {
+    "description": "feedingHistoryPeriodAll"
+  },
+  "feedingHistoryPeriodWeek": "7 дней",
+  "@feedingHistoryPeriodWeek": {
+    "description": "feedingHistoryPeriodWeek"
+  },
+  "feedingHistoryPeriodMonth": "30 дней",
+  "@feedingHistoryPeriodMonth": {
+    "description": "feedingHistoryPeriodMonth"
+  },
+  "feedingHistoryPeriodQuarter": "3 месяца",
+  "@feedingHistoryPeriodQuarter": {
+    "description": "feedingHistoryPeriodQuarter"
+  },
+  "feedingHistoryPeriodCustom": "Период",
+  "@feedingHistoryPeriodCustom": {
+    "description": "feedingHistoryPeriodCustom"
+  },
+  "feedingHistoryPeriodFrom": "С",
+  "@feedingHistoryPeriodFrom": {
+    "description": "feedingHistoryPeriodFrom"
+  },
+  "feedingHistoryPeriodTo": "По",
+  "@feedingHistoryPeriodTo": {
+    "description": "feedingHistoryPeriodTo"
+  },
+  "feedingHistoryDatePlaceholder": "Выберите дату",
+  "@feedingHistoryDatePlaceholder": {
+    "description": "feedingHistoryDatePlaceholder"
+  },
+  "feedingHistoryEmptyPeriod": "За выбранный период кормлений нет",
+  "@feedingHistoryEmptyPeriod": {
+    "description": "feedingHistoryEmptyPeriod"
+  },
+  "feedingGramsPeriod": "За период: {grams} г",
+  "@feedingGramsPeriod": {
+    "description": "feedingGramsPeriod",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "procedureShowOnHomeLabel": "Показывать на главной",
   "@procedureShowOnHomeLabel": {
     "description": "procedureShowOnHomeLabel"

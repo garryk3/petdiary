@@ -3739,6 +3739,114 @@ abstract class AppLocalizations {
   /// **'Показать ещё'**
   String get feedingLoadMore;
 
+  /// feedingStatsAvgPerDay
+  ///
+  /// In ru, this message translates to:
+  /// **'В среднем в день'**
+  String get feedingStatsAvgPerDay;
+
+  /// feedingStatsTrendLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Тенденция'**
+  String get feedingStatsTrendLabel;
+
+  /// feedingStatsTrendUp
+  ///
+  /// In ru, this message translates to:
+  /// **'↑ +{percent}%'**
+  String feedingStatsTrendUp(String percent);
+
+  /// feedingStatsTrendDown
+  ///
+  /// In ru, this message translates to:
+  /// **'↓ −{percent}%'**
+  String feedingStatsTrendDown(String percent);
+
+  /// feedingStatsTrendFlat
+  ///
+  /// In ru, this message translates to:
+  /// **'→ 0%'**
+  String get feedingStatsTrendFlat;
+
+  /// feedingStatsNoData
+  ///
+  /// In ru, this message translates to:
+  /// **'За последние 3 месяца записей о кормлении нет'**
+  String get feedingStatsNoData;
+
+  /// feedingHistoryOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Вся история'**
+  String get feedingHistoryOpen;
+
+  /// feedingHistoryTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'История кормлений'**
+  String get feedingHistoryTitle;
+
+  /// feedingHistoryPeriodAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё время'**
+  String get feedingHistoryPeriodAll;
+
+  /// feedingHistoryPeriodWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'7 дней'**
+  String get feedingHistoryPeriodWeek;
+
+  /// feedingHistoryPeriodMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'30 дней'**
+  String get feedingHistoryPeriodMonth;
+
+  /// feedingHistoryPeriodQuarter
+  ///
+  /// In ru, this message translates to:
+  /// **'3 месяца'**
+  String get feedingHistoryPeriodQuarter;
+
+  /// feedingHistoryPeriodCustom
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get feedingHistoryPeriodCustom;
+
+  /// feedingHistoryPeriodFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get feedingHistoryPeriodFrom;
+
+  /// feedingHistoryPeriodTo
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get feedingHistoryPeriodTo;
+
+  /// feedingHistoryDatePlaceholder
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату'**
+  String get feedingHistoryDatePlaceholder;
+
+  /// feedingHistoryEmptyPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный период кормлений нет'**
+  String get feedingHistoryEmptyPeriod;
+
+  /// feedingGramsPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'За период: {grams} г'**
+  String feedingGramsPeriod(String grams);
+
   /// procedureShowOnHomeLabel
   ///
   /// In ru, this message translates to:

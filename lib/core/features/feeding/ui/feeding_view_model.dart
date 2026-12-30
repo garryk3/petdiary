@@ -5,11 +5,12 @@ import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
+import 'package:petdiary/core/features/feeding/domain/feeding_statistics.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
 import 'package:signals/signals.dart';
 
-/// ViewModel экрана кормления активного питомца: ручной план и история.
+/// ViewModel экрана кормления активного питомца: ручной план и статистика.
 class FeedingViewModel {
   FeedingViewModel({
     required this.feedingRepository,
@@ -34,17 +35,10 @@ class FeedingViewModel {
   final Signal<bool> portionInvalid = signal(false);
   final Signal<List<bool>> portionInvalidFlags = signal(const []);
 
-  /// Фильтр истории: `true` — все даты, `false` — выбранный день.
-  final Signal<bool> historyAllDates = signal(false);
-  final Signal<DateTime> historyDate = signal(DateTime.now());
-  final Signal<int> historyLimit = signal(5);
-
   StreamSubscription<List<FeedingPlan>>? _plansSub;
   StreamSubscription<List<DiaryEntry>>? _entriesSub;
   int _initialPending = 2;
   bool _disposed = false;
-
-  static const int _historyStep = 5;
 
   void init() {
     _disposed = false;
@@ -54,9 +48,6 @@ class FeedingViewModel {
     _initialPending = 2;
     loading.value = true;
     failed.value = false;
-    historyDate.value = _clock();
-    historyAllDates.value = false;
-    historyLimit.value = _historyStep;
     _plansSub = feedingRepository.watchAll().listen((list) {
       if (_disposed) return;
       plans.value = list;
@@ -97,62 +88,20 @@ class FeedingViewModel {
     return null;
   }
 
-  List<DiaryEntry> get _feedingEntries {
+  LocalDate get today => LocalDate.fromDateTime(_clock());
+
+  List<DiaryEntry> get _activeFeedingEntries {
     final id = selectedPetId;
     if (id == null) return const [];
-    final list = [
+    return [
       for (final entry in entries.value)
         if (entry.petId == id && entry.kind == DiaryEntryKind.feeding) entry,
     ];
-    list.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
-    return list;
   }
 
-  /// История с учётом выбранного фильтра даты (без пагинации).
-  List<DiaryEntry> get filteredHistory {
-    final all = _feedingEntries;
-    if (historyAllDates.value) return all;
-    final selected = LocalDate.fromDateTime(historyDate.value);
-    return [
-      for (final entry in all)
-        if (LocalDate.fromDateTime(entry.occurredAt.toLocal()) == selected)
-          entry,
-    ];
-  }
-
-  /// Видимая страница истории.
-  List<DiaryEntry> get history {
-    final filtered = filteredHistory;
-    final limit = historyLimit.value;
-    return filtered.length <= limit ? filtered : filtered.sublist(0, limit);
-  }
-
-  bool get hasMoreHistory => filteredHistory.length > historyLimit.value;
-
-  /// Сумма грамм за выбранный день или за всё время.
-  int get gramsTotal {
-    var sum = 0;
-    for (final entry in filteredHistory) {
-      sum += entry.amountGrams ?? 0;
-    }
-    return sum;
-  }
-
-  void setHistoryAllDates(bool value) {
-    historyAllDates.value = value;
-    historyLimit.value = _historyStep;
-  }
-
-  void setHistoryDate(DateTime value) {
-    historyDate.value = value;
-    historyAllDates.value = false;
-    historyLimit.value = _historyStep;
-  }
-
-  void loadMoreHistory() {
-    if (!hasMoreHistory) return;
-    historyLimit.value = historyLimit.value + _historyStep;
-  }
+  /// Статистика за последние 3 месяца и тенденция по активному питомцу.
+  FeedingStatistics get statistics =>
+      calculateFeedingStatistics(entries: _activeFeedingEntries, today: today);
 
   Future<bool> save({
     required FeedingFoodKind foodKind,
