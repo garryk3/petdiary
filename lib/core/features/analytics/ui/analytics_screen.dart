@@ -91,6 +91,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               : l10n.feedingGramsValue(formatDecimal(vm.avgFoodPerDay!));
           final avgFeedings = formatDecimal(vm.avgFeedingsPerDay);
           final weights = vm.filteredWeights;
+          final chartWeights = vm.allWeights;
           final latest = vm.latestWeightGrams;
           final target = vm.targetWeightGrams;
           final statusText = switch (vm.weightGoalStatus) {
@@ -125,7 +126,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           final nearestProcedure = vm.nearestProcedure;
           final formatter = const DateFormatter();
           final chartPoints = <AppChartPoint>[
-            for (final entry in weights)
+            for (final entry in chartWeights)
               AppChartPoint(
                 x: DateTime(
                   entry.measuredOn.year,
@@ -142,7 +143,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
           ];
           final summary = l10n.weightChartSummary(
-            weights.length,
+            chartWeights.length,
             latest == null
                 ? noData
                 : l10n.weightKgValue(formatKgFromGrams(latest)),
@@ -321,7 +322,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    if (weights.length >= 2)
+                    if (chartWeights.length >= 2)
                       AppChartFrame(
                         title: l10n.weightChartTitle,
                         accessibleSummary: summary,
