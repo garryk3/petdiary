@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
-import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
+import 'package:petdiary/core/features/feeding/domain/feeding_statistics.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
-import 'package:petdiary/core/presentation/date_formatter.dart';
+import 'package:petdiary/core/presentation/labels.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
@@ -26,14 +26,11 @@ class FeedingScreen extends StatefulWidget {
 class _FeedingScreenState extends State<FeedingScreen> {
   late FeedingViewModel _viewModel = widget.viewModel;
   final TextEditingController _brand = TextEditingController();
-  final TextEditingController _calories = TextEditingController();
-  final TextEditingController _package = TextEditingController();
   final TextEditingController _manual = TextEditingController();
   final TextEditingController _notes = TextEditingController();
   final TextEditingController _meals = TextEditingController(text: '1');
   final List<TextEditingController> _portions = [];
   FeedingFoodKind _foodKind = FeedingFoodKind.dry;
-  FeedingActivityLevel _activity = FeedingActivityLevel.normal;
   int? _hydratedPetId;
   String _hydratedStamp = '';
   bool _hydrateScheduled = false;
@@ -61,8 +58,6 @@ class _FeedingScreenState extends State<FeedingScreen> {
   @override
   void dispose() {
     _brand.dispose();
-    _calories.dispose();
-    _package.dispose();
     _manual.dispose();
     _notes.dispose();
     _meals.dispose();
@@ -83,14 +78,9 @@ class _FeedingScreenState extends State<FeedingScreen> {
   void _hydrate(FeedingViewModel vm) {
     final plan = vm.planForSelected;
     _brand.text = plan?.brand ?? '';
-    _calories.text = plan?.caloriesPer100g?.toString() ?? '';
-    _package.text = plan?.packageWeightGrams == null
-        ? ''
-        : _kg(plan!.packageWeightGrams!);
     _manual.text = plan?.manualNormGramsPerDay?.toString() ?? '';
     _notes.text = plan?.notes ?? '';
     _foodKind = plan?.foodKind ?? FeedingFoodKind.dry;
-    _activity = plan?.activityLevel ?? FeedingActivityLevel.normal;
     final meals = plan?.mealsPerDay ?? 1;
     _meals.text = '$meals';
     _syncPortions(meals, plan?.portionGrams ?? const []);
@@ -144,9 +134,6 @@ class _FeedingScreenState extends State<FeedingScreen> {
     final ok = await _viewModel.save(
       foodKind: _foodKind,
       brand: _brand.text,
-      caloriesRaw: _calories.text,
-      packageRaw: _package.text,
-      activityLevel: _activity,
       manualRaw: _manual.text,
       mealsRaw: _meals.text,
       portionsRaw: [for (final controller in _portions) controller.text],
@@ -193,13 +180,10 @@ class _FeedingScreenState extends State<FeedingScreen> {
       await _viewModel.deletePlan();
       if (!mounted) return;
       _brand.clear();
-      _calories.clear();
-      _package.clear();
       _manual.clear();
       _notes.clear();
       setState(() {
         _foodKind = FeedingFoodKind.dry;
-        _activity = FeedingActivityLevel.normal;
         _meals.text = '1';
         _syncPortions(1, const []);
         _hydratedStamp = 'none';
@@ -208,20 +192,6 @@ class _FeedingScreenState extends State<FeedingScreen> {
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
-  }
-
-  static String _kg(int grams) {
-    final value = grams / 1000;
-    return value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(1);
-  }
-
-  static String _num(double value) {
-    final rounded = (value * 10).round() / 10;
-    return rounded == rounded.roundToDouble()
-        ? rounded.toStringAsFixed(0)
-        : rounded.toStringAsFixed(1);
   }
 
   void _openCreateProcedure(FeedingViewModel vm) {
@@ -288,29 +258,9 @@ class _FeedingScreenState extends State<FeedingScreen> {
             }
           }
           final pet = vm.selectedPet;
-          final weightKg = vm.weightKgForSelected;
-          final norm = weightKg == null || pet == null
-              ? null
-              : FeedingCalculator.calculate(
-                  weightKg: weightKg,
-                  ageMonths: vm.ageMonthsForSelected,
-                  sterilized: pet.sterilized,
-                  activity: _activity,
-                  caloriesPer100g: int.tryParse(_calories.text.trim()),
-                  manualNormGramsPerDay: int.tryParse(_manual.text.trim()),
-                );
           final hasSavedPlan = vm.planForSelected != null;
-          final history = vm.history;
+          final stats = vm.statistics;
           final totalPortion = _totalGrams();
-          final historyAll = vm.historyAllDates.value;
-          final historyDateText = historyAll
-              ? l10n.feedingHistoryAllDates
-              : const DateFormatter().format(
-                  LocalDate.fromDateTime(vm.historyDate.value),
-                );
-          final gramsText = historyAll
-              ? l10n.feedingGramsAllTime('${vm.gramsTotal}')
-              : l10n.feedingGramsForDay('${vm.gramsTotal}');
           return AppListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -327,75 +277,6 @@ class _FeedingScreenState extends State<FeedingScreen> {
                     style: AppTheme.of(context).textTheme.titleMedium,
                   ),
                 ),
-              AppWarningBanner(
-                message: l10n.feedingDisclaimer,
-                icon: shadcn.LucideIcons.info,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        AppIcon(
-                          shadcn.LucideIcons.utensils,
-                          color: AppTheme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: AppText(
-                            l10n.feedingNormSection,
-                            style: AppTheme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    if (weightKg == null)
-                      AppText(
-                        l10n.feedingNoWeight,
-                        style: AppTheme.of(context).textTheme.bodySmall,
-                      )
-                    else if (norm != null) ...[
-                      Wrap(
-                        spacing: AppSpacing.lg,
-                        runSpacing: AppSpacing.sm,
-                        children: [
-                          AppMetric(
-                            icon: shadcn.LucideIcons.activity,
-                            label: l10n.feedingNormGramsLabel,
-                            value: norm.gramsPerDay == null
-                                ? '—'
-                                : l10n.feedingNormGrams(
-                                    _num(norm.gramsPerDay!),
-                                  ),
-                          ),
-                          AppMetric(
-                            icon: shadcn.LucideIcons.heartPulse,
-                            label: l10n.feedingNormKcalLabel,
-                            value: l10n.feedingNormKcal(_num(norm.kcalPerDay)),
-                          ),
-                        ],
-                      ),
-                      if (norm.usedManualNorm) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        AppText(
-                          l10n.feedingNormManual,
-                          style: AppTheme.of(context).textTheme.bodySmall,
-                        ),
-                      ] else if (norm.gramsPerDay == null) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        AppText(
-                          l10n.feedingNormNoCalories,
-                          style: AppTheme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
               AppFormSection(
                 title: l10n.feedingPlanSection,
                 children: [
@@ -411,47 +292,11 @@ class _FeedingScreenState extends State<FeedingScreen> {
                     ],
                     onChanged: (value) => setState(() => _foodKind = value),
                   ),
-                  AppSelect<FeedingActivityLevel>(
-                    label: l10n.feedingActivityLabel,
-                    value: _activity,
-                    items: [
-                      for (final level in FeedingActivityLevel.values)
-                        AppSelectItem<FeedingActivityLevel>(
-                          value: level,
-                          label: _activityLabel(l10n, level),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _activity = value),
-                  ),
                   AppTextField(
                     label: l10n.feedingBrandLabel,
                     controller: _brand,
                     hint: l10n.feedingBrandHint,
                     textInputAction: TextInputAction.next,
-                  ),
-                  AppTextField(
-                    label: l10n.feedingCaloriesLabel,
-                    controller: _calories,
-                    hint: l10n.feedingCaloriesHint,
-                    keyboardType: TextInputType.number,
-                    errorText: vm.caloriesInvalid.value
-                        ? l10n.feedingCaloriesInvalid
-                        : null,
-                    onChanged: (_) {
-                      vm.clearValidation();
-                      setState(() {});
-                    },
-                  ),
-                  AppTextField(
-                    label: l10n.feedingPackageLabel,
-                    controller: _package,
-                    hint: l10n.feedingPackageHint,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    errorText: vm.packageInvalid.value
-                        ? l10n.feedingPackageInvalid
-                        : null,
                   ),
                   AppTextField(
                     label: l10n.feedingManualNormLabel,
@@ -522,86 +367,39 @@ class _FeedingScreenState extends State<FeedingScreen> {
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.feedingHistorySection,
+                padded: false,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppDatePickerField(
-                            label: l10n.feedingHistoryDateLabel,
-                            valueText: historyDateText,
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime.now(),
-                            onChanged: vm.setHistoryDate,
-                          ),
-                          AppFilterChip(
-                            label: l10n.feedingHistoryAllDates,
-                            selected: historyAll,
-                            onSelected: vm.setHistoryAllDates,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          AppText(
-                            gramsText,
-                            style: AppTheme.of(context).textTheme.titleSmall,
-                          ),
-                        ],
-                      ),
+                      child: stats.hasData
+                          ? Wrap(
+                              spacing: AppSpacing.lg,
+                              runSpacing: AppSpacing.sm,
+                              children: [
+                                AppMetric(
+                                  icon: shadcn.LucideIcons.utensils,
+                                  label: l10n.feedingStatsAvgPerDay,
+                                  value: l10n.feedingNormGrams(
+                                    formatDecimal(stats.avgGramsPerDay!),
+                                  ),
+                                ),
+                                AppMetric(
+                                  icon: shadcn.LucideIcons.trendingUp,
+                                  label: l10n.feedingStatsTrendLabel,
+                                  value: _trendText(l10n, stats),
+                                ),
+                              ],
+                            )
+                          : AppText(l10n.feedingStatsNoData),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    if (history.isEmpty)
-                      AppCard(
-                        child: AppText(
-                          historyAll
-                              ? l10n.feedingHistoryEmpty
-                              : l10n.feedingHistoryEmptyDay,
-                        ),
-                      )
-                    else
-                      AppCard(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < history.length; i++) ...[
-                              if (i > 0)
-                                const AppDivider(
-                                  indent: AppSpacing.md,
-                                  endIndent: AppSpacing.md,
-                                ),
-                              AppListTile(
-                                title: history[i].title.isEmpty
-                                    ? l10n.entryKindFeeding
-                                    : history[i].title,
-                                subtitle: [
-                                  const DateFormatter().formatDateTime(
-                                    history[i].occurredAt,
-                                  ),
-                                  if (history[i].amountGrams != null)
-                                    l10n.feedingGramsValue(
-                                      '${history[i].amountGrams}',
-                                    ),
-                                ].join(' · '),
-                                leading: AppIcon(
-                                  shadcn.LucideIcons.utensils,
-                                  color: AppTheme.of(context)
-                                      .colorScheme
-                                      .primary,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    if (vm.hasMoreHistory) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      AppButton(
-                        label: l10n.feedingLoadMore,
-                        variant: AppButtonVariant.tonal,
-                        onPressed: vm.loadMoreHistory,
-                      ),
-                    ],
+                    AppButton(
+                      label: l10n.feedingHistoryOpen,
+                      variant: AppButtonVariant.tonal,
+                      icon: shadcn.LucideIcons.history,
+                      onPressed: () => context.push(AppRoutes.feedingHistory),
+                    ),
                   ],
                 ),
               ),
@@ -623,6 +421,18 @@ class _FeedingScreenState extends State<FeedingScreen> {
     );
   }
 
+  static String _trendText(AppLocalizations l10n, FeedingStatistics stats) =>
+      switch (stats.trend) {
+        FeedingTrend.up => l10n.feedingStatsTrendUp(
+          formatDecimal((stats.trendPercent ?? 0).abs()),
+        ),
+        FeedingTrend.down => l10n.feedingStatsTrendDown(
+          formatDecimal((stats.trendPercent ?? 0).abs()),
+        ),
+        FeedingTrend.flat => l10n.feedingStatsTrendFlat,
+        FeedingTrend.unknown => '—',
+      };
+
   static String _foodKindLabel(AppLocalizations l10n, FeedingFoodKind kind) =>
       switch (kind) {
         FeedingFoodKind.dry => l10n.feedingKindDry,
@@ -630,13 +440,4 @@ class _FeedingScreenState extends State<FeedingScreen> {
         FeedingFoodKind.natural => l10n.feedingKindNatural,
         FeedingFoodKind.mixed => l10n.feedingKindMixed,
       };
-
-  static String _activityLabel(
-    AppLocalizations l10n,
-    FeedingActivityLevel level,
-  ) => switch (level) {
-    FeedingActivityLevel.low => l10n.feedingActivityLow,
-    FeedingActivityLevel.normal => l10n.feedingActivityNormal,
-    FeedingActivityLevel.high => l10n.feedingActivityHigh,
-  };
 }

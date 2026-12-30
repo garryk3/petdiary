@@ -200,8 +200,8 @@ void main() {
     expect(vm.byKind, {DiaryEntryKind.walk: 3, DiaryEntryKind.feeding: 2});
     expect(vm.avgWalksPerDay, closeTo(3 / 7, 0.0001));
     expect(vm.avgWalkDuration, closeTo(40, 0.0001));
-    expect(vm.avgFoodPerDay, closeTo(300 / 7, 0.0001));
-    expect(vm.avgFeedingsPerDay, closeTo(2 / 7, 0.0001));
+    expect(vm.avgFoodPerDay, closeTo(300 / 2, 0.0001));
+    expect(vm.avgFeedingsPerDay, closeTo(2 / 2, 0.0001));
     expect(vm.bestWeekday, DateTime.tuesday);
     expect(vm.diaryRegularityPercent, 57);
     expect(vm.periodDays, 7);
@@ -211,8 +211,8 @@ void main() {
     expect(vm.filteredEntries, hasLength(7));
     expect(vm.avgWalksPerDay, closeTo(4 / 30, 0.0001));
     expect(vm.avgWalkDuration, closeTo(35, 0.0001));
-    expect(vm.avgFoodPerDay, closeTo(20, 0.0001));
-    expect(vm.avgFeedingsPerDay, closeTo(3 / 30, 0.0001));
+    expect(vm.avgFoodPerDay, closeTo(600 / 3, 0.0001));
+    expect(vm.avgFeedingsPerDay, closeTo(3 / 3, 0.0001));
     expect(vm.diaryRegularityPercent, 17);
     expect(vm.periodDays, 30);
 
@@ -221,7 +221,7 @@ void main() {
     expect(vm.filteredEntries, hasLength(7));
     expect(vm.periodDays, 16);
     expect(vm.avgWalksPerDay, closeTo(4 / 16, 0.0001));
-    expect(vm.avgFoodPerDay, closeTo(600 / 16, 0.0001));
+    expect(vm.avgFoodPerDay, closeTo(600 / 3, 0.0001));
     expect(vm.diaryRegularityPercent, 31);
 
     // Переключение на второго питомца полностью меняет метрики.
@@ -231,9 +231,139 @@ void main() {
     expect(vm.filteredEntries, hasLength(2));
     expect(vm.avgWalksPerDay, closeTo(1 / 7, 0.0001));
     expect(vm.avgWalkDuration, 999);
-    expect(vm.avgFoodPerDay, closeTo(999 / 7, 0.0001));
+    expect(vm.avgFoodPerDay, 999);
+    expect(vm.avgFeedingsPerDay, 1);
     expect(vm.diaryRegularityPercent, 14);
   });
+
+  test(
+    '50 г за один день недельного периода — это 50 г/день, а не 7',
+    () async {
+      final petId = await createPet('Рекс');
+      await addEntry(
+        petId: petId,
+        kind: DiaryEntryKind.feeding,
+        occurredAt: DateTime(2026, 12, 30, 9),
+        amountGrams: 50,
+      );
+      vm.init();
+      await _waitFor(
+        () =>
+            !vm.loading.value &&
+            vm.activePetId == petId &&
+            vm.entries.value.length == 1,
+      );
+
+      expect(vm.avgFoodPerDay, 50);
+      expect(vm.avgFeedingsPerDay, 1);
+      expect(vm.periodDays, 7);
+    },
+  );
+
+  test('график веса использует всю историю независимо от периода', () async {
+    final petId = await createPet('Рекс');
+    await weightRepository.create(
+      petId: petId,
+      measuredOn: const LocalDate(2026, 12, 1),
+      weightGrams: 12000,
+      note: '',
+    );
+    await weightRepository.create(
+      petId: petId,
+      measuredOn: const LocalDate(2026, 12, 10),
+      weightGrams: 12100,
+      note: '',
+    );
+    await weightRepository.create(
+      petId: petId,
+      measuredOn: const LocalDate(2026, 12, 20),
+      weightGrams: 12200,
+      note: '',
+    );
+
+    vm.init();
+    await _waitFor(
+      () =>
+          !vm.loading.value &&
+          vm.activePetId == petId &&
+          vm.allWeights.length == 3,
+    );
+
+    expect(vm.allWeights.map((entry) => entry.weightGrams), [
+      12000,
+      12100,
+      12200,
+    ]);
+    vm.setPeriod(AnalyticsPeriod.week);
+    expect(vm.filteredWeights, isEmpty);
+    expect(vm.allWeights, hasLength(3));
+    vm.setPeriod(AnalyticsPeriod.month);
+    expect(vm.filteredWeights, hasLength(3));
+  });
+
+  test(
+    'график веса агрегирует по дням/месяцам/годам и имеет fallback',
+    () async {
+      final petId = await createPet('Рекс');
+      await weightRepository.create(
+        petId: petId,
+        measuredOn: const LocalDate(2024, 3, 1),
+        weightGrams: 10000,
+        note: '',
+      );
+      await weightRepository.create(
+        petId: petId,
+        measuredOn: const LocalDate(2024, 9, 1),
+        weightGrams: 11000,
+        note: '',
+      );
+      await weightRepository.create(
+        petId: petId,
+        measuredOn: const LocalDate(2026, 12, 1),
+        weightGrams: 12000,
+        note: '',
+      );
+      vm.init();
+      await _waitFor(
+        () =>
+            !vm.loading.value &&
+            vm.activePetId == petId &&
+            vm.allWeights.length == 3,
+      );
+
+      // Неделя: взвешиваний в периоде нет — fallback на всю историю по годам.
+      vm.setPeriod(AnalyticsPeriod.week);
+      expect(vm.weightChartUsesFullHistoryFallback, isTrue);
+      expect(vm.weightChartHasEnoughData, isTrue);
+      expect(vm.weightChartData.granularity.name, 'year');
+      expect(vm.weightChartData.points, hasLength(2));
+      expect(vm.weightChartData.measurementCount, 3);
+
+      // Всё время: история охватывает больше 730 дней — по годам.
+      vm.setPeriod(AnalyticsPeriod.all);
+      expect(vm.weightChartUsesFullHistoryFallback, isFalse);
+      expect(vm.weightChartData.granularity.name, 'year');
+      expect(vm.weightChartData.points.map((point) => point.bucketStart), [
+        const LocalDate(2024, 1, 1),
+        const LocalDate(2026, 1, 1),
+      ]);
+
+      // Два взвешивания в одном месяце — одна корзина месяца.
+      await weightRepository.create(
+        petId: petId,
+        measuredOn: const LocalDate(2026, 12, 20),
+        weightGrams: 12100,
+        note: '',
+      );
+      vm.setPeriod(AnalyticsPeriod.month);
+      await _waitFor(() => vm.filteredWeights.length == 2);
+      expect(vm.weightChartData.granularity.name, 'day');
+      expect(
+        vm.weightChartData.points.map((point) => point.entry.weightGrams),
+        [12000, 12100],
+      );
+    },
+  );
 
   test('вес берётся из профиля, если взвешиваний ещё нет', () async {
     final petId = await createPet(

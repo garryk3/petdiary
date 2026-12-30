@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/analytics/domain/weight_chart_buckets.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
@@ -199,22 +200,36 @@ class AnalyticsViewModel {
     return sum / count;
   }
 
+  /// Дни периода, в которых есть записи кормления (опционально — с граммами).
+  int _feedingDays({required bool withAmount}) {
+    final days = <LocalDate>{};
+    for (final entry in filteredEntries) {
+      if (entry.kind != DiaryEntryKind.feeding) continue;
+      final grams = entry.amountGrams;
+      if (withAmount && (grams == null || grams <= 0)) continue;
+      days.add(LocalDate.fromDateTime(entry.occurredAt.toLocal()));
+    }
+    return days.length;
+  }
+
   double? get avgFoodPerDay {
     var sum = 0;
-    var count = 0;
     for (final entry in filteredEntries) {
       if (entry.kind != DiaryEntryKind.feeding) continue;
       final grams = entry.amountGrams;
       if (grams == null || grams <= 0) continue;
       sum += grams;
-      count++;
     }
-    if (count == 0) return null;
-    return sum / periodDays;
+    final days = _feedingDays(withAmount: true);
+    if (days == 0) return null;
+    return sum / days;
   }
 
-  double get avgFeedingsPerDay =>
-      countKind(DiaryEntryKind.feeding) / periodDays;
+  double get avgFeedingsPerDay {
+    final days = _feedingDays(withAmount: false);
+    if (days == 0) return 0;
+    return countKind(DiaryEntryKind.feeding) / days;
+  }
 
   int? get bestWeekday {
     final counts = <int, int>{};
@@ -249,6 +264,9 @@ class AnalyticsViewModel {
     return list;
   }
 
+  /// Вся история взвешиваний активного питомца (для графика веса).
+  List<WeightEntry> get allWeights => _activeWeights;
+
   List<WeightEntry> get filteredWeights {
     final active = _activeWeights;
     final start = _periodStartLocal;
@@ -259,6 +277,49 @@ class AnalyticsViewModel {
         if (entry.measuredOn.compareTo(startDate) >= 0) entry,
     ];
   }
+
+  /// Данные графика веса с агрегацией по дням/месяцам/годам.
+  ///
+  /// Для 7/30 дней — взвешивания периода по дням; для «Всё время» — вся
+  /// история с корзиной по диапазону. Если в периоде меньше 2 взвешиваний,
+  /// но во всей истории их ≥ 2 — не скрываем график, а показываем всю историю.
+  WeightChartData get weightChartData {
+    final all = _activeWeights;
+    final filtered = filteredWeights;
+    final allTime = period.value == AnalyticsPeriod.all;
+    if (!allTime) {
+      if (filtered.length >= 2 || all.length < 2) {
+        return buildWeightChartData(
+          entries: filtered,
+          granularity: WeightChartGranularity.day,
+        );
+      }
+      return buildWeightChartData(
+        entries: all,
+        granularity: chooseWeightChartGranularity(
+          first: all.first.measuredOn,
+          last: all.last.measuredOn,
+          allTime: true,
+        ),
+      );
+    }
+    final granularity = all.isEmpty
+        ? WeightChartGranularity.day
+        : chooseWeightChartGranularity(
+            first: all.first.measuredOn,
+            last: all.last.measuredOn,
+            allTime: true,
+          );
+    return buildWeightChartData(entries: all, granularity: granularity);
+  }
+
+  /// Показан ли график по всей истории из-за нехватки данных в периоде.
+  bool get weightChartUsesFullHistoryFallback {
+    if (period.value == AnalyticsPeriod.all) return false;
+    return filteredWeights.length < 2 && allWeights.length >= 2;
+  }
+
+  bool get weightChartHasEnoughData => weightChartData.measurementCount >= 2;
 
   int? get latestWeightGrams {
     final active = _activeWeights;

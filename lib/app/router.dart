@@ -17,10 +17,21 @@ import 'package:petdiary/core/features/documents/ui/document_form_screen.dart';
 import 'package:petdiary/core/features/documents/ui/document_form_view_model.dart';
 import 'package:petdiary/core/features/documents/ui/documents_screen.dart';
 import 'package:petdiary/core/features/documents/ui/documents_view_model.dart';
+import 'package:petdiary/core/features/feeding/ui/feeding_history_screen.dart';
+import 'package:petdiary/core/features/feeding/ui/feeding_history_view_model.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_screen.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
+import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/health/ui/health_form_screen.dart';
 import 'package:petdiary/core/features/health/ui/health_form_view_model.dart';
+import 'package:petdiary/core/features/health/ui/health_screen.dart';
+import 'package:petdiary/core/features/health/ui/health_view_model.dart';
+import 'package:petdiary/core/features/health/ui/medication_history_screen.dart';
+import 'package:petdiary/core/features/health/ui/medication_history_view_model.dart';
+import 'package:petdiary/core/features/health/ui/medicine_form_screen.dart';
+import 'package:petdiary/core/features/health/ui/medicine_form_view_model.dart';
+import 'package:petdiary/core/features/health/ui/medicines_screen.dart';
+import 'package:petdiary/core/features/health/ui/medicines_view_model.dart';
 import 'package:petdiary/core/features/home/ui/home_screen.dart';
 import 'package:petdiary/core/features/home/ui/home_view_model.dart';
 import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
@@ -99,6 +110,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                       viewModel: DiaryEntryFormViewModel(
                         repository: locator.get<DiaryEntryRepository>(),
                         petRepository: locator.get<PetRepository>(),
+                        medicineRepository: locator.get<MedicineRepository>(),
                         notifications: locator.get<NotificationRepository>(),
                         initialPetId: _initialPetId(locator, state.uri),
                       ),
@@ -114,6 +126,7 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                         viewModel: DiaryEntryFormViewModel(
                           repository: locator.get<DiaryEntryRepository>(),
                           petRepository: locator.get<PetRepository>(),
+                          medicineRepository: locator.get<MedicineRepository>(),
                           notifications: locator.get<NotificationRepository>(),
                           entryId: id,
                         ),
@@ -165,6 +178,16 @@ GoRouter buildRouter({required ServiceLocator locator}) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.health,
+                name: 'health',
+                builder: (context, state) =>
+                    HealthScreen(viewModel: locator.get<HealthViewModel>()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutes.analytics,
                 name: 'analytics',
                 builder: (context, state) => AnalyticsScreen(
@@ -190,6 +213,42 @@ GoRouter buildRouter({required ServiceLocator locator}) {
                       notificationViewModel: locator
                           .get<NotificationSettingsViewModel>(),
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'medicines',
+                        name: 'medicines',
+                        builder: (context, state) => MedicinesScreen(
+                          viewModel: locator.get<MedicinesViewModel>(),
+                        ),
+                        routes: [
+                          GoRoute(
+                            path: 'new',
+                            name: 'medicine-new',
+                            builder: (context, state) => MedicineFormScreen(
+                              viewModel: MedicineFormViewModel(
+                                repository: locator.get<MedicineRepository>(),
+                              ),
+                            ),
+                          ),
+                          GoRoute(
+                            path: ':id/edit',
+                            name: 'medicine-edit',
+                            builder: (context, state) {
+                              final id = AppRoutes.parseId(
+                                state.pathParameters['id'],
+                              );
+                              if (id == null) return const NotFoundScreen();
+                              return MedicineFormScreen(
+                                viewModel: MedicineFormViewModel(
+                                  repository: locator.get<MedicineRepository>(),
+                                  medicineId: id,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'about',
@@ -278,6 +337,13 @@ GoRouter buildRouter({required ServiceLocator locator}) {
         ],
       ),
       GoRoute(
+        path: AppRoutes.medicationHistory,
+        name: 'medication-history',
+        builder: (context, state) => MedicationHistoryScreen(
+          viewModel: locator.get<MedicationHistoryViewModel>(),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.healthNew,
         name: 'health-new',
         builder: (context, state) => HealthFormScreen(
@@ -340,6 +406,13 @@ GoRouter buildRouter({required ServiceLocator locator}) {
         name: 'feeding',
         builder: (context, state) =>
             FeedingScreen(viewModel: locator.get<FeedingViewModel>()),
+      ),
+      GoRoute(
+        path: AppRoutes.feedingHistory,
+        name: 'feeding-history',
+        builder: (context, state) => FeedingHistoryScreen(
+          viewModel: locator.get<FeedingHistoryViewModel>(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.feedingProcedureNew,
@@ -434,6 +507,10 @@ List<AppNavigationDestination> _destinations(BuildContext context) {
     AppNavigationDestination(
       label: l10n.navProcedures,
       icon: shadcn.LucideIcons.listChecks,
+    ),
+    AppNavigationDestination(
+      label: l10n.healthPageTitle,
+      icon: shadcn.LucideIcons.stethoscope,
     ),
     AppNavigationDestination(
       label: l10n.navAnalytics,

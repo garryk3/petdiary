@@ -42,7 +42,14 @@ void main() {
     await _settle(tester);
     expect(find.text('Дневник пока пуст'), findsOneWidget);
 
-    for (final label in ['Дневник', 'Процедуры', 'Аналитика', 'Ещё']) {
+    for (final label in ['Дневник', 'Процедуры']) {
+      await tester.tap(find.bySemanticsLabel(label).first);
+      await _settle(tester);
+    }
+    await tester.tap(find.bySemanticsLabel('Здоровье').first);
+    await _settle(tester);
+    expect(find.text('Нет питомцев'), findsOneWidget);
+    for (final label in ['Аналитика', 'Ещё']) {
       await tester.tap(find.bySemanticsLabel(label).first);
       await _settle(tester);
     }

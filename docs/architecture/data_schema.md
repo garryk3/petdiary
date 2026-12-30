@@ -1,6 +1,6 @@
-# Схема данных (Drift v5)
+# Схема данных (Drift v6)
 
-`appDatabaseSchemaVersion = 5`, `appDatabaseApplicationId = 0x50445259` (`PDRY`). БД открывается через `driftDatabase(name: 'petdiary')`; production-путь — `<applicationDocuments>/petdiary.sqlite` (`app_database_path.dart`). Timestamps — UTC ISO-8601 TEXT с микросекундами (`UtcTimestampConverter`); календарные даты — `yyyy-MM-dd` TEXT (`LocalDateConverter`).
+`appDatabaseSchemaVersion = 6`, `appDatabaseApplicationId = 0x50445259` (`PDRY`). БД открывается через `driftDatabase(name: 'petdiary')`; production-путь — `<applicationDocuments>/petdiary.sqlite` (`app_database_path.dart`). Timestamps — UTC ISO-8601 TEXT с микросекундами (`UtcTimestampConverter`); календарные даты — `yyyy-MM-dd` TEXT (`LocalDateConverter`).
 
 ## `pets`
 
@@ -36,6 +36,7 @@
 | `notes` | TEXT | default `''` |
 | `duration_minutes` | INTEGER nullable | 1…1440 (прогулки) |
 | `amount_grams` | INTEGER nullable | граммы корма (v5) |
+| `medicine_id` | INTEGER nullable | справочник `medicines` для записи вида `medication` (v6); индекс `diary_entries_medicine(medicine_id)` |
 | `occurred_at` | TEXT | UTC timestamp |
 | `created_at`, `updated_at` | TEXT | UTC timestamp |
 
@@ -64,8 +65,8 @@
 
 ## `procedure_categories` (v3, v5)
 
-`id, name, emoji` (ключ стандартной иконки Lucide: `pawPrint`, `footprints`, `utensils`, `scissors`, `pill`, `syringe`, `stethoscope`, `bath`, `gamepad2`, `graduationCap`, `heartPulse`, `bone`, `dog`, `shieldCheck`, `clipboardList`, `droplet`; старые эмодзи нормализуются), `kind` (`walk|feeding|other`, default `other` — v5), `system_key` nullable (`walk|feeding` у предустановленных категорий, null у кастомных — v5), `created_at, updated_at`.
-Предустановленные категории «Прогулка» (`🦮`) и «Кормление» (`🍖`) создаются в `onCreate` и миграции v5; удалить их нельзя (`ProcedureCategorySystemException`). Удаление пользовательской категории при наличии процедур запрещено (`ProcedureCategoryInUseException`).
+`id, name, emoji` (ключ стандартной иконки Lucide: `pawPrint`, `footprints`, `utensils`, `scissors`, `pill`, `syringe`, `stethoscope`, `bath`, `gamepad2`, `graduationCap`, `heartPulse`, `bone`, `dog`, `shieldCheck`, `clipboardList`, `droplet`; старые эмодзи нормализуются), `kind` (`walk|feeding|other`, default `other` — v5), `system_key` nullable (`walk|feeding|health` у предустановленных категорий, null у кастомных — v5/v6), `created_at, updated_at`.
+Предустановленные категории «Прогулка» (`🦮`, kind `walk`), «Кормление» (`🍖`, kind `feeding`) и «Здоровье» (`stethoscope`, kind `other`) создаются в `onCreate` и миграциях v5/v6; удалить их нельзя (`ProcedureCategorySystemException`). Удаление пользовательской категории при наличии процедур запрещено (`ProcedureCategoryInUseException`).
 
 ## `procedures` (v3)
 
@@ -98,14 +99,18 @@
 `id` INTEGER PK autoincrement, `file_name`, `mime_type`, `size_bytes`, `bytes` BLOB, `created_at` UTC.
 `AttachmentService` сохраняет выбранные фото/файлы в эту таблицу и возвращает ссылку `db:<id>`; старые файловые пути по-прежнему читаются и удаляются. Ссылки `db:<id>` используются в `pets.photo_path`, `health_records.attachment_path`, `documents.file_path`.
 
+## `medicines` (v6)
+
+Справочник лекарств (раздел «Здоровье» в настройках): `id` INTEGER PK autoincrement, `name` TEXT NOT NULL, `description` TEXT default `''`, `created_at`, `updated_at` UTC timestamps. Удаление лекарства, указанного в `diary_entries.medicine_id`, запрещено (`MedicineInUseException`).
+
 ## `documents` (v2)
 
 `id`, `pet_id` FK→`pets.id` (индекс `documents_pet_date(pet_id, document_date)`), `title`, `kind` (`passport|tests|receipt|other`), `document_date` LocalDate, `expires_on` LocalDate nullable, `file_path` nullable (`db:<id>` или legacy-путь), `notes`, `created_at`, `updated_at`.
 
 ## Правила
 
-- `onCreate`: `createAll` + `PRAGMA application_id = 0x50445259` + предустановленные категории «Прогулка»/«Кормление»; `beforeOpen`: `PRAGMA foreign_keys = ON`.
+- `onCreate`: `createAll` + `PRAGMA application_id = 0x50445259` + предустановленные категории «Прогулка»/«Кормление»/«Здоровье»; `beforeOpen`: `PRAGMA foreign_keys = ON`.
 - Удаление питомца удаляет его записи дневника, ветпаспорт, вес, кормление и документы в одной транзакции; привязанные процедуры остаются в справочнике (pet_id обнуляется).
-- Миграция v1→v2 (`onUpgrade` from < 2): новые колонки `pets` и таблицы `health_records`, `weight_entries`, `feeding_plans`, `documents`. Миграция v2→v3 (`from < 3`): удаляет старую таблицу `reminders`, создаёт `procedure_categories`, `procedures`, `procedure_occurrences` с индексами. Миграция v3→v4: добавляет в `pets` колонки `height_cm`, `chest_cm`, `neck_cm`, `back_length_cm`. Миграция v4→v5 (`from < 5`): создаёт `attachments`, добавляет `procedure_categories.kind/system_key`, `procedures.show_on_home`, `procedure_occurrences.duration_minutes/amount_grams`, `diary_entries.amount_grams`, `feeding_plans.meals_per_day/portion_grams_json`, проставляет `kind = other` существующим категориям и создаёт системные категории; при миграции с ранних версий колонки добавляются только если их ещё нет (`_addColumnIfMissing`). Дампы: `drift_schemas/drift_schema_v1.json`…`v5.json`.
+- Миграция v1→v2 (`onUpgrade` from < 2): новые колонки `pets` и таблицы `health_records`, `weight_entries`, `feeding_plans`, `documents`. Миграция v2→v3 (`from < 3`): удаляет старую таблицу `reminders`, создаёт `procedure_categories`, `procedures`, `procedure_occurrences` с индексами. Миграция v3→v4: добавляет в `pets` колонки `height_cm`, `chest_cm`, `neck_cm`, `back_length_cm`. Миграция v4→v5 (`from < 5`): создаёт `attachments`, добавляет `procedure_categories.kind/system_key`, `procedures.show_on_home`, `procedure_occurrences.duration_minutes/amount_grams`, `diary_entries.amount_grams`, `feeding_plans.meals_per_day/portion_grams_json`, проставляет `kind = other` существующим категориям и создаёт системные категории; при миграции с ранних версий колонки добавляются только если их ещё нет (`_addColumnIfMissing`). Миграция v5→v6 (`from < 6`): создаёт таблицу `medicines`, добавляет `diary_entries.medicine_id` (если колонки ещё нет) с индексом `diary_entries_medicine` и создаёт системную категорию «Здоровье». Дампы: `drift_schemas/drift_schema_v1.json`…`v6.json`.
 - Backup валидирует `PRAGMA application_id`, `user_version` (1…installed), `integrity_check = ok`, `foreign_key_check` пуст. Вложения в `attachments` входят в SQLite-снимок и переносятся вместе с БД.
 - После изменения схемы: `dart run build_runner build`, `dart run drift_dev schema generate drift_schemas test/generated_migrations`, поднять `schemaVersion` и добавить миграцию.

@@ -18,12 +18,14 @@ final class ProcedureCategory {
   final String iconKey;
   final ProcedureCategoryKind kind;
 
-  /// Ключ предустановленной категории: `walk | feeding`; null у кастомных.
+  /// Ключ предустановленной категории: `walk | feeding | health`; null у кастомных.
   final String? systemKey;
   final DateTime createdAt;
   final DateTime updatedAt;
 
   bool get isSystem => systemKey != null;
+
+  bool get isHealth => systemKey == 'health';
 
   ProcedureCategory copyWith({
     String? name,

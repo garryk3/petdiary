@@ -2,6 +2,8 @@ import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
+import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/analytics/domain/weight_chart_buckets.dart';
 import 'package:petdiary/core/features/analytics/ui/analytics_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
 import 'package:petdiary/core/presentation/labels.dart';
@@ -91,6 +93,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               : l10n.feedingGramsValue(formatDecimal(vm.avgFoodPerDay!));
           final avgFeedings = formatDecimal(vm.avgFeedingsPerDay);
           final weights = vm.filteredWeights;
+          final chartData = vm.weightChartData;
           final latest = vm.latestWeightGrams;
           final target = vm.targetWeightGrams;
           final statusText = switch (vm.weightGoalStatus) {
@@ -125,24 +128,30 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           final nearestProcedure = vm.nearestProcedure;
           final formatter = const DateFormatter();
           final chartPoints = <AppChartPoint>[
-            for (final entry in weights)
+            for (final point in chartData.points)
               AppChartPoint(
                 x: DateTime(
-                  entry.measuredOn.year,
-                  entry.measuredOn.month,
-                  entry.measuredOn.day,
+                  point.bucketStart.year,
+                  point.bucketStart.month,
+                  point.bucketStart.day,
                 ),
-                y: entry.weightGrams / 1000,
-                label:
-                    '${entry.measuredOn.day.toString().padLeft(2, '0')}.'
-                    '${entry.measuredOn.month.toString().padLeft(2, '0')}',
+                y: point.entry.weightGrams / 1000,
+                label: _weightPointLabel(
+                  point.bucketStart,
+                  chartData.granularity,
+                ),
                 valueText: l10n.weightKgValue(
-                  (entry.weightGrams / 1000).toStringAsFixed(1),
+                  (point.entry.weightGrams / 1000).toStringAsFixed(1),
                 ),
               ),
           ];
-          final summary = l10n.weightChartSummary(
-            weights.length,
+          final granularityLabel = _weightGranularityLabel(
+            l10n,
+            chartData.granularity,
+          );
+          final summary = l10n.weightChartSummaryGranularity(
+            granularityLabel,
+            chartData.measurementCount,
             latest == null
                 ? noData
                 : l10n.weightKgValue(formatKgFromGrams(latest)),
@@ -321,9 +330,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    if (weights.length >= 2)
+                    if (vm.weightChartHasEnoughData)
                       AppChartFrame(
                         title: l10n.weightChartTitle,
+                        subtitle: granularityLabel,
                         accessibleSummary: summary,
                         height: 200,
                         child: AppLineChart(
@@ -340,6 +350,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       )
                     else
                       AppCard(child: AppText(l10n.weightChartNeedTwo)),
+                    if (vm.weightChartHasEnoughData &&
+                        vm.weightChartUsesFullHistoryFallback) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      AppText(
+                        l10n.weightChartFallbackAllHistory,
+                        style: AppTheme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -414,5 +432,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         },
       ),
     );
+  }
+
+  static String _weightGranularityLabel(
+    AppLocalizations l10n,
+    WeightChartGranularity granularity,
+  ) => switch (granularity) {
+    WeightChartGranularity.day => l10n.weightChartGranularityDay,
+    WeightChartGranularity.month => l10n.weightChartGranularityMonth,
+    WeightChartGranularity.year => l10n.weightChartGranularityYear,
+  };
+
+  static String _weightPointLabel(
+    LocalDate bucketStart,
+    WeightChartGranularity granularity,
+  ) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return switch (granularity) {
+      WeightChartGranularity.day =>
+        '${two(bucketStart.day)}.${two(bucketStart.month)}',
+      WeightChartGranularity.month =>
+        '${two(bucketStart.month)}.${bucketStart.year}',
+      WeightChartGranularity.year => '${bucketStart.year}',
+    };
   }
 }

@@ -170,6 +170,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryFilterPet => 'Питомец';
 
   @override
+  String get diarySearchLabel => 'Поиск';
+
+  @override
+  String get diarySearchHint => 'Заголовок или заметка';
+
+  @override
+  String get diarySearchClear => 'Очистить поиск';
+
+  @override
+  String get diaryKindFilterLabel => 'Вид записи';
+
+  @override
+  String get diaryKindFilterAll => 'Все виды';
+
+  @override
+  String get periodDateFrom => 'С';
+
+  @override
+  String get periodDateTo => 'По';
+
+  @override
+  String get diaryFiltersReset => 'Сбросить';
+
+  @override
+  String get diaryNothingFoundTitle => 'Ничего не найдено';
+
+  @override
+  String get diaryNothingFoundMessage => 'Измените фильтры или сбросьте их.';
+
+  @override
+  String get diaryFiltersResetAction => 'Сбросить фильтры';
+
+  @override
   String get diaryKindLabel => 'Тип записи';
 
   @override
@@ -195,6 +228,83 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get diaryPetLabel => 'Питомец';
+
+  @override
+  String get diaryMedicineLabel => 'Лекарство';
+
+  @override
+  String get diaryMedicineNone => 'Без лекарства';
+
+  @override
+  String get diaryMedicineEmptyHint => 'Справочник лекарств пуст.';
+
+  @override
+  String get diaryMedicineAdd => 'Добавить лекарство';
+
+  @override
+  String get medicinesTitle => 'Лекарства';
+
+  @override
+  String get medicinesAdd => 'Новое лекарство';
+
+  @override
+  String get medicinesEmptyTitle => 'Лекарств нет';
+
+  @override
+  String get medicinesEmptyMessage =>
+      'Добавьте лекарства, чтобы выбирать их в записях дневника.';
+
+  @override
+  String get medicinesSettingsSubtitle => 'Название и описание';
+
+  @override
+  String get medicineFormNewTitle => 'Новое лекарство';
+
+  @override
+  String get medicineFormEditTitle => 'Лекарство';
+
+  @override
+  String get medicineNameLabel => 'Название';
+
+  @override
+  String get medicineNameHint => 'Например, Антигельминтик';
+
+  @override
+  String get medicineNameRequired => 'Укажите название';
+
+  @override
+  String get medicineDescriptionLabel => 'Описание';
+
+  @override
+  String get medicineDescriptionHint => 'Дозировка, как принимать, заметки';
+
+  @override
+  String get medicineSaved => 'Лекарство сохранено';
+
+  @override
+  String get medicineDeleted => 'Лекарство удалено';
+
+  @override
+  String get medicineSaveFailed => 'Не удалось сохранить лекарство';
+
+  @override
+  String get medicineDeleteConfirmTitle => 'Удалить лекарство?';
+
+  @override
+  String medicineDeleteConfirmMessage(String name) {
+    return 'Удалить «$name» из справочника?';
+  }
+
+  @override
+  String get medicineDeleteConfirm => 'Удалить';
+
+  @override
+  String get medicineInUseTitle => 'Нельзя удалить';
+
+  @override
+  String medicineInUse(int count) {
+    return 'Лекарство используется в записях дневника ($count) и не может быть удалено.';
+  }
 
   @override
   String get diarySaveFailed => 'Не удалось сохранить запись';
@@ -584,7 +694,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aboutFeatures =>
-      'Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, калькулятор нормы корма, документы, статистика, резервные копии и проверка обновлений.';
+      'Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, план кормления, документы, статистика, здоровье и лекарства, резервные копии и проверка обновлений.';
 
   @override
   String get aboutDisclaimerTitle => 'Важно';
@@ -600,6 +710,92 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDisplaySection => 'Отображение';
 
   @override
+  String get settingsHealthSection => 'Здоровье';
+
+  @override
+  String get healthPageTitle => 'Здоровье';
+
+  @override
+  String get healthNoPetTitle => 'Нет активного питомца';
+
+  @override
+  String get healthNoPetMessage =>
+      'Добавьте питомца, чтобы вести раздел здоровья.';
+
+  @override
+  String get healthUpcomingSection => 'Ближайшие процедуры здоровья';
+
+  @override
+  String get healthUpcomingEmpty => 'На ближайшее время процедур здоровья нет';
+
+  @override
+  String get healthMedicinesSection => 'Лекарства';
+
+  @override
+  String get healthAddMedicine => 'Добавить лекарство';
+
+  @override
+  String get healthMedicationsEmpty => 'Записей о приёме лекарств пока нет';
+
+  @override
+  String get healthMedicationHistoryOpen => 'Вся история';
+
+  @override
+  String get healthPassportSection => 'Прививки и ветпаспорт';
+
+  @override
+  String get healthPassportEmpty => 'Записей ветпаспорта пока нет';
+
+  @override
+  String get healthPassportAdd => 'Добавить запись';
+
+  @override
+  String get healthAllergiesSection => 'Аллергии и хронические болезни';
+
+  @override
+  String get healthAllergiesEmpty => 'Не указано';
+
+  @override
+  String get healthOpenPassport => 'Открыть паспорт питомца';
+
+  @override
+  String get healthSymptomsSection => 'Симптомы и визиты к врачу';
+
+  @override
+  String get healthSymptomsEmpty => 'Записей о симптомах и визитах нет';
+
+  @override
+  String get medicationHistoryTitle => 'История лекарств';
+
+  @override
+  String get medicationHistoryAll => 'Всё время';
+
+  @override
+  String get medicationHistoryPeriod => 'Период';
+
+  @override
+  String get medicationHistoryFrom => 'С';
+
+  @override
+  String get medicationHistoryTo => 'По';
+
+  @override
+  String get medicationHistoryDatePlaceholder => 'Выберите дату';
+
+  @override
+  String get medicationHistoryEmpty => 'Записей о приёме лекарств пока нет';
+
+  @override
+  String get medicationHistoryEmptyPeriod => 'За выбранный период записей нет';
+
+  @override
+  String get medicationHistoryEmptyMessage =>
+      'Записи о приёме лекарств появляются из дневника (вид «Лекарство»).';
+
+  @override
+  String get medicationHistoryLoadMore => 'Показать ещё';
+
+  @override
   String get settingsThemeLabel => 'Тема';
 
   @override
@@ -610,6 +806,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsThemeDark => 'Тёмная';
+
+  @override
+  String get settingsSkipSplashLabel => 'Пропускать видеозаставку';
 
   @override
   String get settingsNotificationsSection => 'Уведомления';
@@ -1119,9 +1318,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weightChartTitle => 'Динамика веса';
 
   @override
-  String weightChartSummary(int count, String last) {
-    return 'График веса: $count измерений, последнее $last';
+  String weightChartSummaryGranularity(
+    String granularity,
+    int count,
+    String last,
+  ) {
+    return 'График веса ($granularity): $count измерений, последнее $last';
   }
+
+  @override
+  String get weightChartGranularityDay => 'по дням';
+
+  @override
+  String get weightChartGranularityMonth => 'по месяцам';
+
+  @override
+  String get weightChartGranularityYear => 'по годам';
+
+  @override
+  String get weightChartFallbackAllHistory =>
+      'За выбранный период мало взвешиваний — показана вся история';
 
   @override
   String get weightLatestLabel => 'Текущий вес';
@@ -1188,10 +1404,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingTitle => 'Кормление';
 
   @override
-  String get feedingDisclaimer =>
-      'Норма рассчитана по упрощённой формуле (RER × коэффициент) и является ориентиром. Уточняйте норму у ветеринара и на упаковке корма.';
-
-  @override
   String get feedingPlanSection => 'План кормления';
 
   @override
@@ -1210,46 +1422,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingKindMixed => 'Смешанный';
 
   @override
-  String get feedingActivityLabel => 'Активность';
-
-  @override
-  String get feedingActivityLow => 'Низкая';
-
-  @override
-  String get feedingActivityNormal => 'Обычная';
-
-  @override
-  String get feedingActivityHigh => 'Высокая';
-
-  @override
   String get feedingBrandLabel => 'Бренд / корм';
 
   @override
   String get feedingBrandHint => 'Название корма';
 
   @override
-  String get feedingCaloriesLabel => 'Калорийность, ккал/100 г';
-
-  @override
-  String get feedingCaloriesHint => 'С упаковки';
-
-  @override
-  String get feedingCaloriesInvalid => 'Введите число больше 0';
-
-  @override
-  String get feedingPackageLabel => 'Вес упаковки, кг';
-
-  @override
-  String get feedingPackageHint => 'Необязательно';
-
-  @override
-  String get feedingPackageInvalid => 'Введите вес числом';
-
-  @override
   String get feedingManualNormLabel => 'Ручная норма, г/день';
 
   @override
-  String get feedingManualNormHint => 'Переопределяет расчёт';
+  String get feedingManualNormHint => 'Сколько корма давать в день';
 
   @override
   String get feedingManualNormInvalid => 'Введите число больше 0';
@@ -1276,28 +1458,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingDelete => 'Удалить план';
 
   @override
-  String get feedingNormSection => 'Норма корма';
-
-  @override
   String feedingNormGrams(String value) {
     return '$value г/день';
   }
-
-  @override
-  String feedingNormKcal(String value) {
-    return '$value ккал/день';
-  }
-
-  @override
-  String get feedingNormManual => 'Используется ручная норма';
-
-  @override
-  String get feedingNormNoCalories =>
-      'Укажите калорийность корма, чтобы получить норму в граммах';
-
-  @override
-  String get feedingNoWeight =>
-      'Укажите вес питомца в профиле или добавьте взвешивание';
 
   @override
   String get feedingHistorySection => 'Последние кормления';
@@ -1456,12 +1619,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String homeDocumentsCount(int count) {
     return 'Документов: $count';
   }
-
-  @override
-  String get feedingNormGramsLabel => 'Норма в граммах';
-
-  @override
-  String get feedingNormKcalLabel => 'Калорийность рациона';
 
   @override
   String get timePickerPlaceholder => 'Выберите время';
@@ -1641,6 +1798,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get proceduresTodayEmpty => 'На сегодня процедур нет';
+
+  @override
+  String get missedProceduresSection => 'Пропущенные процедуры';
+
+  @override
+  String get missedProceduresLoadMore => 'Показать ещё';
 
   @override
   String notificationsProcedureCreated(String title) {
@@ -1900,26 +2063,77 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingTotalPortionUnknown => 'Всего в день: —';
 
   @override
-  String get feedingHistoryDateLabel => 'Дата';
-
-  @override
-  String get feedingHistoryAllDates => 'Все даты';
-
-  @override
-  String feedingGramsForDay(Object grams) {
-    return 'За день: $grams г';
-  }
-
-  @override
   String feedingGramsAllTime(Object grams) {
     return 'За всё время: $grams г';
   }
 
   @override
-  String get feedingHistoryEmptyDay => 'За выбранный день кормлений нет';
+  String get feedingLoadMore => 'Показать ещё';
 
   @override
-  String get feedingLoadMore => 'Показать ещё';
+  String get feedingStatsAvgPerDay => 'В среднем в день';
+
+  @override
+  String get feedingStatsTrendLabel => 'Тенденция';
+
+  @override
+  String feedingStatsTrendUp(String percent) {
+    return '↑ +$percent%';
+  }
+
+  @override
+  String feedingStatsTrendDown(String percent) {
+    return '↓ −$percent%';
+  }
+
+  @override
+  String get feedingStatsTrendFlat => '→ 0%';
+
+  @override
+  String get feedingStatsNoData =>
+      'За последние 3 месяца записей о кормлении нет';
+
+  @override
+  String get feedingHistoryOpen => 'Вся история';
+
+  @override
+  String get feedingHistoryTitle => 'История кормлений';
+
+  @override
+  String get feedingHistoryPeriodAll => 'Всё время';
+
+  @override
+  String get feedingHistoryPeriodWeek => '7 дней';
+
+  @override
+  String get feedingHistoryPeriodMonth => '30 дней';
+
+  @override
+  String get feedingHistoryPeriodQuarter => '3 месяца';
+
+  @override
+  String get feedingHistoryPeriodCustom => 'Период';
+
+  @override
+  String get feedingHistoryPeriodFrom => 'С';
+
+  @override
+  String get feedingHistoryPeriodTo => 'По';
+
+  @override
+  String get feedingHistoryDatePlaceholder => 'Выберите дату';
+
+  @override
+  String get feedingHistoryEmptyPeriod => 'За выбранный период кормлений нет';
+
+  @override
+  String get feedingHistoryEmptyMessage =>
+      'Записи о кормлении появляются из дневника и завершённых процедур кормления.';
+
+  @override
+  String feedingGramsPeriod(String grams) {
+    return 'За период: $grams г';
+  }
 
   @override
   String get procedureShowOnHomeLabel => 'Показывать на главной';

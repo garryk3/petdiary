@@ -5,6 +5,7 @@ import 'package:petdiary/core/database/daos/diary_dao.dart';
 import 'package:petdiary/core/database/daos/documents_dao.dart';
 import 'package:petdiary/core/database/daos/feeding_dao.dart';
 import 'package:petdiary/core/database/daos/health_dao.dart';
+import 'package:petdiary/core/database/daos/medicines_dao.dart';
 import 'package:petdiary/core/database/daos/notifications_dao.dart';
 import 'package:petdiary/core/database/daos/pets_dao.dart';
 import 'package:petdiary/core/database/daos/procedure_categories_dao.dart';
@@ -22,10 +23,16 @@ import 'package:petdiary/core/features/documents/domain/document_repository.dart
 import 'package:petdiary/core/features/documents/ui/documents_view_model.dart';
 import 'package:petdiary/core/features/feeding/data/feeding_repository_impl.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
+import 'package:petdiary/core/features/feeding/ui/feeding_history_view_model.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
 import 'package:petdiary/core/features/health/data/health_record_repository_impl.dart';
+import 'package:petdiary/core/features/health/data/medicine_repository_impl.dart';
 import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
+import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/health/logic/health_reminder_scheduler.dart';
+import 'package:petdiary/core/features/health/ui/health_view_model.dart';
+import 'package:petdiary/core/features/health/ui/medication_history_view_model.dart';
+import 'package:petdiary/core/features/health/ui/medicines_view_model.dart';
 import 'package:petdiary/core/features/home/ui/home_view_model.dart';
 import 'package:petdiary/core/features/notifications/data/notification_repository_impl.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
@@ -63,6 +70,7 @@ Future<ServiceLocator> registerCoreServices(
   locator.register<SettingsDao>(db.settingsDao);
   locator.register<AttachmentsDao>(db.attachmentsDao);
   locator.register<HealthDao>(db.healthDao);
+  locator.register<MedicinesDao>(db.medicinesDao);
   locator.register<WeightDao>(db.weightDao);
   locator.register<FeedingDao>(db.feedingDao);
   locator.register<DocumentsDao>(db.documentsDao);
@@ -112,6 +120,13 @@ Future<ServiceLocator> registerCoreServices(
   );
   locator.register<HealthRecordRepository>(
     HealthRecordRepositoryImpl(dao: db.healthDao, db: db),
+  );
+  locator.register<MedicineRepository>(
+    MedicineRepositoryImpl(
+      medicines: db.medicinesDao,
+      diary: db.diaryDao,
+      db: db,
+    ),
   );
   locator.register<WeightRepository>(
     WeightRepositoryImpl(dao: db.weightDao, db: db),
@@ -187,6 +202,7 @@ Future<ServiceLocator> registerCoreServices(
     () => DiaryViewModel(
       repository: locator.get<DiaryEntryRepository>(),
       petRepository: locator.get<PetRepository>(),
+      medicineRepository: locator.get<MedicineRepository>(),
     ),
   );
   locator.registerFactory<PetsViewModel>(
@@ -206,7 +222,12 @@ Future<ServiceLocator> registerCoreServices(
   locator.registerFactory<FeedingViewModel>(
     () => FeedingViewModel(
       feedingRepository: locator.get<FeedingRepository>(),
-      weightRepository: locator.get<WeightRepository>(),
+      diaryRepository: locator.get<DiaryEntryRepository>(),
+      activePet: locator.get<ActivePetController>(),
+    ),
+  );
+  locator.registerFactory<FeedingHistoryViewModel>(
+    () => FeedingHistoryViewModel(
       diaryRepository: locator.get<DiaryEntryRepository>(),
       activePet: locator.get<ActivePetController>(),
     ),
@@ -216,6 +237,27 @@ Future<ServiceLocator> registerCoreServices(
       repository: locator.get<DocumentRepository>(),
       petRepository: locator.get<PetRepository>(),
       attachments: locator.get<AttachmentGateway>(),
+    ),
+  );
+  locator.registerFactory<MedicinesViewModel>(
+    () => MedicinesViewModel(repository: locator.get<MedicineRepository>()),
+  );
+  locator.registerFactory<HealthViewModel>(
+    () => HealthViewModel(
+      occurrenceRepository: locator.get<ProcedureOccurrenceRepository>(),
+      procedureRepository: locator.get<ProcedureRepository>(),
+      categoryRepository: locator.get<ProcedureCategoryRepository>(),
+      healthRepository: locator.get<HealthRecordRepository>(),
+      diaryRepository: locator.get<DiaryEntryRepository>(),
+      medicineRepository: locator.get<MedicineRepository>(),
+      activePet: locator.get<ActivePetController>(),
+    ),
+  );
+  locator.registerFactory<MedicationHistoryViewModel>(
+    () => MedicationHistoryViewModel(
+      diaryRepository: locator.get<DiaryEntryRepository>(),
+      medicineRepository: locator.get<MedicineRepository>(),
+      activePet: locator.get<ActivePetController>(),
     ),
   );
 

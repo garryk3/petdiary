@@ -36,7 +36,9 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
   final Signal<AppThemePreference> _themePreference = signal(
     AppThemePreference.system,
   );
+  final Signal<bool?> _skipSplashPreference = signal(null);
   StreamSubscription<AppThemePreference>? _themeSubscription;
+  StreamSubscription<bool>? _splashSubscription;
   late final SystemNotificationService _notifications = widget.locator
       .get<SystemNotificationService>();
 
@@ -44,13 +46,15 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _themeSubscription = widget.locator
-        .get<DisplaySettingsRepository>()
-        .watchThemePreference()
-        .listen(
-          (preference) => _themePreference.value = preference,
-          onError: (Object _) {},
-        );
+    final display = widget.locator.get<DisplaySettingsRepository>();
+    _themeSubscription = display.watchThemePreference().listen(
+      (preference) => _themePreference.value = preference,
+      onError: (Object _) {},
+    );
+    _splashSubscription = display.watchSkipSplashVideo().listen(
+      (skip) => _skipSplashPreference.value = skip,
+      onError: (Object _) => _skipSplashPreference.value = false,
+    );
     unawaited(_initNotifications());
   }
 
@@ -131,6 +135,7 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_themeSubscription?.cancel());
+    unawaited(_splashSubscription?.cancel());
     _notifications.onNotificationTapped = null;
     super.dispose();
   }
@@ -154,8 +159,12 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
           ],
           locale: const Locale('ru'),
           supportedLocales: const [Locale('ru')],
-          builder: (context, child) =>
-              SplashVideoOverlay(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) => SignalBuilder(
+            builder: (context) => SplashVideoOverlay(
+              skip: _skipSplashPreference.value,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         ),
       ),
     );

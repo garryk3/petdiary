@@ -278,15 +278,20 @@ void main() {
 
       final upcoming = vm.upcomingItems;
       expect(upcoming.map((item) => item.procedure.title), [
-        'Груминг A',
+        'Груминг завтра',
         'Груминг завтра',
         'Груминг завтра',
       ]);
       expect(upcoming.map((item) => item.occurrence.scheduledAt.toLocal()), [
-        DateTime(2026, 12, 30, 14),
         DateTime(2026, 12, 31, 16),
         DateTime(2027, 1, 1, 16),
+        DateTime(2027, 1, 2, 16),
       ]);
+      expect(
+        upcoming.any((item) => item.procedure.title == 'Груминг A'),
+        isFalse,
+        reason: 'сегодняшняя процедура не должна попадать в «Ближайшие»',
+      );
       expect(
         upcoming.every(
           (item) => item.category.kind == ProcedureCategoryKind.other,
@@ -391,6 +396,148 @@ void main() {
         isTrue,
       );
       expect(vm.upcomingItems, hasLength(3));
+
+      // Повторный init после dispose снова загружает данные (не застревает в
+      // скелетоне при пересоздании блока).
+      vm.dispose();
+      vm.init();
+      await _waitFor(() => !vm.loading.value && vm.items.isNotEmpty);
+      expect(vm.items.map((item) => item.procedure.title), ['Груминг B']);
     },
   );
+
+  test('пропущенные процедуры: просроченные planned активного питомца, действия и пагинация', () async {
+    final petA = await petRepository.create(
+      name: 'Рекс',
+      breed: '',
+      weightGrams: 12000,
+      notes: '',
+      emoji: '🐶',
+    );
+    final petB = await petRepository.create(
+      name: 'Бим',
+      breed: '',
+      weightGrams: 8000,
+      notes: '',
+      emoji: '🐕',
+    );
+    final categories = await categoryRepository.getAll();
+    final walkCategory = categories.firstWhere(
+      (category) => category.systemKey == 'walk',
+    );
+    final customCategoryId = await categoryRepository.create(
+      name: 'Груминг',
+      iconKey: 'scissors',
+    );
+    Future<int> addProcedure({
+      required int categoryId,
+      required int petId,
+      required String title,
+      bool active = true,
+    }) => procedureRepository.create(
+      ProcedureDraft(
+        categoryId: categoryId,
+        petId: petId,
+        title: title,
+        scheduleType: ProcedureScheduleType.daily,
+        times: const [ClockTime(10, 0)],
+        startDate: const LocalDate(2026, 12, 30),
+        active: active,
+      ),
+    );
+    final groomId = await addProcedure(
+      categoryId: customCategoryId,
+      petId: petA,
+      title: 'Груминг A',
+    );
+    final walkId = await addProcedure(
+      categoryId: walkCategory.id,
+      petId: petA,
+      title: 'Прогулка',
+    );
+    final inactiveId = await addProcedure(
+      categoryId: customCategoryId,
+      petId: petA,
+      title: 'Неактивная',
+      active: false,
+    );
+    final otherPetId = await addProcedure(
+      categoryId: customCategoryId,
+      petId: petB,
+      title: 'Чужой',
+    );
+    Future<void> addOccurrence(int procedureId, LocalDate date, int hour) =>
+        occurrenceRepository.insertIfAbsent(
+          procedureId: procedureId,
+          scheduledAt: DateTime(date.year, date.month, date.day, hour).toUtc(),
+          dueDate: date,
+          slotIndex: 0,
+        );
+
+    await addOccurrence(groomId, const LocalDate(2026, 12, 29), 10);
+    await addOccurrence(walkId, const LocalDate(2026, 12, 29), 8);
+    await addOccurrence(groomId, const LocalDate(2026, 12, 28), 10);
+    await addOccurrence(groomId, const LocalDate(2026, 12, 30), 9);
+    await addOccurrence(inactiveId, const LocalDate(2026, 12, 29), 11);
+    await addOccurrence(otherPetId, const LocalDate(2026, 12, 29), 12);
+    // Выполненное вхождение не попадает в пропущенные.
+    await addOccurrence(groomId, const LocalDate(2026, 12, 29), 13);
+    final doneOccurrence = (await occurrenceRepository.forProcedure(groomId))
+        .firstWhere(
+          (occ) =>
+              occ.dueDate == const LocalDate(2026, 12, 29) &&
+              occ.scheduledAt.toLocal().hour == 13,
+        );
+    await occurrenceRepository.markStatus(
+      doneOccurrence.id,
+      ProcedureOccurrenceStatus.done,
+    );
+
+    vm.init();
+    await _waitFor(
+      () =>
+          !vm.loading.value &&
+          vm.activePetId == petA &&
+          vm.procedures.value.length == 4 &&
+          vm.occurrences.value.length == 1 &&
+          vm.overdueOccurrences.value.length == 5,
+    );
+
+    final missed = vm.missedItems;
+    expect(missed.map((item) => item.procedure.title), [
+      'Груминг A',
+      'Прогулка',
+      'Груминг A',
+    ]);
+    expect(missed.map((item) => item.occurrence.scheduledAt.toLocal()), [
+      DateTime(2026, 12, 29, 10),
+      DateTime(2026, 12, 29, 8),
+      DateTime(2026, 12, 28, 10),
+    ]);
+    expect(vm.visibleMissedItems, hasLength(3));
+    expect(vm.hasMoreMissed, isFalse);
+
+    await vm.markSkipped(missed.first, notificationBody: 'Пора');
+    await _waitFor(() => vm.missedItems.length == 2);
+
+    final walkItem = vm.missedItems.firstWhere(
+      (item) => item.procedure.title == 'Прогулка',
+    );
+    await vm.markDone(walkItem, durationMinutes: 25, notificationBody: 'Пора');
+    await _waitFor(() => vm.missedItems.length == 1);
+    final entries = await diaryRepository.watchAll().first;
+    expect(entries, hasLength(1));
+    expect(entries.single.kind, DiaryEntryKind.walk);
+    expect(entries.single.durationMinutes, 25);
+
+    for (final hour in [11, 12, 14, 15, 16]) {
+      await addOccurrence(groomId, const LocalDate(2026, 12, 29), hour);
+    }
+    await _waitFor(() => vm.missedItems.length == 6);
+    expect(vm.visibleMissedItems, hasLength(5));
+    expect(vm.hasMoreMissed, isTrue);
+    vm.loadMoreMissed();
+    expect(vm.visibleMissedItems, hasLength(6));
+    expect(vm.hasMoreMissed, isFalse);
+  });
 }

@@ -110,27 +110,52 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
             ),
             AppSection(
+              header: l10n.settingsHealthSection,
+              child: AppCard(
+                padding: EdgeInsets.zero,
+                child: AppListTile(
+                  title: l10n.medicinesTitle,
+                  subtitle: l10n.medicinesSettingsSubtitle,
+                  leading: const AppIcon(shadcn.LucideIcons.pill),
+                  trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                  onTap: () => context.push(AppRoutes.medicines),
+                ),
+              ),
+            ),
+            AppSection(
               header: l10n.settingsDisplaySection,
               child: AppCard(
-                child: AppSelect<AppThemePreference>(
-                  label: l10n.settingsThemeLabel,
-                  value: _viewModel.themePreference.value,
-                  items: [
-                    AppSelectItem<AppThemePreference>(
-                      value: AppThemePreference.system,
-                      label: l10n.settingsThemeSystem,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppSelect<AppThemePreference>(
+                      label: l10n.settingsThemeLabel,
+                      value: _viewModel.themePreference.value,
+                      items: [
+                        AppSelectItem<AppThemePreference>(
+                          value: AppThemePreference.system,
+                          label: l10n.settingsThemeSystem,
+                        ),
+                        AppSelectItem<AppThemePreference>(
+                          value: AppThemePreference.light,
+                          label: l10n.settingsThemeLight,
+                        ),
+                        AppSelectItem<AppThemePreference>(
+                          value: AppThemePreference.dark,
+                          label: l10n.settingsThemeDark,
+                        ),
+                      ],
+                      onChanged: (value) =>
+                          unawaited(_viewModel.setThemePreference(value)),
                     ),
-                    AppSelectItem<AppThemePreference>(
-                      value: AppThemePreference.light,
-                      label: l10n.settingsThemeLight,
-                    ),
-                    AppSelectItem<AppThemePreference>(
-                      value: AppThemePreference.dark,
-                      label: l10n.settingsThemeDark,
+                    const SizedBox(height: AppSpacing.sm),
+                    AppSwitch(
+                      label: l10n.settingsSkipSplashLabel,
+                      value: _viewModel.skipSplashVideo.value,
+                      onChanged: (value) =>
+                          unawaited(_viewModel.setSkipSplashVideo(value)),
                     ),
                   ],
-                  onChanged: (value) =>
-                      unawaited(_viewModel.setThemePreference(value)),
                 ),
               ),
             ),

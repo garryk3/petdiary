@@ -213,6 +213,50 @@
   "@diaryFilterPet": {
     "description": "diaryFilterPet"
   },
+  "diarySearchLabel": "Поиск",
+  "@diarySearchLabel": {
+    "description": "diarySearchLabel"
+  },
+  "diarySearchHint": "Заголовок или заметка",
+  "@diarySearchHint": {
+    "description": "diarySearchHint"
+  },
+  "diarySearchClear": "Очистить поиск",
+  "@diarySearchClear": {
+    "description": "diarySearchClear"
+  },
+  "diaryKindFilterLabel": "Вид записи",
+  "@diaryKindFilterLabel": {
+    "description": "diaryKindFilterLabel"
+  },
+  "diaryKindFilterAll": "Все виды",
+  "@diaryKindFilterAll": {
+    "description": "diaryKindFilterAll"
+  },
+  "periodDateFrom": "С",
+  "@periodDateFrom": {
+    "description": "periodDateFrom"
+  },
+  "periodDateTo": "По",
+  "@periodDateTo": {
+    "description": "periodDateTo"
+  },
+  "diaryFiltersReset": "Сбросить",
+  "@diaryFiltersReset": {
+    "description": "diaryFiltersReset"
+  },
+  "diaryNothingFoundTitle": "Ничего не найдено",
+  "@diaryNothingFoundTitle": {
+    "description": "diaryNothingFoundTitle"
+  },
+  "diaryNothingFoundMessage": "Измените фильтры или сбросьте их.",
+  "@diaryNothingFoundMessage": {
+    "description": "diaryNothingFoundMessage"
+  },
+  "diaryFiltersResetAction": "Сбросить фильтры",
+  "@diaryFiltersResetAction": {
+    "description": "diaryFiltersResetAction"
+  },
   "diaryKindLabel": "Тип записи",
   "@diaryKindLabel": {
     "description": "diaryKindLabel"
@@ -248,6 +292,112 @@
   "diaryPetLabel": "Питомец",
   "@diaryPetLabel": {
     "description": "diaryPetLabel"
+  },
+  "diaryMedicineLabel": "Лекарство",
+  "@diaryMedicineLabel": {
+    "description": "diaryMedicineLabel"
+  },
+  "diaryMedicineNone": "Без лекарства",
+  "@diaryMedicineNone": {
+    "description": "diaryMedicineNone"
+  },
+  "diaryMedicineEmptyHint": "Справочник лекарств пуст.",
+  "@diaryMedicineEmptyHint": {
+    "description": "diaryMedicineEmptyHint"
+  },
+  "diaryMedicineAdd": "Добавить лекарство",
+  "@diaryMedicineAdd": {
+    "description": "diaryMedicineAdd"
+  },
+  "medicinesTitle": "Лекарства",
+  "@medicinesTitle": {
+    "description": "medicinesTitle"
+  },
+  "medicinesAdd": "Новое лекарство",
+  "@medicinesAdd": {
+    "description": "medicinesAdd"
+  },
+  "medicinesEmptyTitle": "Лекарств нет",
+  "@medicinesEmptyTitle": {
+    "description": "medicinesEmptyTitle"
+  },
+  "medicinesEmptyMessage": "Добавьте лекарства, чтобы выбирать их в записях дневника.",
+  "@medicinesEmptyMessage": {
+    "description": "medicinesEmptyMessage"
+  },
+  "medicinesSettingsSubtitle": "Название и описание",
+  "@medicinesSettingsSubtitle": {
+    "description": "medicinesSettingsSubtitle"
+  },
+  "medicineFormNewTitle": "Новое лекарство",
+  "@medicineFormNewTitle": {
+    "description": "medicineFormNewTitle"
+  },
+  "medicineFormEditTitle": "Лекарство",
+  "@medicineFormEditTitle": {
+    "description": "medicineFormEditTitle"
+  },
+  "medicineNameLabel": "Название",
+  "@medicineNameLabel": {
+    "description": "medicineNameLabel"
+  },
+  "medicineNameHint": "Например, Антигельминтик",
+  "@medicineNameHint": {
+    "description": "medicineNameHint"
+  },
+  "medicineNameRequired": "Укажите название",
+  "@medicineNameRequired": {
+    "description": "medicineNameRequired"
+  },
+  "medicineDescriptionLabel": "Описание",
+  "@medicineDescriptionLabel": {
+    "description": "medicineDescriptionLabel"
+  },
+  "medicineDescriptionHint": "Дозировка, как принимать, заметки",
+  "@medicineDescriptionHint": {
+    "description": "medicineDescriptionHint"
+  },
+  "medicineSaved": "Лекарство сохранено",
+  "@medicineSaved": {
+    "description": "medicineSaved"
+  },
+  "medicineDeleted": "Лекарство удалено",
+  "@medicineDeleted": {
+    "description": "medicineDeleted"
+  },
+  "medicineSaveFailed": "Не удалось сохранить лекарство",
+  "@medicineSaveFailed": {
+    "description": "medicineSaveFailed"
+  },
+  "medicineDeleteConfirmTitle": "Удалить лекарство?",
+  "@medicineDeleteConfirmTitle": {
+    "description": "medicineDeleteConfirmTitle"
+  },
+  "medicineDeleteConfirmMessage": "Удалить «{name}» из справочника?",
+  "@medicineDeleteConfirmMessage": {
+    "description": "medicineDeleteConfirmMessage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "medicineDeleteConfirm": "Удалить",
+  "@medicineDeleteConfirm": {
+    "description": "medicineDeleteConfirm"
+  },
+  "medicineInUseTitle": "Нельзя удалить",
+  "@medicineInUseTitle": {
+    "description": "medicineInUseTitle"
+  },
+  "medicineInUse": "Лекарство используется в записях дневника ({count}) и не может быть удалено.",
+  "@medicineInUse": {
+    "description": "medicineInUse",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "diarySaveFailed": "Не удалось сохранить запись",
   "@diarySaveFailed": {
@@ -786,7 +936,7 @@
   "@aboutFeaturesTitle": {
     "description": "aboutFeaturesTitle"
   },
-  "aboutFeatures": "Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, калькулятор нормы корма, документы, статистика, резервные копии и проверка обновлений.",
+  "aboutFeatures": "Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, план кормления, документы, статистика, здоровье и лекарства, резервные копии и проверка обновлений.",
   "@aboutFeatures": {
     "description": "aboutFeatures"
   },
@@ -806,6 +956,118 @@
   "@settingsDisplaySection": {
     "description": "settingsDisplaySection"
   },
+  "settingsHealthSection": "Здоровье",
+  "@settingsHealthSection": {
+    "description": "settingsHealthSection"
+  },
+  "healthPageTitle": "Здоровье",
+  "@healthPageTitle": {
+    "description": "healthPageTitle"
+  },
+  "healthNoPetTitle": "Нет активного питомца",
+  "@healthNoPetTitle": {
+    "description": "healthNoPetTitle"
+  },
+  "healthNoPetMessage": "Добавьте питомца, чтобы вести раздел здоровья.",
+  "@healthNoPetMessage": {
+    "description": "healthNoPetMessage"
+  },
+  "healthUpcomingSection": "Ближайшие процедуры здоровья",
+  "@healthUpcomingSection": {
+    "description": "healthUpcomingSection"
+  },
+  "healthUpcomingEmpty": "На ближайшее время процедур здоровья нет",
+  "@healthUpcomingEmpty": {
+    "description": "healthUpcomingEmpty"
+  },
+  "healthMedicinesSection": "Лекарства",
+  "@healthMedicinesSection": {
+    "description": "healthMedicinesSection"
+  },
+  "healthAddMedicine": "Добавить лекарство",
+  "@healthAddMedicine": {
+    "description": "healthAddMedicine"
+  },
+  "healthMedicationsEmpty": "Записей о приёме лекарств пока нет",
+  "@healthMedicationsEmpty": {
+    "description": "healthMedicationsEmpty"
+  },
+  "healthMedicationHistoryOpen": "Вся история",
+  "@healthMedicationHistoryOpen": {
+    "description": "healthMedicationHistoryOpen"
+  },
+  "healthPassportSection": "Прививки и ветпаспорт",
+  "@healthPassportSection": {
+    "description": "healthPassportSection"
+  },
+  "healthPassportEmpty": "Записей ветпаспорта пока нет",
+  "@healthPassportEmpty": {
+    "description": "healthPassportEmpty"
+  },
+  "healthPassportAdd": "Добавить запись",
+  "@healthPassportAdd": {
+    "description": "healthPassportAdd"
+  },
+  "healthAllergiesSection": "Аллергии и хронические болезни",
+  "@healthAllergiesSection": {
+    "description": "healthAllergiesSection"
+  },
+  "healthAllergiesEmpty": "Не указано",
+  "@healthAllergiesEmpty": {
+    "description": "healthAllergiesEmpty"
+  },
+  "healthOpenPassport": "Открыть паспорт питомца",
+  "@healthOpenPassport": {
+    "description": "healthOpenPassport"
+  },
+  "healthSymptomsSection": "Симптомы и визиты к врачу",
+  "@healthSymptomsSection": {
+    "description": "healthSymptomsSection"
+  },
+  "healthSymptomsEmpty": "Записей о симптомах и визитах нет",
+  "@healthSymptomsEmpty": {
+    "description": "healthSymptomsEmpty"
+  },
+  "medicationHistoryTitle": "История лекарств",
+  "@medicationHistoryTitle": {
+    "description": "medicationHistoryTitle"
+  },
+  "medicationHistoryAll": "Всё время",
+  "@medicationHistoryAll": {
+    "description": "medicationHistoryAll"
+  },
+  "medicationHistoryPeriod": "Период",
+  "@medicationHistoryPeriod": {
+    "description": "medicationHistoryPeriod"
+  },
+  "medicationHistoryFrom": "С",
+  "@medicationHistoryFrom": {
+    "description": "medicationHistoryFrom"
+  },
+  "medicationHistoryTo": "По",
+  "@medicationHistoryTo": {
+    "description": "medicationHistoryTo"
+  },
+  "medicationHistoryDatePlaceholder": "Выберите дату",
+  "@medicationHistoryDatePlaceholder": {
+    "description": "medicationHistoryDatePlaceholder"
+  },
+  "medicationHistoryEmpty": "Записей о приёме лекарств пока нет",
+  "@medicationHistoryEmpty": {
+    "description": "medicationHistoryEmpty"
+  },
+  "medicationHistoryEmptyPeriod": "За выбранный период записей нет",
+  "@medicationHistoryEmptyPeriod": {
+    "description": "medicationHistoryEmptyPeriod"
+  },
+  "medicationHistoryEmptyMessage": "Записи о приёме лекарств появляются из дневника (вид «Лекарство»).",
+  "@medicationHistoryEmptyMessage": {
+    "description": "medicationHistoryEmptyMessage"
+  },
+  "medicationHistoryLoadMore": "Показать ещё",
+  "@medicationHistoryLoadMore": {
+    "description": "medicationHistoryLoadMore"
+  },
   "settingsThemeLabel": "Тема",
   "@settingsThemeLabel": {
     "description": "settingsThemeLabel"
@@ -821,6 +1083,10 @@
   "settingsThemeDark": "Тёмная",
   "@settingsThemeDark": {
     "description": "settingsThemeDark"
+  },
+  "settingsSkipSplashLabel": "Пропускать видеозаставку",
+  "@settingsSkipSplashLabel": {
+    "description": "settingsSkipSplashLabel"
   },
   "settingsNotificationsSection": "Уведомления",
   "@settingsNotificationsSection": {
@@ -1485,10 +1751,13 @@
   "@weightChartTitle": {
     "description": "weightChartTitle"
   },
-  "weightChartSummary": "График веса: {count} измерений, последнее {last}",
-  "@weightChartSummary": {
-    "description": "weightChartSummary",
+  "weightChartSummaryGranularity": "График веса ({granularity}): {count} измерений, последнее {last}",
+  "@weightChartSummaryGranularity": {
+    "description": "weightChartSummaryGranularity",
     "placeholders": {
+      "granularity": {
+        "type": "String"
+      },
       "count": {
         "type": "int"
       },
@@ -1496,6 +1765,22 @@
         "type": "String"
       }
     }
+  },
+  "weightChartGranularityDay": "по дням",
+  "@weightChartGranularityDay": {
+    "description": "weightChartGranularityDay"
+  },
+  "weightChartGranularityMonth": "по месяцам",
+  "@weightChartGranularityMonth": {
+    "description": "weightChartGranularityMonth"
+  },
+  "weightChartGranularityYear": "по годам",
+  "@weightChartGranularityYear": {
+    "description": "weightChartGranularityYear"
+  },
+  "weightChartFallbackAllHistory": "За выбранный период мало взвешиваний — показана вся история",
+  "@weightChartFallbackAllHistory": {
+    "description": "weightChartFallbackAllHistory"
   },
   "weightLatestLabel": "Текущий вес",
   "@weightLatestLabel": {
@@ -1587,10 +1872,6 @@
   "@feedingTitle": {
     "description": "feedingTitle"
   },
-  "feedingDisclaimer": "Норма рассчитана по упрощённой формуле (RER × коэффициент) и является ориентиром. Уточняйте норму у ветеринара и на упаковке корма.",
-  "@feedingDisclaimer": {
-    "description": "feedingDisclaimer"
-  },
   "feedingPlanSection": "План кормления",
   "@feedingPlanSection": {
     "description": "feedingPlanSection"
@@ -1615,22 +1896,6 @@
   "@feedingKindMixed": {
     "description": "feedingKindMixed"
   },
-  "feedingActivityLabel": "Активность",
-  "@feedingActivityLabel": {
-    "description": "feedingActivityLabel"
-  },
-  "feedingActivityLow": "Низкая",
-  "@feedingActivityLow": {
-    "description": "feedingActivityLow"
-  },
-  "feedingActivityNormal": "Обычная",
-  "@feedingActivityNormal": {
-    "description": "feedingActivityNormal"
-  },
-  "feedingActivityHigh": "Высокая",
-  "@feedingActivityHigh": {
-    "description": "feedingActivityHigh"
-  },
   "feedingBrandLabel": "Бренд / корм",
   "@feedingBrandLabel": {
     "description": "feedingBrandLabel"
@@ -1639,35 +1904,11 @@
   "@feedingBrandHint": {
     "description": "feedingBrandHint"
   },
-  "feedingCaloriesLabel": "Калорийность, ккал/100 г",
-  "@feedingCaloriesLabel": {
-    "description": "feedingCaloriesLabel"
-  },
-  "feedingCaloriesHint": "С упаковки",
-  "@feedingCaloriesHint": {
-    "description": "feedingCaloriesHint"
-  },
-  "feedingCaloriesInvalid": "Введите число больше 0",
-  "@feedingCaloriesInvalid": {
-    "description": "feedingCaloriesInvalid"
-  },
-  "feedingPackageLabel": "Вес упаковки, кг",
-  "@feedingPackageLabel": {
-    "description": "feedingPackageLabel"
-  },
-  "feedingPackageHint": "Необязательно",
-  "@feedingPackageHint": {
-    "description": "feedingPackageHint"
-  },
-  "feedingPackageInvalid": "Введите вес числом",
-  "@feedingPackageInvalid": {
-    "description": "feedingPackageInvalid"
-  },
   "feedingManualNormLabel": "Ручная норма, г/день",
   "@feedingManualNormLabel": {
     "description": "feedingManualNormLabel"
   },
-  "feedingManualNormHint": "Переопределяет расчёт",
+  "feedingManualNormHint": "Сколько корма давать в день",
   "@feedingManualNormHint": {
     "description": "feedingManualNormHint"
   },
@@ -1703,10 +1944,6 @@
   "@feedingDelete": {
     "description": "feedingDelete"
   },
-  "feedingNormSection": "Норма корма",
-  "@feedingNormSection": {
-    "description": "feedingNormSection"
-  },
   "feedingNormGrams": "{value} г/день",
   "@feedingNormGrams": {
     "description": "feedingNormGrams",
@@ -1715,27 +1952,6 @@
         "type": "String"
       }
     }
-  },
-  "feedingNormKcal": "{value} ккал/день",
-  "@feedingNormKcal": {
-    "description": "feedingNormKcal",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "feedingNormManual": "Используется ручная норма",
-  "@feedingNormManual": {
-    "description": "feedingNormManual"
-  },
-  "feedingNormNoCalories": "Укажите калорийность корма, чтобы получить норму в граммах",
-  "@feedingNormNoCalories": {
-    "description": "feedingNormNoCalories"
-  },
-  "feedingNoWeight": "Укажите вес питомца в профиле или добавьте взвешивание",
-  "@feedingNoWeight": {
-    "description": "feedingNoWeight"
   },
   "feedingHistorySection": "Последние кормления",
   "@feedingHistorySection": {
@@ -1955,14 +2171,6 @@
         "type": "int"
       }
     }
-  },
-  "feedingNormGramsLabel": "Норма в граммах",
-  "@feedingNormGramsLabel": {
-    "description": "feedingNormGramsLabel"
-  },
-  "feedingNormKcalLabel": "Калорийность рациона",
-  "@feedingNormKcalLabel": {
-    "description": "feedingNormKcalLabel"
   },
   "timePickerPlaceholder": "Выберите время",
   "@timePickerPlaceholder": {
@@ -2200,6 +2408,14 @@
   "proceduresTodayEmpty": "На сегодня процедур нет",
   "@proceduresTodayEmpty": {
     "description": "proceduresTodayEmpty"
+  },
+  "missedProceduresSection": "Пропущенные процедуры",
+  "@missedProceduresSection": {
+    "description": "missedProceduresSection"
+  },
+  "missedProceduresLoadMore": "Показать ещё",
+  "@missedProceduresLoadMore": {
+    "description": "missedProceduresLoadMore"
   },
   "notificationsProcedureCreated": "Создана процедура: {title}",
   "@notificationsProcedureCreated": {
@@ -2567,29 +2783,104 @@
   "@feedingTotalPortionUnknown": {
     "description": "feedingTotalPortionUnknown"
   },
-  "feedingHistoryDateLabel": "Дата",
-  "@feedingHistoryDateLabel": {
-    "description": "feedingHistoryDateLabel"
-  },
-  "feedingHistoryAllDates": "Все даты",
-  "@feedingHistoryAllDates": {
-    "description": "feedingHistoryAllDates"
-  },
-  "feedingGramsForDay": "За день: {grams} г",
-  "@feedingGramsForDay": {
-    "description": "feedingGramsForDay"
-  },
   "feedingGramsAllTime": "За всё время: {grams} г",
   "@feedingGramsAllTime": {
     "description": "feedingGramsAllTime"
   },
-  "feedingHistoryEmptyDay": "За выбранный день кормлений нет",
-  "@feedingHistoryEmptyDay": {
-    "description": "feedingHistoryEmptyDay"
-  },
   "feedingLoadMore": "Показать ещё",
   "@feedingLoadMore": {
     "description": "feedingLoadMore"
+  },
+  "feedingStatsAvgPerDay": "В среднем в день",
+  "@feedingStatsAvgPerDay": {
+    "description": "feedingStatsAvgPerDay"
+  },
+  "feedingStatsTrendLabel": "Тенденция",
+  "@feedingStatsTrendLabel": {
+    "description": "feedingStatsTrendLabel"
+  },
+  "feedingStatsTrendUp": "↑ +{percent}%",
+  "@feedingStatsTrendUp": {
+    "description": "feedingStatsTrendUp",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "feedingStatsTrendDown": "↓ −{percent}%",
+  "@feedingStatsTrendDown": {
+    "description": "feedingStatsTrendDown",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "feedingStatsTrendFlat": "→ 0%",
+  "@feedingStatsTrendFlat": {
+    "description": "feedingStatsTrendFlat"
+  },
+  "feedingStatsNoData": "За последние 3 месяца записей о кормлении нет",
+  "@feedingStatsNoData": {
+    "description": "feedingStatsNoData"
+  },
+  "feedingHistoryOpen": "Вся история",
+  "@feedingHistoryOpen": {
+    "description": "feedingHistoryOpen"
+  },
+  "feedingHistoryTitle": "История кормлений",
+  "@feedingHistoryTitle": {
+    "description": "feedingHistoryTitle"
+  },
+  "feedingHistoryPeriodAll": "Всё время",
+  "@feedingHistoryPeriodAll": {
+    "description": "feedingHistoryPeriodAll"
+  },
+  "feedingHistoryPeriodWeek": "7 дней",
+  "@feedingHistoryPeriodWeek": {
+    "description": "feedingHistoryPeriodWeek"
+  },
+  "feedingHistoryPeriodMonth": "30 дней",
+  "@feedingHistoryPeriodMonth": {
+    "description": "feedingHistoryPeriodMonth"
+  },
+  "feedingHistoryPeriodQuarter": "3 месяца",
+  "@feedingHistoryPeriodQuarter": {
+    "description": "feedingHistoryPeriodQuarter"
+  },
+  "feedingHistoryPeriodCustom": "Период",
+  "@feedingHistoryPeriodCustom": {
+    "description": "feedingHistoryPeriodCustom"
+  },
+  "feedingHistoryPeriodFrom": "С",
+  "@feedingHistoryPeriodFrom": {
+    "description": "feedingHistoryPeriodFrom"
+  },
+  "feedingHistoryPeriodTo": "По",
+  "@feedingHistoryPeriodTo": {
+    "description": "feedingHistoryPeriodTo"
+  },
+  "feedingHistoryDatePlaceholder": "Выберите дату",
+  "@feedingHistoryDatePlaceholder": {
+    "description": "feedingHistoryDatePlaceholder"
+  },
+  "feedingHistoryEmptyPeriod": "За выбранный период кормлений нет",
+  "@feedingHistoryEmptyPeriod": {
+    "description": "feedingHistoryEmptyPeriod"
+  },
+  "feedingHistoryEmptyMessage": "Записи о кормлении появляются из дневника и завершённых процедур кормления.",
+  "@feedingHistoryEmptyMessage": {
+    "description": "feedingHistoryEmptyMessage"
+  },
+  "feedingGramsPeriod": "За период: {grams} г",
+  "@feedingGramsPeriod": {
+    "description": "feedingGramsPeriod",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
   },
   "procedureShowOnHomeLabel": "Показывать на главной",
   "@procedureShowOnHomeLabel": {

@@ -403,6 +403,72 @@ abstract class AppLocalizations {
   /// **'Питомец'**
   String get diaryFilterPet;
 
+  /// diarySearchLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get diarySearchLabel;
+
+  /// diarySearchHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Заголовок или заметка'**
+  String get diarySearchHint;
+
+  /// diarySearchClear
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить поиск'**
+  String get diarySearchClear;
+
+  /// diaryKindFilterLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид записи'**
+  String get diaryKindFilterLabel;
+
+  /// diaryKindFilterAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Все виды'**
+  String get diaryKindFilterAll;
+
+  /// periodDateFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get periodDateFrom;
+
+  /// periodDateTo
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get periodDateTo;
+
+  /// diaryFiltersReset
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get diaryFiltersReset;
+
+  /// diaryNothingFoundTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get diaryNothingFoundTitle;
+
+  /// diaryNothingFoundMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Измените фильтры или сбросьте их.'**
+  String get diaryNothingFoundMessage;
+
+  /// diaryFiltersResetAction
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтры'**
+  String get diaryFiltersResetAction;
+
   /// diaryKindLabel
   ///
   /// In ru, this message translates to:
@@ -456,6 +522,150 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Питомец'**
   String get diaryPetLabel;
+
+  /// diaryMedicineLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство'**
+  String get diaryMedicineLabel;
+
+  /// diaryMedicineNone
+  ///
+  /// In ru, this message translates to:
+  /// **'Без лекарства'**
+  String get diaryMedicineNone;
+
+  /// diaryMedicineEmptyHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Справочник лекарств пуст.'**
+  String get diaryMedicineEmptyHint;
+
+  /// diaryMedicineAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить лекарство'**
+  String get diaryMedicineAdd;
+
+  /// medicinesTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарства'**
+  String get medicinesTitle;
+
+  /// medicinesAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое лекарство'**
+  String get medicinesAdd;
+
+  /// medicinesEmptyTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарств нет'**
+  String get medicinesEmptyTitle;
+
+  /// medicinesEmptyMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте лекарства, чтобы выбирать их в записях дневника.'**
+  String get medicinesEmptyMessage;
+
+  /// medicinesSettingsSubtitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Название и описание'**
+  String get medicinesSettingsSubtitle;
+
+  /// medicineFormNewTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое лекарство'**
+  String get medicineFormNewTitle;
+
+  /// medicineFormEditTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство'**
+  String get medicineFormEditTitle;
+
+  /// medicineNameLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get medicineNameLabel;
+
+  /// medicineNameHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Антигельминтик'**
+  String get medicineNameHint;
+
+  /// medicineNameRequired
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите название'**
+  String get medicineNameRequired;
+
+  /// medicineDescriptionLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание'**
+  String get medicineDescriptionLabel;
+
+  /// medicineDescriptionHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Дозировка, как принимать, заметки'**
+  String get medicineDescriptionHint;
+
+  /// medicineSaved
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство сохранено'**
+  String get medicineSaved;
+
+  /// medicineDeleted
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство удалено'**
+  String get medicineDeleted;
+
+  /// medicineSaveFailed
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить лекарство'**
+  String get medicineSaveFailed;
+
+  /// medicineDeleteConfirmTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить лекарство?'**
+  String get medicineDeleteConfirmTitle;
+
+  /// medicineDeleteConfirmMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить «{name}» из справочника?'**
+  String medicineDeleteConfirmMessage(String name);
+
+  /// medicineDeleteConfirm
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get medicineDeleteConfirm;
+
+  /// medicineInUseTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Нельзя удалить'**
+  String get medicineInUseTitle;
+
+  /// medicineInUse
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство используется в записях дневника ({count}) и не может быть удалено.'**
+  String medicineInUse(int count);
 
   /// diarySaveFailed
   ///
@@ -1168,7 +1378,7 @@ abstract class AppLocalizations {
   /// aboutFeatures
   ///
   /// In ru, this message translates to:
-  /// **'Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, калькулятор нормы корма, документы, статистика, резервные копии и проверка обновлений.'**
+  /// **'Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, план кормления, документы, статистика, здоровье и лекарства, резервные копии и проверка обновлений.'**
   String get aboutFeatures;
 
   /// aboutDisclaimerTitle
@@ -1195,6 +1405,174 @@ abstract class AppLocalizations {
   /// **'Отображение'**
   String get settingsDisplaySection;
 
+  /// settingsHealthSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье'**
+  String get settingsHealthSection;
+
+  /// healthPageTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье'**
+  String get healthPageTitle;
+
+  /// healthNoPetTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет активного питомца'**
+  String get healthNoPetTitle;
+
+  /// healthNoPetMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте питомца, чтобы вести раздел здоровья.'**
+  String get healthNoPetMessage;
+
+  /// healthUpcomingSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшие процедуры здоровья'**
+  String get healthUpcomingSection;
+
+  /// healthUpcomingEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'На ближайшее время процедур здоровья нет'**
+  String get healthUpcomingEmpty;
+
+  /// healthMedicinesSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарства'**
+  String get healthMedicinesSection;
+
+  /// healthAddMedicine
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить лекарство'**
+  String get healthAddMedicine;
+
+  /// healthMedicationsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о приёме лекарств пока нет'**
+  String get healthMedicationsEmpty;
+
+  /// healthMedicationHistoryOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Вся история'**
+  String get healthMedicationHistoryOpen;
+
+  /// healthPassportSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Прививки и ветпаспорт'**
+  String get healthPassportSection;
+
+  /// healthPassportEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей ветпаспорта пока нет'**
+  String get healthPassportEmpty;
+
+  /// healthPassportAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить запись'**
+  String get healthPassportAdd;
+
+  /// healthAllergiesSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Аллергии и хронические болезни'**
+  String get healthAllergiesSection;
+
+  /// healthAllergiesEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указано'**
+  String get healthAllergiesEmpty;
+
+  /// healthOpenPassport
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть паспорт питомца'**
+  String get healthOpenPassport;
+
+  /// healthSymptomsSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Симптомы и визиты к врачу'**
+  String get healthSymptomsSection;
+
+  /// healthSymptomsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о симптомах и визитах нет'**
+  String get healthSymptomsEmpty;
+
+  /// medicationHistoryTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'История лекарств'**
+  String get medicationHistoryTitle;
+
+  /// medicationHistoryAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё время'**
+  String get medicationHistoryAll;
+
+  /// medicationHistoryPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get medicationHistoryPeriod;
+
+  /// medicationHistoryFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get medicationHistoryFrom;
+
+  /// medicationHistoryTo
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get medicationHistoryTo;
+
+  /// medicationHistoryDatePlaceholder
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату'**
+  String get medicationHistoryDatePlaceholder;
+
+  /// medicationHistoryEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о приёме лекарств пока нет'**
+  String get medicationHistoryEmpty;
+
+  /// medicationHistoryEmptyPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный период записей нет'**
+  String get medicationHistoryEmptyPeriod;
+
+  /// medicationHistoryEmptyMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи о приёме лекарств появляются из дневника (вид «Лекарство»).'**
+  String get medicationHistoryEmptyMessage;
+
+  /// medicationHistoryLoadMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ещё'**
+  String get medicationHistoryLoadMore;
+
   /// settingsThemeLabel
   ///
   /// In ru, this message translates to:
@@ -1218,6 +1596,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тёмная'**
   String get settingsThemeDark;
+
+  /// settingsSkipSplashLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропускать видеозаставку'**
+  String get settingsSkipSplashLabel;
 
   /// settingsNotificationsSection
   ///
@@ -2149,11 +2533,39 @@ abstract class AppLocalizations {
   /// **'Динамика веса'**
   String get weightChartTitle;
 
-  /// weightChartSummary
+  /// weightChartSummaryGranularity
   ///
   /// In ru, this message translates to:
-  /// **'График веса: {count} измерений, последнее {last}'**
-  String weightChartSummary(int count, String last);
+  /// **'График веса ({granularity}): {count} измерений, последнее {last}'**
+  String weightChartSummaryGranularity(
+    String granularity,
+    int count,
+    String last,
+  );
+
+  /// weightChartGranularityDay
+  ///
+  /// In ru, this message translates to:
+  /// **'по дням'**
+  String get weightChartGranularityDay;
+
+  /// weightChartGranularityMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'по месяцам'**
+  String get weightChartGranularityMonth;
+
+  /// weightChartGranularityYear
+  ///
+  /// In ru, this message translates to:
+  /// **'по годам'**
+  String get weightChartGranularityYear;
+
+  /// weightChartFallbackAllHistory
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный период мало взвешиваний — показана вся история'**
+  String get weightChartFallbackAllHistory;
 
   /// weightLatestLabel
   ///
@@ -2275,12 +2687,6 @@ abstract class AppLocalizations {
   /// **'Кормление'**
   String get feedingTitle;
 
-  /// feedingDisclaimer
-  ///
-  /// In ru, this message translates to:
-  /// **'Норма рассчитана по упрощённой формуле (RER × коэффициент) и является ориентиром. Уточняйте норму у ветеринара и на упаковке корма.'**
-  String get feedingDisclaimer;
-
   /// feedingPlanSection
   ///
   /// In ru, this message translates to:
@@ -2317,30 +2723,6 @@ abstract class AppLocalizations {
   /// **'Смешанный'**
   String get feedingKindMixed;
 
-  /// feedingActivityLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Активность'**
-  String get feedingActivityLabel;
-
-  /// feedingActivityLow
-  ///
-  /// In ru, this message translates to:
-  /// **'Низкая'**
-  String get feedingActivityLow;
-
-  /// feedingActivityNormal
-  ///
-  /// In ru, this message translates to:
-  /// **'Обычная'**
-  String get feedingActivityNormal;
-
-  /// feedingActivityHigh
-  ///
-  /// In ru, this message translates to:
-  /// **'Высокая'**
-  String get feedingActivityHigh;
-
   /// feedingBrandLabel
   ///
   /// In ru, this message translates to:
@@ -2353,42 +2735,6 @@ abstract class AppLocalizations {
   /// **'Название корма'**
   String get feedingBrandHint;
 
-  /// feedingCaloriesLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Калорийность, ккал/100 г'**
-  String get feedingCaloriesLabel;
-
-  /// feedingCaloriesHint
-  ///
-  /// In ru, this message translates to:
-  /// **'С упаковки'**
-  String get feedingCaloriesHint;
-
-  /// feedingCaloriesInvalid
-  ///
-  /// In ru, this message translates to:
-  /// **'Введите число больше 0'**
-  String get feedingCaloriesInvalid;
-
-  /// feedingPackageLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Вес упаковки, кг'**
-  String get feedingPackageLabel;
-
-  /// feedingPackageHint
-  ///
-  /// In ru, this message translates to:
-  /// **'Необязательно'**
-  String get feedingPackageHint;
-
-  /// feedingPackageInvalid
-  ///
-  /// In ru, this message translates to:
-  /// **'Введите вес числом'**
-  String get feedingPackageInvalid;
-
   /// feedingManualNormLabel
   ///
   /// In ru, this message translates to:
@@ -2398,7 +2744,7 @@ abstract class AppLocalizations {
   /// feedingManualNormHint
   ///
   /// In ru, this message translates to:
-  /// **'Переопределяет расчёт'**
+  /// **'Сколько корма давать в день'**
   String get feedingManualNormHint;
 
   /// feedingManualNormInvalid
@@ -2449,41 +2795,11 @@ abstract class AppLocalizations {
   /// **'Удалить план'**
   String get feedingDelete;
 
-  /// feedingNormSection
-  ///
-  /// In ru, this message translates to:
-  /// **'Норма корма'**
-  String get feedingNormSection;
-
   /// feedingNormGrams
   ///
   /// In ru, this message translates to:
   /// **'{value} г/день'**
   String feedingNormGrams(String value);
-
-  /// feedingNormKcal
-  ///
-  /// In ru, this message translates to:
-  /// **'{value} ккал/день'**
-  String feedingNormKcal(String value);
-
-  /// feedingNormManual
-  ///
-  /// In ru, this message translates to:
-  /// **'Используется ручная норма'**
-  String get feedingNormManual;
-
-  /// feedingNormNoCalories
-  ///
-  /// In ru, this message translates to:
-  /// **'Укажите калорийность корма, чтобы получить норму в граммах'**
-  String get feedingNormNoCalories;
-
-  /// feedingNoWeight
-  ///
-  /// In ru, this message translates to:
-  /// **'Укажите вес питомца в профиле или добавьте взвешивание'**
-  String get feedingNoWeight;
 
   /// feedingHistorySection
   ///
@@ -2778,18 +3094,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Документов: {count}'**
   String homeDocumentsCount(int count);
-
-  /// feedingNormGramsLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Норма в граммах'**
-  String get feedingNormGramsLabel;
-
-  /// feedingNormKcalLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Калорийность рациона'**
-  String get feedingNormKcalLabel;
 
   /// Плейсхолдер поля выбора времени.
   ///
@@ -3138,6 +3442,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'На сегодня процедур нет'**
   String get proceduresTodayEmpty;
+
+  /// missedProceduresSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущенные процедуры'**
+  String get missedProceduresSection;
+
+  /// missedProceduresLoadMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ещё'**
+  String get missedProceduresLoadMore;
 
   /// notificationsProcedureCreated
   ///
@@ -3595,41 +3911,131 @@ abstract class AppLocalizations {
   /// **'Всего в день: —'**
   String get feedingTotalPortionUnknown;
 
-  /// feedingHistoryDateLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Дата'**
-  String get feedingHistoryDateLabel;
-
-  /// feedingHistoryAllDates
-  ///
-  /// In ru, this message translates to:
-  /// **'Все даты'**
-  String get feedingHistoryAllDates;
-
-  /// feedingGramsForDay
-  ///
-  /// In ru, this message translates to:
-  /// **'За день: {grams} г'**
-  String feedingGramsForDay(Object grams);
-
   /// feedingGramsAllTime
   ///
   /// In ru, this message translates to:
   /// **'За всё время: {grams} г'**
   String feedingGramsAllTime(Object grams);
 
-  /// feedingHistoryEmptyDay
-  ///
-  /// In ru, this message translates to:
-  /// **'За выбранный день кормлений нет'**
-  String get feedingHistoryEmptyDay;
-
   /// feedingLoadMore
   ///
   /// In ru, this message translates to:
   /// **'Показать ещё'**
   String get feedingLoadMore;
+
+  /// feedingStatsAvgPerDay
+  ///
+  /// In ru, this message translates to:
+  /// **'В среднем в день'**
+  String get feedingStatsAvgPerDay;
+
+  /// feedingStatsTrendLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Тенденция'**
+  String get feedingStatsTrendLabel;
+
+  /// feedingStatsTrendUp
+  ///
+  /// In ru, this message translates to:
+  /// **'↑ +{percent}%'**
+  String feedingStatsTrendUp(String percent);
+
+  /// feedingStatsTrendDown
+  ///
+  /// In ru, this message translates to:
+  /// **'↓ −{percent}%'**
+  String feedingStatsTrendDown(String percent);
+
+  /// feedingStatsTrendFlat
+  ///
+  /// In ru, this message translates to:
+  /// **'→ 0%'**
+  String get feedingStatsTrendFlat;
+
+  /// feedingStatsNoData
+  ///
+  /// In ru, this message translates to:
+  /// **'За последние 3 месяца записей о кормлении нет'**
+  String get feedingStatsNoData;
+
+  /// feedingHistoryOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Вся история'**
+  String get feedingHistoryOpen;
+
+  /// feedingHistoryTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'История кормлений'**
+  String get feedingHistoryTitle;
+
+  /// feedingHistoryPeriodAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё время'**
+  String get feedingHistoryPeriodAll;
+
+  /// feedingHistoryPeriodWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'7 дней'**
+  String get feedingHistoryPeriodWeek;
+
+  /// feedingHistoryPeriodMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'30 дней'**
+  String get feedingHistoryPeriodMonth;
+
+  /// feedingHistoryPeriodQuarter
+  ///
+  /// In ru, this message translates to:
+  /// **'3 месяца'**
+  String get feedingHistoryPeriodQuarter;
+
+  /// feedingHistoryPeriodCustom
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get feedingHistoryPeriodCustom;
+
+  /// feedingHistoryPeriodFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get feedingHistoryPeriodFrom;
+
+  /// feedingHistoryPeriodTo
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get feedingHistoryPeriodTo;
+
+  /// feedingHistoryDatePlaceholder
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату'**
+  String get feedingHistoryDatePlaceholder;
+
+  /// feedingHistoryEmptyPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный период кормлений нет'**
+  String get feedingHistoryEmptyPeriod;
+
+  /// feedingHistoryEmptyMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Записи о кормлении появляются из дневника и завершённых процедур кормления.'**
+  String get feedingHistoryEmptyMessage;
+
+  /// feedingGramsPeriod
+  ///
+  /// In ru, this message translates to:
+  /// **'За период: {grams} г'**
+  String feedingGramsPeriod(String grams);
 
   /// procedureShowOnHomeLabel
   ///

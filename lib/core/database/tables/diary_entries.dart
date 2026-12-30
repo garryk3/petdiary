@@ -5,6 +5,7 @@ import 'package:petdiary/core/database/tables/pets.dart';
 /// Запись дневника ухода за питомцем.
 @DataClassName('DiaryEntryRow')
 @TableIndex(name: 'diary_entries_pet_occurred', columns: {#petId, #occurredAt})
+@TableIndex(name: 'diary_entries_medicine', columns: {#medicineId})
 class DiaryEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get petId => integer().references(Pets, #id)();
@@ -13,6 +14,7 @@ class DiaryEntries extends Table {
   TextColumn get notes => text().withDefault(const Constant(''))();
   IntColumn get durationMinutes => integer().nullable()();
   IntColumn get amountGrams => integer().nullable()();
+  IntColumn get medicineId => integer().nullable()();
   TextColumn get occurredAt => text().map(const UtcTimestampConverter())();
   TextColumn get createdAt => text().map(const UtcTimestampConverter())();
   TextColumn get updatedAt => text().map(const UtcTimestampConverter())();

@@ -7,6 +7,7 @@ import 'package:petdiary/core/features/home/ui/home_view_model.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/notifications/ui/notification_bell.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
+import 'package:petdiary/core/features/procedures/ui/missed_procedures_section.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_section.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_view_model.dart';
 import 'package:petdiary/core/media/attachment_service.dart';
@@ -39,11 +40,13 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late HomeViewModel _viewModel = widget.viewModel;
+  late ProceduresTodayViewModel _todayViewModel = widget.todayViewModel;
 
   @override
   void initState() {
     super.initState();
     _viewModel.init();
+    _todayViewModel.init();
   }
 
   @override
@@ -53,11 +56,16 @@ class _HomeScreenState extends State<HomeScreen> {
       oldWidget.viewModel.dispose();
       _viewModel = widget.viewModel..init();
     }
+    if (!identical(oldWidget.todayViewModel, widget.todayViewModel)) {
+      oldWidget.todayViewModel.dispose();
+      _todayViewModel = widget.todayViewModel..init();
+    }
   }
 
   @override
   void dispose() {
     _viewModel.dispose();
+    _todayViewModel.dispose();
     super.dispose();
   }
 
@@ -158,7 +166,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              ProceduresTodaySection(viewModel: widget.todayViewModel),
+              ProceduresTodaySection(viewModel: _todayViewModel),
+              MissedProceduresSection(viewModel: _todayViewModel),
               const SizedBox(height: AppSpacing.md),
               _upcomingProceduresSection(context, l10n),
               const SizedBox(height: AppSpacing.md),
@@ -183,6 +192,18 @@ class _HomeScreenState extends State<HomeScreen> {
                               ? AppRoutes.petNew
                               : AppRoutes.petEditPath(pet.id),
                         ),
+                      ),
+                      const AppDivider(
+                        indent: AppSpacing.md,
+                        endIndent: AppSpacing.md,
+                      ),
+                      AppListTile(
+                        title: l10n.healthPageTitle,
+                        leading: const AppIcon(shadcn.LucideIcons.stethoscope),
+                        trailing: const AppIcon(
+                          shadcn.LucideIcons.chevronRight,
+                        ),
+                        onTap: () => context.go(AppRoutes.health),
                       ),
                       const AppDivider(
                         indent: AppSpacing.md,
@@ -254,7 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
     AppLocalizations l10n,
   ) => SignalBuilder(
     builder: (context) {
-      final vm = widget.todayViewModel;
+      final vm = _todayViewModel;
       final items = vm.upcomingItems;
       final formatter = const DateFormatter();
       final Widget content;
