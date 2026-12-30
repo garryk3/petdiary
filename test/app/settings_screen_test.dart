@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:petdiary/app/app.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/di/service_locator.dart';
+import 'package:petdiary/core/features/settings/domain/display_settings_repository.dart';
 
 import 'test_app_locator.dart';
 
@@ -27,7 +28,13 @@ void main() {
 
     expect(find.text('Питомцы'), findsWidgets);
     expect(find.text('Отображение'), findsOneWidget);
+    expect(find.text('Пропускать видеозаставку'), findsOneWidget);
     expect(find.text('Уведомления'), findsOneWidget);
+
+    await tester.tap(find.text('Пропускать видеозаставку'));
+    await _settle(tester);
+    final settings = locator.get<DisplaySettingsRepository>();
+    expect(await settings.getSkipSplashVideo(), isTrue);
 
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(

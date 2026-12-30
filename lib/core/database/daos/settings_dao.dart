@@ -41,10 +41,21 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
   Future<void> setThemePreference(AppThemePreference preference) =>
       setValue(themePreferenceSettingKey, preference.name);
 
+  Stream<bool> watchSkipSplashVideo() =>
+      watchValue(skipSplashVideoSettingKey).map(_parseSkipSplashVideo);
+
+  Future<bool> getSkipSplashVideo() async =>
+      _parseSkipSplashVideo(await getValue(skipSplashVideoSettingKey));
+
+  Future<void> setSkipSplashVideo(bool skip) =>
+      setValue(skipSplashVideoSettingKey, skip ? 'true' : 'false');
+
   static AppThemePreference _parseThemePreference(String? value) =>
       switch (value) {
         'light' => AppThemePreference.light,
         'dark' => AppThemePreference.dark,
         _ => AppThemePreference.system,
       };
+
+  static bool _parseSkipSplashVideo(String? value) => value == 'true';
 }
