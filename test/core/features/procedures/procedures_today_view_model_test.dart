@@ -278,15 +278,20 @@ void main() {
 
       final upcoming = vm.upcomingItems;
       expect(upcoming.map((item) => item.procedure.title), [
-        'Груминг A',
+        'Груминг завтра',
         'Груминг завтра',
         'Груминг завтра',
       ]);
       expect(upcoming.map((item) => item.occurrence.scheduledAt.toLocal()), [
-        DateTime(2026, 12, 30, 14),
         DateTime(2026, 12, 31, 16),
         DateTime(2027, 1, 1, 16),
+        DateTime(2027, 1, 2, 16),
       ]);
+      expect(
+        upcoming.any((item) => item.procedure.title == 'Груминг A'),
+        isFalse,
+        reason: 'сегодняшняя процедура не должна попадать в «Ближайшие»',
+      );
       expect(
         upcoming.every(
           (item) => item.category.kind == ProcedureCategoryKind.other,
