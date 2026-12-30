@@ -1334,6 +1334,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String weightChartSummaryGranularity(
+    String granularity,
+    int count,
+    String last,
+  ) {
+    return 'График веса ($granularity): $count измерений, последнее $last';
+  }
+
+  @override
+  String get weightChartGranularityDay => 'по дням';
+
+  @override
+  String get weightChartGranularityMonth => 'по месяцам';
+
+  @override
+  String get weightChartGranularityYear => 'по годам';
+
+  @override
+  String get weightChartFallbackAllHistory =>
+      'За выбранный период мало взвешиваний — показана вся история';
+
+  @override
   String get weightLatestLabel => 'Текущий вес';
 
   @override

@@ -1779,6 +1779,37 @@
       }
     }
   },
+  "weightChartSummaryGranularity": "График веса ({granularity}): {count} измерений, последнее {last}",
+  "@weightChartSummaryGranularity": {
+    "description": "weightChartSummaryGranularity",
+    "placeholders": {
+      "granularity": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "weightChartGranularityDay": "по дням",
+  "@weightChartGranularityDay": {
+    "description": "weightChartGranularityDay"
+  },
+  "weightChartGranularityMonth": "по месяцам",
+  "@weightChartGranularityMonth": {
+    "description": "weightChartGranularityMonth"
+  },
+  "weightChartGranularityYear": "по годам",
+  "@weightChartGranularityYear": {
+    "description": "weightChartGranularityYear"
+  },
+  "weightChartFallbackAllHistory": "За выбранный период мало взвешиваний — показана вся история",
+  "@weightChartFallbackAllHistory": {
+    "description": "weightChartFallbackAllHistory"
+  },
   "weightLatestLabel": "Текущий вес",
   "@weightLatestLabel": {
     "description": "weightLatestLabel"

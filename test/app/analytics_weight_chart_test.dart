@@ -62,6 +62,11 @@ void main() {
     );
     expect(find.byType(AppChartFrame), findsOneWidget);
     expect(find.byType(AppLineChart), findsOneWidget);
+    expect(
+      find.text('За выбранный период мало взвешиваний — показана вся история'),
+      findsOneWidget,
+    );
+    expect(find.text('по дням'), findsOneWidget);
 
     await _dispose(tester, locator);
   });
