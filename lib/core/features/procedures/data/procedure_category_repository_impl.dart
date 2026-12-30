@@ -35,12 +35,17 @@ final class ProcedureCategoryRepositoryImpl
   }
 
   @override
-  Future<int> create({required String name, required String iconKey}) {
+  Future<int> create({
+    required String name,
+    required String iconKey,
+    ProcedureCategoryKind kind = ProcedureCategoryKind.other,
+  }) {
     final now = db.clock();
     return categories.insertOne(
       ProcedureCategoriesCompanion.insert(
         name: name,
         emoji: Value(ProcedureCategoryIcons.normalize(iconKey)),
+        kind: Value(kind.name),
         createdAt: now,
         updatedAt: now,
       ),
@@ -53,6 +58,8 @@ final class ProcedureCategoryRepositoryImpl
       id: category.id,
       name: category.name,
       emoji: ProcedureCategoryIcons.normalize(category.iconKey),
+      kind: category.kind.name,
+      systemKey: category.systemKey,
       createdAt: category.createdAt,
       updatedAt: db.clock(),
     ),
@@ -64,6 +71,10 @@ final class ProcedureCategoryRepositoryImpl
 
   @override
   Future<void> delete(int id) async {
+    final category = await categories.findById(id);
+    if (category?.systemKey != null) {
+      throw const ProcedureCategorySystemException();
+    }
     final used = await countProcedures(id);
     if (used > 0) throw ProcedureCategoryInUseException(used);
     await categories.deleteById(id);
@@ -73,6 +84,11 @@ final class ProcedureCategoryRepositoryImpl
     id: row.id,
     name: row.name,
     iconKey: ProcedureCategoryIcons.normalize(row.emoji),
+    kind: ProcedureCategoryKind.values.firstWhere(
+      (value) => value.name == row.kind,
+      orElse: () => ProcedureCategoryKind.other,
+    ),
+    systemKey: row.systemKey,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );

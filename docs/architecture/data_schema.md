@@ -1,6 +1,6 @@
-# Схема данных (Drift v4)
+# Схема данных (Drift v5)
 
-`appDatabaseSchemaVersion = 4`, `appDatabaseApplicationId = 0x50445259` (`PDRY`). БД открывается через `driftDatabase(name: 'petdiary')`; production-путь — `<applicationDocuments>/petdiary.sqlite` (`app_database_path.dart`). Timestamps — UTC ISO-8601 TEXT с микросекундами (`UtcTimestampConverter`); календарные даты — `yyyy-MM-dd` TEXT (`LocalDateConverter`).
+`appDatabaseSchemaVersion = 5`, `appDatabaseApplicationId = 0x50445259` (`PDRY`). БД открывается через `driftDatabase(name: 'petdiary')`; production-путь — `<applicationDocuments>/petdiary.sqlite` (`app_database_path.dart`). Timestamps — UTC ISO-8601 TEXT с микросекундами (`UtcTimestampConverter`); календарные даты — `yyyy-MM-dd` TEXT (`LocalDateConverter`).
 
 ## `pets`
 
@@ -21,7 +21,7 @@
 | `owner_contact`, `vet_contact` | TEXT | v2 |
 | `birth_weight_grams`, `target_weight_grams` | INTEGER nullable | v2 |
 | `height_cm`, `chest_cm`, `neck_cm`, `back_length_cm` | INTEGER nullable | промеры питомца (v4) |
-| `photo_path` | TEXT nullable | путь к фото в `attachments/` (v2) |
+| `photo_path` | TEXT nullable | ссылка на фото: `db:<id>` в таблице `attachments` (v5) или устаревший файловый путь (v2) |
 
 ## `diary_entries`
 
@@ -34,7 +34,8 @@
 | `kind` | TEXT | `walk|feeding|medication|vet|grooming|play|training|symptom|note` |
 | `title` | TEXT | при пустом UI подставляет локализованный вид |
 | `notes` | TEXT | default `''` |
-| `duration_minutes` | INTEGER nullable | 1…1440 |
+| `duration_minutes` | INTEGER nullable | 1…1440 (прогулки) |
+| `amount_grams` | INTEGER nullable | граммы корма (v5) |
 | `occurred_at` | TEXT | UTC timestamp |
 | `created_at`, `updated_at` | TEXT | UTC timestamp |
 
@@ -61,20 +62,22 @@
 | `value` | TEXT | |
 | `updated_at` | TEXT | UTC timestamp |
 
-## `procedure_categories` (v3)
+## `procedure_categories` (v3, v5)
 
-`id, name, emoji` (ключ стандартной иконки Lucide: `pawPrint`, `footprints`, `utensils`, `scissors`, `pill`, `syringe`, `stethoscope`, `bath`, `gamepad2`, `graduationCap`, `heartPulse`, `bone`, `dog`, `shieldCheck`, `clipboardList`, `droplet`; старые эмодзи нормализуются), `created_at, updated_at` — пользовательские категории процедур. Удаление категории при наличии процедур запрещено (UI/репозиторий возвращают `ProcedureCategoryInUseException`).
+`id, name, emoji` (ключ стандартной иконки Lucide: `pawPrint`, `footprints`, `utensils`, `scissors`, `pill`, `syringe`, `stethoscope`, `bath`, `gamepad2`, `graduationCap`, `heartPulse`, `bone`, `dog`, `shieldCheck`, `clipboardList`, `droplet`; старые эмодзи нормализуются), `kind` (`walk|feeding|other`, default `other` — v5), `system_key` nullable (`walk|feeding` у предустановленных категорий, null у кастомных — v5), `created_at, updated_at`.
+Предустановленные категории «Прогулка» (`🦮`) и «Кормление» (`🍖`) создаются в `onCreate` и миграции v5; удалить их нельзя (`ProcedureCategorySystemException`). Удаление пользовательской категории при наличии процедур запрещено (`ProcedureCategoryInUseException`).
 
 ## `procedures` (v3)
 
-`id, category_id` FK→`procedure_categories.id`, `pet_id` nullable FK→`pets.id`, `title`, `notes`, `schedule_type` (`daily|weekly|interval`), `interval_value` nullable, `interval_unit` (`days|weeks|months`), `interval_anchor` (`fixed|completion`), `weekdays_mask` (бит 0 — пн … бит 6 — вс), `times_json` (JSON-массив `HH:mm`, 1…8 времён), `start_date`, `end_date` nullable, `active`, `requires_data`, `created_at`, `updated_at`. Индексы: `procedures_category(category_id)`, `procedures_pet(pet_id)`.
+`id, category_id` FK→`procedure_categories.id`, `pet_id` nullable FK→`pets.id`, `title`, `notes`, `schedule_type` (`daily|weekly|interval`), `interval_value` nullable, `interval_unit` (`days|weeks|months`), `interval_anchor` (`fixed|completion`), `weekdays_mask` (бит 0 — пн … бит 6 — вс), `times_json` (JSON-массив `HH:mm`, 1…8 времён), `start_date`, `end_date` nullable, `active`, `requires_data`, `show_on_home` default true (v5 — выводить ли в «Ближайших процедурах» на Главной), `created_at`, `updated_at`. Индексы: `procedures_category(category_id)`, `procedures_pet(pet_id)`.
 
 ## `procedure_occurrences` (v3)
 
-`id, procedure_id` FK→`procedures.id`, `scheduled_at` UTC, `due_date` LocalDate, `slot_index`, `status` (`planned|done|skipped`), `completed_at` nullable, `note`, `created_at`. Уникальный индекс `procedure_occurrences_unique(procedure_id, scheduled_at)`; индекс `procedure_occurrences_scheduled(scheduled_at)`.
+`id, procedure_id` FK→`procedures.id`, `scheduled_at` UTC, `due_date` LocalDate, `slot_index`, `status` (`planned|done|skipped`), `completed_at` nullable, `note`, `duration_minutes` nullable (ввод при выполнении прогулки — v5), `amount_grams` nullable (ввод при выполнении кормления — v5), `created_at`. Уникальный индекс `procedure_occurrences_unique(procedure_id, scheduled_at)`; индекс `procedure_occurrences_scheduled(scheduled_at)`.
 
 - Генерация вхождений: `ProcedureScheduler` (`lib/core/features/procedures/logic/procedure_scheduler.dart`): `daily`/`weekly`/`interval fixed` — окно `сегодня−7…сегодня+60` + ближайшая дата fixed-интервала; `interval completion` — следующая дата от даты выполнения (или старта), хранится один активный цикл; `done`/`skipped` разрешают вхождение, для интервалов создаётся следующий цикл.
 - `times` задаются явно пользователем (`AppTimePickerField`, 24ч); при `intervalAnchor = fixed` отсчёт от `start_date` по календарю с зажимом конца месяца (31 янв + 1 мес = 28/29 фев); при `completion` — от даты выполнения.
+- Выполнение прогулки/кормления (`ProceduresTodayViewModel.markDone`) создаёт запись дневника с `duration_minutes`/`amount_grams`, поэтому аналитика связана с процедурами.
 
 ## `health_records` (v2)
 
@@ -87,16 +90,22 @@
 
 ## `feeding_plans` (v2)
 
-Один план на питомца: `id`, `pet_id` FK→`pets.id` (индекс `feeding_plans_pet`), `food_kind` (`dry|wet|natural|mixed`), `brand`, `calories_per_100g` INTEGER nullable, `package_weight_grams` INTEGER nullable, `activity_level` (`low|normal|high`), `manual_norm_grams_per_day` INTEGER nullable, `notes`, `created_at`, `updated_at`.
+Один план на питомца: `id`, `pet_id` FK→`pets.id` (индекс `feeding_plans_pet`), `food_kind` (`dry|wet|natural|mixed`), `brand`, `calories_per_100g` INTEGER nullable, `package_weight_grams` INTEGER nullable, `activity_level` (`low|normal|high`), `manual_norm_grams_per_day` INTEGER nullable, `meals_per_day` INTEGER default 1 (v5 — число приёмов в день), `portion_grams_json` TEXT default `[]` (v5 — JSON-массив граммов на каждый приём), `notes`, `created_at`, `updated_at`.
+
+## `attachments` (v5)
+
+Бинарные вложения в БД, чтобы переживать экспорт/импорт backup:
+`id` INTEGER PK autoincrement, `file_name`, `mime_type`, `size_bytes`, `bytes` BLOB, `created_at` UTC.
+`AttachmentService` сохраняет выбранные фото/файлы в эту таблицу и возвращает ссылку `db:<id>`; старые файловые пути по-прежнему читаются и удаляются. Ссылки `db:<id>` используются в `pets.photo_path`, `health_records.attachment_path`, `documents.file_path`.
 
 ## `documents` (v2)
 
-`id`, `pet_id` FK→`pets.id` (индекс `documents_pet_date(pet_id, document_date)`), `title`, `kind` (`passport|tests|receipt|other`), `document_date` LocalDate, `expires_on` LocalDate nullable, `file_path` nullable, `notes`, `created_at`, `updated_at`.
+`id`, `pet_id` FK→`pets.id` (индекс `documents_pet_date(pet_id, document_date)`), `title`, `kind` (`passport|tests|receipt|other`), `document_date` LocalDate, `expires_on` LocalDate nullable, `file_path` nullable (`db:<id>` или legacy-путь), `notes`, `created_at`, `updated_at`.
 
 ## Правила
 
-- `onCreate`: `createAll` + `PRAGMA application_id = 0x50445259`; `beforeOpen`: `PRAGMA foreign_keys = ON`.
+- `onCreate`: `createAll` + `PRAGMA application_id = 0x50445259` + предустановленные категории «Прогулка»/«Кормление»; `beforeOpen`: `PRAGMA foreign_keys = ON`.
 - Удаление питомца удаляет его записи дневника, ветпаспорт, вес, кормление и документы в одной транзакции; привязанные процедуры остаются в справочнике (pet_id обнуляется).
-- Миграция v1→v2 (`onUpgrade` from < 2): новые колонки `pets` и таблицы `health_records`, `weight_entries`, `feeding_plans`, `documents`. Миграция v2→v3 (`from < 3`): удаляет старую таблицу `reminders`, создаёт `procedure_categories`, `procedures`, `procedure_occurrences` с индексами. Миграция v3→v4: добавляет в `pets` колонки `height_cm`, `chest_cm`, `neck_cm`, `back_length_cm`. Дампы: `drift_schemas/drift_schema_v1.json`…`v4.json`.
-- Backup валидирует `PRAGMA application_id`, `user_version` (1…installed), `integrity_check = ok`, `foreign_key_check` пуст.
+- Миграция v1→v2 (`onUpgrade` from < 2): новые колонки `pets` и таблицы `health_records`, `weight_entries`, `feeding_plans`, `documents`. Миграция v2→v3 (`from < 3`): удаляет старую таблицу `reminders`, создаёт `procedure_categories`, `procedures`, `procedure_occurrences` с индексами. Миграция v3→v4: добавляет в `pets` колонки `height_cm`, `chest_cm`, `neck_cm`, `back_length_cm`. Миграция v4→v5 (`from < 5`): создаёт `attachments`, добавляет `procedure_categories.kind/system_key`, `procedures.show_on_home`, `procedure_occurrences.duration_minutes/amount_grams`, `diary_entries.amount_grams`, `feeding_plans.meals_per_day/portion_grams_json`, проставляет `kind = other` существующим категориям и создаёт системные категории; при миграции с ранних версий колонки добавляются только если их ещё нет (`_addColumnIfMissing`). Дампы: `drift_schemas/drift_schema_v1.json`…`v5.json`.
+- Backup валидирует `PRAGMA application_id`, `user_version` (1…installed), `integrity_check = ok`, `foreign_key_check` пуст. Вложения в `attachments` входят в SQLite-снимок и переносятся вместе с БД.
 - После изменения схемы: `dart run build_runner build`, `dart run drift_dev schema generate drift_schemas test/generated_migrations`, поднять `schemaVersion` и добавить миграцию.

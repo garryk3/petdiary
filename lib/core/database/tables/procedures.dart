@@ -34,6 +34,7 @@ class Procedures extends Table {
   TextColumn get endDate => text().map(const LocalDateConverter()).nullable()();
   BoolColumn get active => boolean().withDefault(const Constant(true))();
   BoolColumn get requiresData => boolean().withDefault(const Constant(false))();
+  BoolColumn get showOnHome => boolean().withDefault(const Constant(true))();
   TextColumn get createdAt => text().map(const UtcTimestampConverter())();
   TextColumn get updatedAt => text().map(const UtcTimestampConverter())();
 }

@@ -66,6 +66,8 @@ final class ProcedureOccurrenceRepositoryImpl
     ProcedureOccurrenceStatus status, {
     DateTime? completedAt,
     String? note,
+    int? durationMinutes,
+    int? amountGrams,
   }) => dao.updateStatus(
     id: id,
     status: status.name,
@@ -73,6 +75,8 @@ final class ProcedureOccurrenceRepositoryImpl
         completedAt ??
         (status == ProcedureOccurrenceStatus.planned ? null : db.clock()),
     note: note,
+    durationMinutes: durationMinutes,
+    amountGrams: amountGrams,
   );
 
   @override
@@ -96,6 +100,8 @@ final class ProcedureOccurrenceRepositoryImpl
         ),
         completedAt: row.completedAt,
         note: row.note,
+        durationMinutes: row.durationMinutes,
+        amountGrams: row.amountGrams,
         createdAt: row.createdAt,
       );
 }

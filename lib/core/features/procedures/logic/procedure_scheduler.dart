@@ -95,6 +95,8 @@ class ProcedureScheduler {
     required ProcedureOccurrenceStatus status,
     required String notificationBody,
     String? note,
+    int? durationMinutes,
+    int? amountGrams,
   }) async {
     await notifications.cancel(occurrenceNotificationId(occurrence.id));
     await occurrences.markStatus(
@@ -102,6 +104,8 @@ class ProcedureScheduler {
       status,
       completedAt: _clock().toUtc(),
       note: note,
+      durationMinutes: durationMinutes,
+      amountGrams: amountGrams,
     );
     if (!procedure.active) return;
 

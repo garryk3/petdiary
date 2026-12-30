@@ -14,6 +14,8 @@ final class ProcedureOccurrence {
     required this.status,
     required this.completedAt,
     required this.note,
+    this.durationMinutes,
+    this.amountGrams,
     required this.createdAt,
   });
 
@@ -27,6 +29,12 @@ final class ProcedureOccurrence {
   final ProcedureOccurrenceStatus status;
   final DateTime? completedAt;
   final String note;
+
+  /// Длительность прогулки в минутах, введённая при выполнении.
+  final int? durationMinutes;
+
+  /// Количество корма в граммах, введённое при выполнении.
+  final int? amountGrams;
   final DateTime createdAt;
 
   bool get isPlanned => status == ProcedureOccurrenceStatus.planned;

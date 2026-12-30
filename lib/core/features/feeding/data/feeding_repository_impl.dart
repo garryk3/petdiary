@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/database/daos/feeding_dao.dart';
@@ -30,6 +32,8 @@ final class FeedingRepositoryImpl implements FeedingRepository {
     int? packageWeightGrams,
     required FeedingActivityLevel activityLevel,
     int? manualNormGramsPerDay,
+    int mealsPerDay = 1,
+    List<int> portionGrams = const [],
     required String notes,
   }) async {
     final now = db.clock();
@@ -44,6 +48,8 @@ final class FeedingRepositoryImpl implements FeedingRepository {
           packageWeightGrams: Value(packageWeightGrams),
           activityLevel: Value(activityLevel.name),
           manualNormGramsPerDay: Value(manualNormGramsPerDay),
+          mealsPerDay: Value(mealsPerDay),
+          portionGramsJson: Value(jsonEncode(portionGrams)),
           notes: Value(notes),
           createdAt: now,
           updatedAt: now,
@@ -61,6 +67,8 @@ final class FeedingRepositoryImpl implements FeedingRepository {
         packageWeightGrams: packageWeightGrams,
         activityLevel: activityLevel.name,
         manualNormGramsPerDay: manualNormGramsPerDay,
+        mealsPerDay: mealsPerDay,
+        portionGramsJson: jsonEncode(portionGrams),
         notes: notes,
         createdAt: existing.createdAt,
         updatedAt: now,
@@ -86,8 +94,25 @@ final class FeedingRepositoryImpl implements FeedingRepository {
       orElse: () => FeedingActivityLevel.normal,
     ),
     manualNormGramsPerDay: row.manualNormGramsPerDay,
+    mealsPerDay: row.mealsPerDay < 1 ? 1 : row.mealsPerDay,
+    portionGrams: _decodePortions(row.portionGramsJson),
     notes: row.notes,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );
+
+  static List<int> _decodePortions(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return [
+          for (final item in decoded)
+            if (item is int && item >= 0) item,
+        ];
+      }
+    } on FormatException {
+      // повреждённый JSON не роняет план
+    }
+    return const [];
+  }
 }

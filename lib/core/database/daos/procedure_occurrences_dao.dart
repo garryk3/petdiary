@@ -78,11 +78,19 @@ class ProcedureOccurrencesDao extends DatabaseAccessor<AppDatabase>
     required String status,
     DateTime? completedAt,
     String? note,
+    int? durationMinutes,
+    int? amountGrams,
   }) => (update(procedureOccurrences)..where((o) => o.id.equals(id))).write(
     ProcedureOccurrencesCompanion(
       status: Value(status),
       completedAt: Value(completedAt),
       note: note == null ? const Value.absent() : Value(note),
+      durationMinutes: durationMinutes == null
+          ? const Value.absent()
+          : Value(durationMinutes),
+      amountGrams: amountGrams == null
+          ? const Value.absent()
+          : Value(amountGrams),
     ),
   );
 

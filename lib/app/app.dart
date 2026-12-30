@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:glfuikit/glfuikit.dart';
 import 'package:petdiary/app/router.dart';
 import 'package:petdiary/app/routes.dart';
+import 'package:petdiary/app/splash/splash_video_overlay.dart';
 import 'package:petdiary/app/theme/app_theme_mode.dart';
 import 'package:petdiary/app/theme/brand_theme.dart';
 import 'package:petdiary/app/uikit_strings.dart';
@@ -153,6 +154,8 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
           ],
           locale: const Locale('ru'),
           supportedLocales: const [Locale('ru')],
+          builder: (context, child) =>
+              SplashVideoOverlay(child: child ?? const SizedBox.shrink()),
         ),
       ),
     );

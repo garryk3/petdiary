@@ -13,12 +13,14 @@ class DocumentFormViewModel {
     required this.petRepository,
     required this.attachments,
     this.documentId,
+    this.initialPetId,
   });
 
   final DocumentRepository repository;
   final PetRepository petRepository;
   final AttachmentGateway attachments;
   final int? documentId;
+  final int? initialPetId;
 
   final Signal<Document?> existing = signal(null);
   final Signal<List<Pet>> pets = signal(const []);

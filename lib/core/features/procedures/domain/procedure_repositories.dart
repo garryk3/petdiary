@@ -4,6 +4,11 @@ import 'package:petdiary/core/features/procedures/domain/procedure_category.dart
 import 'package:petdiary/core/features/procedures/domain/procedure_occurrence.dart';
 
 /// Категория используется процедурами — удаление запрещено.
+/// Системную категорию нельзя удалить.
+final class ProcedureCategorySystemException implements Exception {
+  const ProcedureCategorySystemException();
+}
+
 final class ProcedureCategoryInUseException implements Exception {
   const ProcedureCategoryInUseException(this.proceduresCount);
 
@@ -18,7 +23,11 @@ abstract interface class ProcedureCategoryRepository {
 
   Future<ProcedureCategory?> findById(int id);
 
-  Future<int> create({required String name, required String iconKey});
+  Future<int> create({
+    required String name,
+    required String iconKey,
+    ProcedureCategoryKind kind = ProcedureCategoryKind.other,
+  });
 
   Future<void> update(ProcedureCategory category);
 
@@ -45,6 +54,7 @@ final class ProcedureDraft {
     this.endDate,
     this.active = true,
     this.requiresData = false,
+    this.showOnHome = true,
   });
 
   final int categoryId;
@@ -61,6 +71,7 @@ final class ProcedureDraft {
   final LocalDate? endDate;
   final bool active;
   final bool requiresData;
+  final bool showOnHome;
 }
 
 /// Репозиторий процедур.
@@ -107,6 +118,8 @@ abstract interface class ProcedureOccurrenceRepository {
     ProcedureOccurrenceStatus status, {
     DateTime? completedAt,
     String? note,
+    int? durationMinutes,
+    int? amountGrams,
   });
 
   Future<void> deletePlannedFrom(int procedureId, DateTime fromUtc);

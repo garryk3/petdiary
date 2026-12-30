@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
+import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
@@ -12,7 +13,7 @@ import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
-/// Кормление: план, расчёт суточной нормы и последние кормления.
+/// Кормление: план активного питомца, расчёт нормы и история кормлений.
 class FeedingScreen extends StatefulWidget {
   const FeedingScreen({super.key, required this.viewModel});
 
@@ -29,14 +30,18 @@ class _FeedingScreenState extends State<FeedingScreen> {
   final TextEditingController _package = TextEditingController();
   final TextEditingController _manual = TextEditingController();
   final TextEditingController _notes = TextEditingController();
+  final TextEditingController _meals = TextEditingController(text: '1');
+  final List<TextEditingController> _portions = [];
   FeedingFoodKind _foodKind = FeedingFoodKind.dry;
   FeedingActivityLevel _activity = FeedingActivityLevel.normal;
   int? _hydratedPetId;
+  String _hydratedStamp = '';
   bool _hydrateScheduled = false;
 
   @override
   void initState() {
     super.initState();
+    _portions.add(TextEditingController());
     _viewModel.init();
   }
 
@@ -47,6 +52,7 @@ class _FeedingScreenState extends State<FeedingScreen> {
       oldWidget.viewModel.dispose();
       _viewModel = widget.viewModel;
       _hydratedPetId = null;
+      _hydratedStamp = '';
       _viewModel.init();
     }
   }
@@ -58,8 +64,19 @@ class _FeedingScreenState extends State<FeedingScreen> {
     _package.dispose();
     _manual.dispose();
     _notes.dispose();
+    _meals.dispose();
+    for (final controller in _portions) {
+      controller.dispose();
+    }
     _viewModel.dispose();
     super.dispose();
+  }
+
+  String _planStamp(FeedingViewModel vm) {
+    final plan = vm.planForSelected;
+    return plan == null
+        ? 'none'
+        : '${plan.id}:${plan.updatedAt.microsecondsSinceEpoch}';
   }
 
   void _hydrate(FeedingViewModel vm) {
@@ -73,7 +90,48 @@ class _FeedingScreenState extends State<FeedingScreen> {
     _notes.text = plan?.notes ?? '';
     _foodKind = plan?.foodKind ?? FeedingFoodKind.dry;
     _activity = plan?.activityLevel ?? FeedingActivityLevel.normal;
-    _hydratedPetId = vm.selectedPetId.value;
+    final meals = plan?.mealsPerDay ?? 1;
+    _meals.text = '$meals';
+    _syncPortions(meals, plan?.portionGrams ?? const []);
+    _hydratedPetId = vm.selectedPetId;
+    _hydratedStamp = _planStamp(vm);
+  }
+
+  void _syncPortions(int count, List<int> values) {
+    final existing = [for (final controller in _portions) controller.text];
+    while (_portions.length < count) {
+      _portions.add(TextEditingController());
+    }
+    while (_portions.length > count) {
+      _portions.removeLast().dispose();
+    }
+    for (var i = 0; i < count; i++) {
+      final text = values.isNotEmpty
+          ? (i < values.length && values[i] > 0 ? '${values[i]}' : '')
+          : (i < existing.length ? existing[i] : '');
+      _portions[i].text = text;
+    }
+  }
+
+  void _onMealsChanged(String raw) {
+    final count = int.tryParse(raw.trim());
+    if (count != null && count >= 1 && count <= 10) {
+      _syncPortions(count, const []);
+    }
+    setState(() {});
+  }
+
+  int? _totalGrams() {
+    var total = 0;
+    var hasValue = false;
+    for (final controller in _portions) {
+      final parsed = int.tryParse(controller.text.trim());
+      if (parsed != null && parsed > 0) {
+        total += parsed;
+        hasValue = true;
+      }
+    }
+    return hasValue ? total : null;
   }
 
   Future<void> _save() async {
@@ -85,6 +143,8 @@ class _FeedingScreenState extends State<FeedingScreen> {
       packageRaw: _package.text,
       activityLevel: _activity,
       manualRaw: _manual.text,
+      mealsRaw: _meals.text,
+      portionsRaw: [for (final controller in _portions) controller.text],
       notes: _notes.text,
     );
     if (!mounted) return;
@@ -113,6 +173,9 @@ class _FeedingScreenState extends State<FeedingScreen> {
     setState(() {
       _foodKind = FeedingFoodKind.dry;
       _activity = FeedingActivityLevel.normal;
+      _meals.text = '1';
+      _syncPortions(1, const []);
+      _hydratedStamp = 'none';
     });
     showAppSnackBar(context, message: l10n.feedingDeleted);
   }
@@ -129,6 +192,14 @@ class _FeedingScreenState extends State<FeedingScreen> {
     return rounded == rounded.roundToDouble()
         ? rounded.toStringAsFixed(0)
         : rounded.toStringAsFixed(1);
+  }
+
+  void _openCreateProcedure(FeedingViewModel vm) {
+    final petId = vm.selectedPetId;
+    final query = petId == null
+        ? 'category=feeding'
+        : 'category=feeding&petId=$petId';
+    context.go('${AppRoutes.procedureNew}?$query');
   }
 
   @override
@@ -159,7 +230,7 @@ class _FeedingScreenState extends State<FeedingScreen> {
               onRetry: vm.init,
             );
           }
-          final pets = vm.pets.value;
+          final pets = vm.pets;
           if (pets.isEmpty) {
             return AppEmptyState(
               icon: shadcn.LucideIcons.utensils,
@@ -169,15 +240,20 @@ class _FeedingScreenState extends State<FeedingScreen> {
               onAction: () => context.push(AppRoutes.petNew),
             );
           }
-          final selectedId = vm.selectedPetId.value;
-          if (selectedId != null && _hydratedPetId != selectedId) {
-            // Планы и питомцы приходят потоками: заполняем поля после кадра.
+          final selectedId = vm.selectedPetId;
+          final stamp = _planStamp(vm);
+          if (selectedId != null &&
+              (_hydratedPetId != selectedId || _hydratedStamp != stamp)) {
             if (!_hydrateScheduled) {
               _hydrateScheduled = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 _hydrateScheduled = false;
                 if (!mounted) return;
-                setState(() => _hydrate(vm));
+                final currentStamp = _planStamp(_viewModel);
+                if (_hydratedPetId != _viewModel.selectedPetId ||
+                    _hydratedStamp != currentStamp) {
+                  setState(() => _hydrate(_viewModel));
+                }
               });
             }
           }
@@ -194,7 +270,21 @@ class _FeedingScreenState extends State<FeedingScreen> {
                   manualNormGramsPerDay: int.tryParse(_manual.text.trim()),
                 );
           final hasSavedPlan = vm.planForSelected != null;
-          final history = vm.feedingHistory;
+          final history = vm.history;
+          final totalPortion = _totalGrams();
+          final historyAll = vm.historyAllDates.value;
+          final historyDateText = historyAll
+              ? l10n.feedingHistoryAllDates
+              : const DateFormatter().format(
+                  LocalDate.fromDateTime(vm.historyDate.value),
+                );
+          final gramsText = historyAll
+              ? l10n.feedingGramsAllTime(
+                  l10n.feedingGramsValue('${vm.gramsTotal}'),
+                )
+              : l10n.feedingGramsForDay(
+                  l10n.feedingGramsValue('${vm.gramsTotal}'),
+                );
           return AppListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -203,24 +293,6 @@ class _FeedingScreenState extends State<FeedingScreen> {
               AppSpacing.xl,
             ),
             children: [
-              if (pets.length > 1) ...[
-                AppSelect<int>(
-                  label: l10n.diaryPetLabel,
-                  value: selectedId,
-                  items: [
-                    for (final p in pets.values)
-                      AppSelectItem<int>(
-                        value: p.id,
-                        label: '${p.emoji} ${p.name}',
-                      ),
-                  ],
-                  onChanged: (value) {
-                    vm.selectPet(value);
-                    setState(() {});
-                  },
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
               AppWarningBanner(
                 message: l10n.feedingDisclaimer,
                 icon: shadcn.LucideIcons.info,
@@ -361,6 +433,35 @@ class _FeedingScreenState extends State<FeedingScreen> {
                     },
                   ),
                   AppTextField(
+                    label: l10n.feedingMealsPerDayLabel,
+                    controller: _meals,
+                    keyboardType: TextInputType.number,
+                    errorText: vm.mealsInvalid.value
+                        ? l10n.feedingMealsPerDayInvalid
+                        : null,
+                    onChanged: _onMealsChanged,
+                  ),
+                  for (var i = 0; i < _portions.length; i++)
+                    AppTextField(
+                      label: l10n.feedingPortionLabel(i + 1),
+                      controller: _portions[i],
+                      hint: l10n.feedingPortionHint,
+                      keyboardType: TextInputType.number,
+                      errorText: vm.portionInvalid.value
+                          ? l10n.feedingPortionInvalid
+                          : null,
+                      onChanged: (_) {
+                        vm.clearValidation();
+                        setState(() {});
+                      },
+                    ),
+                  AppText(
+                    totalPortion == null
+                        ? l10n.feedingTotalPortionUnknown
+                        : l10n.feedingTotalPortion('$totalPortion'),
+                    style: AppTheme.of(context).textTheme.bodyMedium,
+                  ),
+                  AppTextField(
                     label: l10n.feedingNotesLabel,
                     controller: _notes,
                     hint: l10n.feedingNotesHint,
@@ -388,14 +489,49 @@ class _FeedingScreenState extends State<FeedingScreen> {
                 label: l10n.feedingCreateProcedure,
                 variant: AppButtonVariant.tonal,
                 icon: shadcn.LucideIcons.alarmClock,
-                onPressed: () => context.go(AppRoutes.procedureNew),
+                onPressed: () => _openCreateProcedure(vm),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.feedingHistorySection,
-                child: history.isEmpty
-                    ? AppCard(child: AppText(l10n.feedingHistoryEmpty))
-                    : AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppDatePickerField(
+                            label: l10n.feedingHistoryDateLabel,
+                            valueText: historyDateText,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime.now(),
+                            onChanged: vm.setHistoryDate,
+                          ),
+                          AppFilterChip(
+                            label: l10n.feedingHistoryAllDates,
+                            selected: historyAll,
+                            onSelected: vm.setHistoryAllDates,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          AppText(
+                            gramsText,
+                            style: AppTheme.of(context).textTheme.titleSmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (history.isEmpty)
+                      AppCard(
+                        child: AppText(
+                          historyAll
+                              ? l10n.feedingHistoryEmpty
+                              : l10n.feedingHistoryEmptyDay,
+                        ),
+                      )
+                    else
+                      AppCard(
                         padding: EdgeInsets.zero,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -410,9 +546,15 @@ class _FeedingScreenState extends State<FeedingScreen> {
                                 title: history[i].title.isEmpty
                                     ? l10n.entryKindFeeding
                                     : history[i].title,
-                                subtitle: const DateFormatter().formatDateTime(
-                                  history[i].occurredAt,
-                                ),
+                                subtitle: [
+                                  const DateFormatter().formatDateTime(
+                                    history[i].occurredAt,
+                                  ),
+                                  if (history[i].amountGrams != null)
+                                    l10n.feedingGramsValue(
+                                      '${history[i].amountGrams}',
+                                    ),
+                                ].join(' · '),
                                 leading: AppIcon(
                                   shadcn.LucideIcons.utensils,
                                   color: AppTheme.of(context)
@@ -424,6 +566,16 @@ class _FeedingScreenState extends State<FeedingScreen> {
                           ],
                         ),
                       ),
+                    if (vm.hasMoreHistory) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      AppButton(
+                        label: l10n.feedingLoadMore,
+                        variant: AppButtonVariant.tonal,
+                        onPressed: vm.loadMoreHistory,
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ],
           );

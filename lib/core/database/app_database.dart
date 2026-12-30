@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:petdiary/core/database/converters/local_date_converter.dart';
 import 'package:petdiary/core/database/converters/utc_timestamp_converter.dart';
+import 'package:petdiary/core/database/daos/attachments_dao.dart';
 import 'package:petdiary/core/database/daos/diary_dao.dart';
 import 'package:petdiary/core/database/daos/documents_dao.dart';
 import 'package:petdiary/core/database/daos/feeding_dao.dart';
@@ -13,6 +14,7 @@ import 'package:petdiary/core/database/daos/procedures_dao.dart';
 import 'package:petdiary/core/database/daos/settings_dao.dart';
 import 'package:petdiary/core/database/daos/weight_dao.dart';
 import 'package:petdiary/core/database/tables/app_settings.dart';
+import 'package:petdiary/core/database/tables/attachments.dart';
 import 'package:petdiary/core/database/tables/diary_entries.dart';
 import 'package:petdiary/core/database/tables/documents.dart';
 import 'package:petdiary/core/database/tables/feeding_plans.dart';
@@ -31,7 +33,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x50445259;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 4;
+const appDatabaseSchemaVersion = 5;
 
 /// Локальная SQLite-база дневника питомца (Drift).
 @DriftDatabase(
@@ -40,6 +42,7 @@ const appDatabaseSchemaVersion = 4;
     DiaryEntries,
     Notifications,
     AppSettings,
+    Attachments,
     HealthRecords,
     WeightEntries,
     FeedingPlans,
@@ -52,6 +55,7 @@ const appDatabaseSchemaVersion = 4;
     PetsDao,
     DiaryDao,
     NotificationsDao,
+    AttachmentsDao,
     SettingsDao,
     HealthDao,
     WeightDao,
@@ -82,6 +86,7 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(
         'PRAGMA application_id = $appDatabaseApplicationId',
       );
+      await _seedSystemCategories();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -126,11 +131,90 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(pets, pets.neckCm);
         await m.addColumn(pets, pets.backLengthCm);
       }
+      if (from < 5) {
+        // v5: вложения в БД, предустановленные категории и поля процедур/кормления.
+        // Таблицы, созданные шагом from < 3/from < 2, уже имеют актуальную
+        // схему v5, поэтому колонки добавляем только при их отсутствии.
+        await m.createTable(attachments);
+        await _addColumnIfMissing(
+          m,
+          procedureCategories,
+          procedureCategories.kind,
+        );
+        await _addColumnIfMissing(
+          m,
+          procedureCategories,
+          procedureCategories.systemKey,
+        );
+        await _addColumnIfMissing(m, procedures, procedures.showOnHome);
+        await _addColumnIfMissing(
+          m,
+          procedureOccurrences,
+          procedureOccurrences.durationMinutes,
+        );
+        await _addColumnIfMissing(
+          m,
+          procedureOccurrences,
+          procedureOccurrences.amountGrams,
+        );
+        await _addColumnIfMissing(m, diaryEntries, diaryEntries.amountGrams);
+        await _addColumnIfMissing(m, feedingPlans, feedingPlans.mealsPerDay);
+        await _addColumnIfMissing(
+          m,
+          feedingPlans,
+          feedingPlans.portionGramsJson,
+        );
+        await customStatement(
+          "UPDATE procedure_categories SET kind = 'other' WHERE kind IS NULL",
+        );
+        await _seedSystemCategories();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _addColumnIfMissing(
+    Migrator m,
+    TableInfo table,
+    GeneratedColumn column,
+  ) async {
+    final info = await customSelect(
+      'PRAGMA table_info("${table.actualTableName}")',
+    ).get();
+    final exists = info.any((row) => row.read<String>('name') == column.name);
+    if (!exists) {
+      await m.addColumn(table, column);
+    }
+  }
+
+  /// Предустановленные категории «Прогулка» и «Кормление».
+  Future<void> _seedSystemCategories() async {
+    final rows = await select(procedureCategories).get();
+    final keys = {
+      for (final row in rows)
+        if (row.systemKey != null) row.systemKey!,
+    };
+    final now = clock();
+    final defaults = [
+      ('walk', 'Прогулка', '🦮'),
+      ('feeding', 'Кормление', '🍖'),
+    ];
+    for (final (key, name, emoji) in defaults) {
+      if (keys.contains(key)) continue;
+      await into(procedureCategories).insert(
+        ProcedureCategoriesCompanion.insert(
+          name: name,
+          emoji: Value(emoji),
+          kind: Value(key),
+          systemKey: Value(key),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+  }
 
   static DateTime _utcNow() => DateTime.now().toUtc();
 }

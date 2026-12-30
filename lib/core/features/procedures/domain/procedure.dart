@@ -61,6 +61,7 @@ final class Procedure {
     required this.endDate,
     required this.active,
     required this.requiresData,
+    this.showOnHome = true,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -83,6 +84,7 @@ final class Procedure {
   final LocalDate? endDate;
   final bool active;
   final bool requiresData;
+  final bool showOnHome;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -116,6 +118,7 @@ final class Procedure {
     bool clearEndDate = false,
     bool? active,
     bool? requiresData,
+    bool? showOnHome,
     DateTime? updatedAt,
   }) => Procedure(
     id: id,
@@ -137,6 +140,7 @@ final class Procedure {
     endDate: clearEndDate ? null : endDate ?? this.endDate,
     active: active ?? this.active,
     requiresData: requiresData ?? this.requiresData,
+    showOnHome: showOnHome ?? this.showOnHome,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
