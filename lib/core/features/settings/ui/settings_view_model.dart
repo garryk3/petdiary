@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:petdiary/core/features/settings/domain/display_settings_repository.dart';
 import 'package:signals/signals.dart';
 
-/// ViewModel настроек отображения: выбор темы.
+/// ViewModel настроек отображения: выбор темы и пропуск видеозаставки.
 class SettingsViewModel {
   SettingsViewModel({required this.display});
 
@@ -12,15 +12,22 @@ class SettingsViewModel {
   final Signal<AppThemePreference> themePreference = signal(
     AppThemePreference.system,
   );
+  final Signal<bool> skipSplashVideo = signal(false);
 
   StreamSubscription<AppThemePreference>? _subscription;
+  StreamSubscription<bool>? _skipSplashSubscription;
   bool _disposed = false;
 
   void init() {
     _subscription?.cancel();
+    _skipSplashSubscription?.cancel();
     _subscription = display.watchThemePreference().listen((preference) {
       if (_disposed) return;
       themePreference.value = preference;
+    }, onError: (Object _) {});
+    _skipSplashSubscription = display.watchSkipSplashVideo().listen((skip) {
+      if (_disposed) return;
+      skipSplashVideo.value = skip;
     }, onError: (Object _) {});
   }
 
@@ -34,9 +41,21 @@ class SettingsViewModel {
     }
   }
 
+  Future<void> setSkipSplashVideo(bool skip) async {
+    if (_disposed) return;
+    skipSplashVideo.value = skip;
+    try {
+      await display.setSkipSplashVideo(skip);
+    } on Object {
+      // Значение уже показано; подписка вернёт фактическое состояние.
+    }
+  }
+
   void dispose() {
     _disposed = true;
     _subscription?.cancel();
+    _skipSplashSubscription?.cancel();
     _subscription = null;
+    _skipSplashSubscription = null;
   }
 }
