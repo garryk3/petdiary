@@ -2557,12 +2557,6 @@ abstract class AppLocalizations {
   /// **'Динамика веса'**
   String get weightChartTitle;
 
-  /// weightChartSummary
-  ///
-  /// In ru, this message translates to:
-  /// **'График веса: {count} измерений, последнее {last}'**
-  String weightChartSummary(int count, String last);
-
   /// weightChartSummaryGranularity
   ///
   /// In ru, this message translates to:
@@ -2717,12 +2711,6 @@ abstract class AppLocalizations {
   /// **'Кормление'**
   String get feedingTitle;
 
-  /// feedingDisclaimer
-  ///
-  /// In ru, this message translates to:
-  /// **'Норма рассчитана по упрощённой формуле (RER × коэффициент) и является ориентиром. Уточняйте норму у ветеринара и на упаковке корма.'**
-  String get feedingDisclaimer;
-
   /// feedingPlanSection
   ///
   /// In ru, this message translates to:
@@ -2759,30 +2747,6 @@ abstract class AppLocalizations {
   /// **'Смешанный'**
   String get feedingKindMixed;
 
-  /// feedingActivityLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Активность'**
-  String get feedingActivityLabel;
-
-  /// feedingActivityLow
-  ///
-  /// In ru, this message translates to:
-  /// **'Низкая'**
-  String get feedingActivityLow;
-
-  /// feedingActivityNormal
-  ///
-  /// In ru, this message translates to:
-  /// **'Обычная'**
-  String get feedingActivityNormal;
-
-  /// feedingActivityHigh
-  ///
-  /// In ru, this message translates to:
-  /// **'Высокая'**
-  String get feedingActivityHigh;
-
   /// feedingBrandLabel
   ///
   /// In ru, this message translates to:
@@ -2794,42 +2758,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Название корма'**
   String get feedingBrandHint;
-
-  /// feedingCaloriesLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Калорийность, ккал/100 г'**
-  String get feedingCaloriesLabel;
-
-  /// feedingCaloriesHint
-  ///
-  /// In ru, this message translates to:
-  /// **'С упаковки'**
-  String get feedingCaloriesHint;
-
-  /// feedingCaloriesInvalid
-  ///
-  /// In ru, this message translates to:
-  /// **'Введите число больше 0'**
-  String get feedingCaloriesInvalid;
-
-  /// feedingPackageLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Вес упаковки, кг'**
-  String get feedingPackageLabel;
-
-  /// feedingPackageHint
-  ///
-  /// In ru, this message translates to:
-  /// **'Необязательно'**
-  String get feedingPackageHint;
-
-  /// feedingPackageInvalid
-  ///
-  /// In ru, this message translates to:
-  /// **'Введите вес числом'**
-  String get feedingPackageInvalid;
 
   /// feedingManualNormLabel
   ///
@@ -2891,41 +2819,11 @@ abstract class AppLocalizations {
   /// **'Удалить план'**
   String get feedingDelete;
 
-  /// feedingNormSection
-  ///
-  /// In ru, this message translates to:
-  /// **'Норма корма'**
-  String get feedingNormSection;
-
   /// feedingNormGrams
   ///
   /// In ru, this message translates to:
   /// **'{value} г/день'**
   String feedingNormGrams(String value);
-
-  /// feedingNormKcal
-  ///
-  /// In ru, this message translates to:
-  /// **'{value} ккал/день'**
-  String feedingNormKcal(String value);
-
-  /// feedingNormManual
-  ///
-  /// In ru, this message translates to:
-  /// **'Используется ручная норма'**
-  String get feedingNormManual;
-
-  /// feedingNormNoCalories
-  ///
-  /// In ru, this message translates to:
-  /// **'Укажите калорийность корма, чтобы получить норму в граммах'**
-  String get feedingNormNoCalories;
-
-  /// feedingNoWeight
-  ///
-  /// In ru, this message translates to:
-  /// **'Укажите вес питомца в профиле или добавьте взвешивание'**
-  String get feedingNoWeight;
 
   /// feedingHistorySection
   ///
@@ -3220,18 +3118,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Документов: {count}'**
   String homeDocumentsCount(int count);
-
-  /// feedingNormGramsLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Норма в граммах'**
-  String get feedingNormGramsLabel;
-
-  /// feedingNormKcalLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Калорийность рациона'**
-  String get feedingNormKcalLabel;
 
   /// Плейсхолдер поля выбора времени.
   ///
@@ -4049,35 +3935,11 @@ abstract class AppLocalizations {
   /// **'Всего в день: —'**
   String get feedingTotalPortionUnknown;
 
-  /// feedingHistoryDateLabel
-  ///
-  /// In ru, this message translates to:
-  /// **'Дата'**
-  String get feedingHistoryDateLabel;
-
-  /// feedingHistoryAllDates
-  ///
-  /// In ru, this message translates to:
-  /// **'Все даты'**
-  String get feedingHistoryAllDates;
-
-  /// feedingGramsForDay
-  ///
-  /// In ru, this message translates to:
-  /// **'За день: {grams} г'**
-  String feedingGramsForDay(Object grams);
-
   /// feedingGramsAllTime
   ///
   /// In ru, this message translates to:
   /// **'За всё время: {grams} г'**
   String feedingGramsAllTime(Object grams);
-
-  /// feedingHistoryEmptyDay
-  ///
-  /// In ru, this message translates to:
-  /// **'За выбранный день кормлений нет'**
-  String get feedingHistoryEmptyDay;
 
   /// feedingLoadMore
   ///
