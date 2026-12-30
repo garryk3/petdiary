@@ -110,6 +110,19 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
             ),
             AppSection(
+              header: l10n.settingsHealthSection,
+              child: AppCard(
+                padding: EdgeInsets.zero,
+                child: AppListTile(
+                  title: l10n.medicinesTitle,
+                  subtitle: l10n.medicinesSettingsSubtitle,
+                  leading: const AppIcon(shadcn.LucideIcons.pill),
+                  trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                  onTap: () => context.push(AppRoutes.medicines),
+                ),
+              ),
+            ),
+            AppSection(
               header: l10n.settingsDisplaySection,
               child: AppCard(
                 child: Column(

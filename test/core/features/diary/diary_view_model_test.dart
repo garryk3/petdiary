@@ -6,6 +6,7 @@ import 'package:petdiary/core/features/diary/data/diary_entry_repository_impl.da
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
 import 'package:petdiary/core/features/diary/ui/diary_view_model.dart';
+import 'package:petdiary/core/features/health/data/medicine_repository_impl.dart';
 import 'package:petdiary/core/features/pets/data/pet_repository_impl.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
 
@@ -41,6 +42,11 @@ void main() {
     vm = DiaryViewModel(
       repository: diaryRepository,
       petRepository: petRepository,
+      medicineRepository: MedicineRepositoryImpl(
+        medicines: db.medicinesDao,
+        diary: db.diaryDao,
+        db: db,
+      ),
       clock: () => now,
     );
   });

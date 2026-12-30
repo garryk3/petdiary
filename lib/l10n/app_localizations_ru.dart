@@ -248,6 +248,83 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryPetLabel => 'Питомец';
 
   @override
+  String get diaryMedicineLabel => 'Лекарство';
+
+  @override
+  String get diaryMedicineNone => 'Без лекарства';
+
+  @override
+  String get diaryMedicineEmptyHint => 'Справочник лекарств пуст.';
+
+  @override
+  String get diaryMedicineAdd => 'Добавить лекарство';
+
+  @override
+  String get medicinesTitle => 'Лекарства';
+
+  @override
+  String get medicinesAdd => 'Новое лекарство';
+
+  @override
+  String get medicinesEmptyTitle => 'Лекарств нет';
+
+  @override
+  String get medicinesEmptyMessage =>
+      'Добавьте лекарства, чтобы выбирать их в записях дневника.';
+
+  @override
+  String get medicinesSettingsSubtitle => 'Название и описание';
+
+  @override
+  String get medicineFormNewTitle => 'Новое лекарство';
+
+  @override
+  String get medicineFormEditTitle => 'Лекарство';
+
+  @override
+  String get medicineNameLabel => 'Название';
+
+  @override
+  String get medicineNameHint => 'Например, Антигельминтик';
+
+  @override
+  String get medicineNameRequired => 'Укажите название';
+
+  @override
+  String get medicineDescriptionLabel => 'Описание';
+
+  @override
+  String get medicineDescriptionHint => 'Дозировка, как принимать, заметки';
+
+  @override
+  String get medicineSaved => 'Лекарство сохранено';
+
+  @override
+  String get medicineDeleted => 'Лекарство удалено';
+
+  @override
+  String get medicineSaveFailed => 'Не удалось сохранить лекарство';
+
+  @override
+  String get medicineDeleteConfirmTitle => 'Удалить лекарство?';
+
+  @override
+  String medicineDeleteConfirmMessage(String name) {
+    return 'Удалить «$name» из справочника?';
+  }
+
+  @override
+  String get medicineDeleteConfirm => 'Удалить';
+
+  @override
+  String get medicineInUseTitle => 'Нельзя удалить';
+
+  @override
+  String medicineInUse(int count) {
+    return 'Лекарство используется в записях дневника ($count) и не может быть удалено.';
+  }
+
+  @override
   String get diarySaveFailed => 'Не удалось сохранить запись';
 
   @override
@@ -649,6 +726,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsDisplaySection => 'Отображение';
+
+  @override
+  String get settingsHealthSection => 'Здоровье';
 
   @override
   String get settingsThemeLabel => 'Тема';

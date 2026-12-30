@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/health/domain/medicine.dart';
+import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/notifications/domain/notification.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
@@ -12,6 +16,7 @@ class DiaryEntryFormViewModel {
   DiaryEntryFormViewModel({
     required this.repository,
     required this.petRepository,
+    required this.medicineRepository,
     required this.notifications,
     this.entryId,
     this.initialPetId,
@@ -19,12 +24,14 @@ class DiaryEntryFormViewModel {
 
   final DiaryEntryRepository repository;
   final PetRepository petRepository;
+  final MedicineRepository medicineRepository;
   final NotificationRepository notifications;
   final int? entryId;
   final int? initialPetId;
 
   final Signal<DiaryEntry?> existing = signal(null);
   final Signal<List<Pet>> pets = signal(const []);
+  final Signal<List<Medicine>> medicines = signal(const []);
   final Signal<bool> loading = signal(false);
   final Signal<bool> saving = signal(false);
   final Signal<bool> petInvalid = signal(false);
@@ -32,6 +39,7 @@ class DiaryEntryFormViewModel {
   final Signal<bool> amountInvalid = signal(false);
   final Signal<bool> saveFailed = signal(false);
 
+  StreamSubscription<List<Medicine>>? _medicinesSub;
   bool _disposed = false;
   bool get isEditing => entryId != null;
 
@@ -40,6 +48,12 @@ class DiaryEntryFormViewModel {
     try {
       final loadedPets = await petRepository.getAll();
       if (!_disposed) pets.value = loadedPets;
+      final loadedMedicines = await medicineRepository.getAll();
+      if (!_disposed) medicines.value = loadedMedicines;
+      _medicinesSub?.cancel();
+      _medicinesSub = medicineRepository.watchAll().listen((list) {
+        if (!_disposed) medicines.value = list;
+      }, onError: (Object _) {});
       if (entryId != null) {
         final entry = await _findEntry();
         if (!_disposed) existing.value = entry;
@@ -66,6 +80,7 @@ class DiaryEntryFormViewModel {
     required String notes,
     required String durationRaw,
     required String amountRaw,
+    int? medicineId,
     required DateTime occurredAt,
   }) async {
     if (_disposed || saving.value) return false;
@@ -83,6 +98,9 @@ class DiaryEntryFormViewModel {
     }
     saving.value = true;
     saveFailed.value = false;
+    final effectiveMedicineId = kind == DiaryEntryKind.medication
+        ? medicineId
+        : null;
     try {
       final current = existing.value;
       if (current == null) {
@@ -93,6 +111,7 @@ class DiaryEntryFormViewModel {
           notes: notes.trim(),
           durationMinutes: duration,
           amountGrams: amount,
+          medicineId: effectiveMedicineId,
           occurredAt: occurredAt,
         );
         await notifications.addIfAbsent(
@@ -112,6 +131,8 @@ class DiaryEntryFormViewModel {
             clearDuration: duration == null,
             amountGrams: amount,
             clearAmount: amount == null,
+            medicineId: effectiveMedicineId,
+            clearMedicine: effectiveMedicineId == null,
             occurredAt: occurredAt.toUtc(),
           ),
         );
@@ -149,5 +170,7 @@ class DiaryEntryFormViewModel {
 
   void dispose() {
     _disposed = true;
+    unawaited(_medicinesSub?.cancel());
+    _medicinesSub = null;
   }
 }

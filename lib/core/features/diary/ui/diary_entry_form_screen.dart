@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/ui/diary_entry_form_view_model.dart';
@@ -32,6 +34,7 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
   shadcn.TimeOfDay _time = shadcn.TimeOfDay.now();
   DiaryEntryKind _kind = DiaryEntryKind.walk;
   int? _petId;
+  int? _medicineId;
   DateTime _date = DateTime.now();
 
   @override
@@ -59,6 +62,7 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
       _notes.text = existing.notes;
       _duration.text = existing.durationMinutes?.toString() ?? '';
       _amount.text = existing.amountGrams?.toString() ?? '';
+      _medicineId = existing.medicineId;
       final local = existing.occurredAt.toLocal();
       _date = local;
       _time = shadcn.TimeOfDay(hour: local.hour, minute: local.minute);
@@ -103,6 +107,7 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
       notes: _notes.text,
       durationRaw: _kind == DiaryEntryKind.walk ? _duration.text : '',
       amountRaw: _kind == DiaryEntryKind.feeding ? _amount.text : '',
+      medicineId: _kind == DiaryEntryKind.medication ? _medicineId : null,
       occurredAt: occurredAt,
     );
     if (!mounted) return;
@@ -200,6 +205,38 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
                     ],
                     onChanged: (value) => setState(() => _kind = value),
                   ),
+                  if (_kind == DiaryEntryKind.medication) ...[
+                    if (vm.medicines.value.isEmpty) ...[
+                      AppText(
+                        l10n.diaryMedicineEmptyHint,
+                        style: AppTheme.of(context).textTheme.bodySmall,
+                      ),
+                      AppButton(
+                        label: l10n.diaryMedicineAdd,
+                        variant: AppButtonVariant.tonal,
+                        icon: shadcn.LucideIcons.pill,
+                        onPressed: () => context.push(AppRoutes.medicineNew),
+                      ),
+                    ] else
+                      AppSelect<int?>(
+                        label: l10n.diaryMedicineLabel,
+                        value: _medicineId,
+                        hint: l10n.diaryMedicineNone,
+                        items: [
+                          AppSelectItem<int?>(
+                            value: null,
+                            label: l10n.diaryMedicineNone,
+                          ),
+                          for (final medicine in vm.medicines.value)
+                            AppSelectItem<int?>(
+                              value: medicine.id,
+                              label: medicine.name,
+                            ),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _medicineId = value),
+                      ),
+                  ],
                   AppTextField(
                     label: l10n.diaryTitleLabel,
                     controller: _title,
