@@ -183,7 +183,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       vm.setPeriod(selection.first),
                 ),
               ),
-              if (vm.filteredEntries.isEmpty) ...[
+              if (vm.filteredEntries.isEmpty && weights.isEmpty) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Padding(
                   padding: const EdgeInsets.symmetric(

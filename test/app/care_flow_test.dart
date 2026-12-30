@@ -161,4 +161,40 @@ void main() {
       await _dispose(tester, locator);
     },
   );
+
+  testWidgets(
+    'аналитика: CTA пустого периода открывает форму записи и возвращает назад',
+    (tester) async {
+      final ServiceLocator locator = await buildTestLocator();
+      await locator.get<PetRepository>().create(
+        name: 'Рекс',
+        breed: '',
+        notes: '',
+        emoji: '🐶',
+      );
+
+      await tester.pumpWidget(PetDiaryApp(locator: locator));
+      await _settle(tester);
+      await tester.tap(find.bySemanticsLabel('Аналитика').first);
+      await _settle(tester);
+      expect(find.text('За этот период данных нет'), findsOneWidget);
+
+      final cta = find.widgetWithText(AppButton, 'Добавить запись');
+      await tester.scrollUntilVisible(
+        cta,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _settle(tester);
+      await tester.tap(cta);
+      await _settle(tester);
+      expect(find.text('Новая запись'), findsWidgets);
+
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.text('За этот период данных нет'), findsOneWidget);
+
+      await _dispose(tester, locator);
+    },
+  );
 }
