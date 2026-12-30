@@ -27,7 +27,7 @@ class MoreScreen extends StatelessWidget {
                   AppListTile(
                     title: l10n.healthPageTitle,
                     leading: const AppIcon(shadcn.LucideIcons.stethoscope),
-                    onTap: () => context.push(AppRoutes.health),
+                    onTap: () => context.go(AppRoutes.health),
                   ),
                   const AppDivider(
                     indent: AppSpacing.md,

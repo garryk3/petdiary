@@ -178,6 +178,16 @@ GoRouter buildRouter({required ServiceLocator locator}) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.health,
+                name: 'health',
+                builder: (context, state) =>
+                    HealthScreen(viewModel: locator.get<HealthViewModel>()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutes.analytics,
                 name: 'analytics',
                 builder: (context, state) => AnalyticsScreen(
@@ -325,12 +335,6 @@ GoRouter buildRouter({required ServiceLocator locator}) {
             },
           ),
         ],
-      ),
-      GoRoute(
-        path: AppRoutes.health,
-        name: 'health',
-        builder: (context, state) =>
-            HealthScreen(viewModel: locator.get<HealthViewModel>()),
       ),
       GoRoute(
         path: AppRoutes.medicationHistory,
@@ -503,6 +507,10 @@ List<AppNavigationDestination> _destinations(BuildContext context) {
     AppNavigationDestination(
       label: l10n.navProcedures,
       icon: shadcn.LucideIcons.listChecks,
+    ),
+    AppNavigationDestination(
+      label: l10n.healthPageTitle,
+      icon: shadcn.LucideIcons.stethoscope,
     ),
     AppNavigationDestination(
       label: l10n.navAnalytics,
