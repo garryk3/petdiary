@@ -20,6 +20,12 @@ final class ProcedureOccurrenceRepositoryImpl
       dao.watchAll().map((rows) => [for (final row in rows) _map(row)]);
 
   @override
+  Stream<List<ProcedureOccurrence>> watchOverduePlanned(DateTime beforeUtc) =>
+      dao
+          .watchOverduePlanned(beforeUtc)
+          .map((rows) => [for (final row in rows) _map(row)]);
+
+  @override
   Stream<List<ProcedureOccurrence>> watchBetween(
     DateTime startUtc,
     DateTime endUtc,

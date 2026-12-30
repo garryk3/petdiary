@@ -20,6 +20,22 @@ class ProcedureOccurrencesDao extends DatabaseAccessor<AppDatabase>
           ]))
           .watch();
 
+  /// Просроченные запланированные вхождения (раньше [beforeUtc]), свежие сверху.
+  Stream<List<ProcedureOccurrenceRow>> watchOverduePlanned(
+    DateTime beforeUtc,
+  ) =>
+      (select(procedureOccurrences)
+            ..where(
+              (o) =>
+                  o.status.equals('planned') &
+                  o.scheduledAt.isSmallerThanValue(_timestamp.toSql(beforeUtc)),
+            )
+            ..orderBy([
+              (o) => OrderingTerm.desc(o.scheduledAt),
+              (o) => OrderingTerm.desc(o.id),
+            ]))
+          .watch();
+
   Stream<List<ProcedureOccurrenceRow>> watchBetween(
     DateTime startUtc,
     DateTime endUtc,
