@@ -24,6 +24,8 @@ import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
 import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/health/ui/health_form_screen.dart';
 import 'package:petdiary/core/features/health/ui/health_form_view_model.dart';
+import 'package:petdiary/core/features/health/ui/health_screen.dart';
+import 'package:petdiary/core/features/health/ui/health_view_model.dart';
 import 'package:petdiary/core/features/health/ui/medicine_form_screen.dart';
 import 'package:petdiary/core/features/health/ui/medicine_form_view_model.dart';
 import 'package:petdiary/core/features/health/ui/medicines_screen.dart';
@@ -321,6 +323,12 @@ GoRouter buildRouter({required ServiceLocator locator}) {
             },
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.health,
+        name: 'health',
+        builder: (context, state) =>
+            HealthScreen(viewModel: locator.get<HealthViewModel>()),
       ),
       GoRoute(
         path: AppRoutes.healthNew,

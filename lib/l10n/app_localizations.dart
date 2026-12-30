@@ -1447,6 +1447,108 @@ abstract class AppLocalizations {
   /// **'Здоровье'**
   String get settingsHealthSection;
 
+  /// healthPageTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье'**
+  String get healthPageTitle;
+
+  /// healthNoPetTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет активного питомца'**
+  String get healthNoPetTitle;
+
+  /// healthNoPetMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте питомца, чтобы вести раздел здоровья.'**
+  String get healthNoPetMessage;
+
+  /// healthUpcomingSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшие процедуры здоровья'**
+  String get healthUpcomingSection;
+
+  /// healthUpcomingEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'На ближайшее время процедур здоровья нет'**
+  String get healthUpcomingEmpty;
+
+  /// healthMedicinesSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарства'**
+  String get healthMedicinesSection;
+
+  /// healthAddMedicine
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить лекарство'**
+  String get healthAddMedicine;
+
+  /// healthMedicationsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о приёме лекарств пока нет'**
+  String get healthMedicationsEmpty;
+
+  /// healthMedicationHistoryOpen
+  ///
+  /// In ru, this message translates to:
+  /// **'Вся история'**
+  String get healthMedicationHistoryOpen;
+
+  /// healthPassportSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Прививки и ветпаспорт'**
+  String get healthPassportSection;
+
+  /// healthPassportEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей ветпаспорта пока нет'**
+  String get healthPassportEmpty;
+
+  /// healthPassportAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить запись'**
+  String get healthPassportAdd;
+
+  /// healthAllergiesSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Аллергии и хронические болезни'**
+  String get healthAllergiesSection;
+
+  /// healthAllergiesEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указано'**
+  String get healthAllergiesEmpty;
+
+  /// healthOpenPassport
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть паспорт питомца'**
+  String get healthOpenPassport;
+
+  /// healthSymptomsSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Симптомы и визиты к врачу'**
+  String get healthSymptomsSection;
+
+  /// healthSymptomsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о симптомах и визитах нет'**
+  String get healthSymptomsEmpty;
+
   /// settingsThemeLabel
   ///
   /// In ru, this message translates to:

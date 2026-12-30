@@ -58,7 +58,7 @@ class ProcedureCategoryFormViewModel {
       } else {
         await repository.update(
           current.copyWith(
-            name: trimmed,
+            name: current.isSystem ? current.name : trimmed,
             iconKey: effectiveIcon,
             kind: current.isSystem ? current.kind : kind,
           ),

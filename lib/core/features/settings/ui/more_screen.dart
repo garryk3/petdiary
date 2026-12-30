@@ -25,6 +25,15 @@ class MoreScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   AppListTile(
+                    title: l10n.healthPageTitle,
+                    leading: const AppIcon(shadcn.LucideIcons.stethoscope),
+                    onTap: () => context.push(AppRoutes.health),
+                  ),
+                  const AppDivider(
+                    indent: AppSpacing.md,
+                    endIndent: AppSpacing.md,
+                  ),
+                  AppListTile(
                     title: l10n.procedureCategoriesTitle,
                     leading: const AppIcon(shadcn.LucideIcons.shapes),
                     onTap: () => context.push(AppRoutes.procedureCategories),

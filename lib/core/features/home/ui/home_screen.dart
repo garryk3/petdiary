@@ -196,6 +196,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         endIndent: AppSpacing.md,
                       ),
                       AppListTile(
+                        title: l10n.healthPageTitle,
+                        leading: const AppIcon(shadcn.LucideIcons.stethoscope),
+                        trailing: const AppIcon(
+                          shadcn.LucideIcons.chevronRight,
+                        ),
+                        onTap: () => context.push(AppRoutes.health),
+                      ),
+                      const AppDivider(
+                        indent: AppSpacing.md,
+                        endIndent: AppSpacing.md,
+                      ),
+                      AppListTile(
                         title: l10n.homeFeedingTile,
                         subtitle: _feedingSubtitle(l10n, vm),
                         leading: const AppIcon(shadcn.LucideIcons.utensils),
