@@ -45,6 +45,7 @@
 | about | `/more/about` | `AboutScreen` |
 | notifications | `/notifications` | `NotificationsScreen` (root push, лента, «Прочитать все», очистка при уходе) |
 | health | `/health` | `HealthScreen` (страница «Здоровье» активного питомца: ближайшие процедуры категории «Здоровье» без дублей повторяемых, лекарства с быстрым созданием и историей, прививки и ветпаспорт со статусами, аллергии и хронические болезни, симптомы и визиты к врачу) |
+| medication-history | `/health/medications` | `MedicationHistoryScreen` (история приёма лекарств активного питомца из дневника: дата/время, название лекарства, заметка; фильтр «всё время» / произвольный период дат) |
 | health-new | `/health/new` | `HealthFormScreen` (create) |
 | health-edit | `/health/:id/edit` | `HealthFormScreen` (edit + delete) |
 | weight | `/weight` | `WeightScreen` (вес, целевой вес, график `AppLineChart`, список) |

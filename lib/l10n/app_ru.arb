@@ -984,6 +984,38 @@
   "@healthSymptomsEmpty": {
     "description": "healthSymptomsEmpty"
   },
+  "medicationHistoryTitle": "История лекарств",
+  "@medicationHistoryTitle": {
+    "description": "medicationHistoryTitle"
+  },
+  "medicationHistoryAll": "Всё время",
+  "@medicationHistoryAll": {
+    "description": "medicationHistoryAll"
+  },
+  "medicationHistoryPeriod": "Период",
+  "@medicationHistoryPeriod": {
+    "description": "medicationHistoryPeriod"
+  },
+  "medicationHistoryFrom": "С",
+  "@medicationHistoryFrom": {
+    "description": "medicationHistoryFrom"
+  },
+  "medicationHistoryTo": "По",
+  "@medicationHistoryTo": {
+    "description": "medicationHistoryTo"
+  },
+  "medicationHistoryDatePlaceholder": "Выберите дату",
+  "@medicationHistoryDatePlaceholder": {
+    "description": "medicationHistoryDatePlaceholder"
+  },
+  "medicationHistoryEmpty": "Записей о приёме лекарств пока нет",
+  "@medicationHistoryEmpty": {
+    "description": "medicationHistoryEmpty"
+  },
+  "medicationHistoryEmptyPeriod": "За выбранный период записей нет",
+  "@medicationHistoryEmptyPeriod": {
+    "description": "medicationHistoryEmptyPeriod"
+  },
   "settingsThemeLabel": "Тема",
   "@settingsThemeLabel": {
     "description": "settingsThemeLabel"
