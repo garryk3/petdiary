@@ -822,6 +822,10 @@
   "@settingsThemeDark": {
     "description": "settingsThemeDark"
   },
+  "settingsSkipSplashLabel": "Пропускать видеозаставку",
+  "@settingsSkipSplashLabel": {
+    "description": "settingsSkipSplashLabel"
+  },
   "settingsNotificationsSection": "Уведомления",
   "@settingsNotificationsSection": {
     "description": "settingsNotificationsSection"
