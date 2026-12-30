@@ -3581,6 +3581,18 @@ abstract class AppLocalizations {
   /// **'На сегодня процедур нет'**
   String get proceduresTodayEmpty;
 
+  /// missedProceduresSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущенные процедуры'**
+  String get missedProceduresSection;
+
+  /// missedProceduresLoadMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ещё'**
+  String get missedProceduresLoadMore;
+
   /// notificationsProcedureCreated
   ///
   /// In ru, this message translates to:

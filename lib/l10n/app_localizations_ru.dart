@@ -1875,6 +1875,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get proceduresTodayEmpty => 'На сегодня процедур нет';
 
   @override
+  String get missedProceduresSection => 'Пропущенные процедуры';
+
+  @override
+  String get missedProceduresLoadMore => 'Показать ещё';
+
+  @override
   String notificationsProcedureCreated(String title) {
     return 'Создана процедура: $title';
   }
