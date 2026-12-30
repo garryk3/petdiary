@@ -154,4 +154,31 @@ void main() {
       expect(vm.filteredEntries.map((entry) => entry.title), ['Чужое']);
     },
   );
+
+  test('история приёма листается по 20 записей', () async {
+    final petId = await createPet('Рекс');
+    for (var i = 0; i < 25; i++) {
+      await diaryRepository.create(
+        petId: petId,
+        kind: DiaryEntryKind.medication,
+        title: 'Приём $i',
+        notes: '',
+        occurredAt: DateTime(2026, 12, 30, 0, i),
+      );
+    }
+    vm.init();
+    await _waitFor(
+      () =>
+          !vm.loading.value &&
+          vm.activePetId == petId &&
+          vm.filteredEntries.length == 25,
+    );
+    expect(vm.visibleEntries, hasLength(20));
+    expect(vm.hasMore, isTrue);
+    vm.loadMore();
+    expect(vm.visibleEntries, hasLength(25));
+    expect(vm.hasMore, isFalse);
+    vm.setPeriod(MedicationHistoryPeriod.custom);
+    expect(vm.visibleEntries, hasLength(20));
+  });
 }

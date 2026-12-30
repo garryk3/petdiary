@@ -367,6 +367,7 @@ class _FeedingScreenState extends State<FeedingScreen> {
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.feedingHistorySection,
+                padded: false,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

@@ -48,7 +48,7 @@ void main() {
     }
     await tester.tap(find.bySemanticsLabel('Здоровье').first);
     await _settle(tester);
-    expect(find.text('Нет активного питомца'), findsOneWidget);
+    expect(find.text('Нет питомцев'), findsOneWidget);
     for (final label in ['Аналитика', 'Ещё']) {
       await tester.tap(find.bySemanticsLabel(label).first);
       await _settle(tester);

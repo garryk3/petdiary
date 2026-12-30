@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:petdiary/app/app.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/di/service_locator.dart';
@@ -71,13 +72,36 @@ void main() {
         endDate: yesterday,
       ),
     );
-    await locator.get<ProcedureOccurrenceRepository>().insertIfAbsent(
+    final checkupId = await locator.get<ProcedureRepository>().create(
+      ProcedureDraft(
+        categoryId: categoryId,
+        petId: petId,
+        title: 'Вчерашний осмотр',
+        scheduleType: ProcedureScheduleType.daily,
+        times: const [ClockTime(9, 0)],
+        startDate: yesterday,
+        endDate: yesterday,
+      ),
+    );
+    final occurrences = locator.get<ProcedureOccurrenceRepository>();
+    await occurrences.insertIfAbsent(
       procedureId: procedureId,
       scheduledAt: DateTime(
         yesterday.year,
         yesterday.month,
         yesterday.day,
         10,
+      ).toUtc(),
+      dueDate: yesterday,
+      slotIndex: 0,
+    );
+    await occurrences.insertIfAbsent(
+      procedureId: checkupId,
+      scheduledAt: DateTime(
+        yesterday.year,
+        yesterday.month,
+        yesterday.day,
+        9,
       ).toUtc(),
       dueDate: yesterday,
       slotIndex: 0,
@@ -94,16 +118,27 @@ void main() {
     await _settle(tester);
     expect(find.text('Пропущенные процедуры'), findsOneWidget);
     expect(find.text('Вчерашний груминг'), findsOneWidget);
-    expect(find.byTooltip('Пропустить'), findsOneWidget);
-    expect(find.byTooltip('Отметить выполненной'), findsOneWidget);
+    expect(find.text('Вчерашний осмотр'), findsOneWidget);
+    expect(find.byTooltip('Пропустить'), findsNWidgets(2));
+    expect(find.byTooltip('Отметить выполненной'), findsNWidgets(2));
 
-    await tester.tap(find.byTooltip('Пропустить'));
+    final doneButton = find.byWidgetPredicate(
+      (w) => w is AppIconButton && w.tooltip == 'Отметить выполненной',
+    );
+    await tester.tap(doneButton.first);
+    await _settle(tester);
+    final doneRows = await occurrences.forProcedure(procedureId);
+    expect(doneRows.single.status.name, 'done');
+    expect(find.text('Вчерашний осмотр'), findsOneWidget);
+
+    final skipButton = find.byWidgetPredicate(
+      (w) => w is AppIconButton && w.tooltip == 'Пропустить',
+    );
+    await tester.tap(skipButton.first);
     await _settle(tester);
     expect(find.text('Пропущенные процедуры'), findsNothing);
-    final rows = await locator
-        .get<ProcedureOccurrenceRepository>()
-        .forProcedure(procedureId);
-    expect(rows.single.status.name, 'skipped');
+    final skippedRows = await occurrences.forProcedure(checkupId);
+    expect(skippedRows.single.status.name, 'skipped');
 
     await _dispose(tester, locator);
   });

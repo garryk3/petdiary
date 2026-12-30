@@ -54,6 +54,7 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
   bool _visible = false;
   bool _started = false;
   bool _finished = false;
+  bool _disableAnimations = false;
 
   bool get _supported {
     final override = widget.forceEnabled;
@@ -81,7 +82,7 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
     if (_started || _finished) return;
     final skip = widget.skip;
     if (skip == null) return;
-    if (skip || _shownInProcess || !_supported) {
+    if (skip || _disableAnimations || _shownInProcess || !_supported) {
       _finished = true;
       return;
     }
@@ -144,7 +145,8 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_visible && MediaQuery.disableAnimationsOf(context)) {
+    _disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (_visible && _disableAnimations) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _close();
       });
@@ -167,7 +169,10 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
   @override
   Widget build(BuildContext context) {
     final child = widget.child;
-    if (!_visible) return child;
+    // Пока настройка пропуска ещё читается, показываем фон заставки, а не
+    // приложение, чтобы не мигал скелетон Главной перед стартом видео.
+    final waiting = widget.skip == null && !_finished && !_started;
+    if (!_visible && !waiting) return child;
     final l10n = AppLocalizations.of(context);
     final controller = _controller;
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -175,7 +180,7 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          ExcludeSemantics(excluding: _visible, child: child),
+          ExcludeSemantics(excluding: _visible || waiting, child: child),
           Positioned.fill(
             child: AppTapRegion(
               semanticLabel: l10n.splashSkip,
@@ -208,11 +213,13 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
                       left: AppSpacing.md,
                       right: AppSpacing.md,
                       bottom: AppSpacing.xl,
-                      child: AppText(
-                        l10n.splashSkip,
-                        textAlign: TextAlign.center,
-                        style: AppTheme.of(context).textTheme.bodySmall
-                            .copyWith(color: AppSplashTheme.hintColor),
+                      child: ExcludeSemantics(
+                        child: AppText(
+                          l10n.splashSkip,
+                          textAlign: TextAlign.center,
+                          style: AppTheme.of(context).textTheme.bodySmall
+                              .copyWith(color: AppSplashTheme.hintColor),
+                        ),
                       ),
                     ),
                   ],

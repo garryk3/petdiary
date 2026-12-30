@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:petdiary/core/database/app_database.dart';
@@ -6,6 +8,7 @@ import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
 import 'package:petdiary/core/features/diary/ui/diary_entry_form_view_model.dart';
 import 'package:petdiary/core/features/health/data/medicine_repository_impl.dart';
+import 'package:petdiary/core/features/health/domain/medicine.dart';
 import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/health/ui/medicine_form_view_model.dart';
 import 'package:petdiary/core/features/health/ui/medicines_view_model.dart';
@@ -169,6 +172,69 @@ void main() {
       final walk = all.firstWhere((entry) => entry.kind == DiaryEntryKind.walk);
       expect(walk.medicineId, isNull);
       vm.dispose();
+    },
+  );
+  delayedRepositoryTestGroup();
+}
+
+final class _DelayedMedicineRepository implements MedicineRepository {
+  _DelayedMedicineRepository(this.getAllCompleter);
+
+  final Completer<List<Medicine>> getAllCompleter;
+  final StreamController<List<Medicine>> controller =
+      StreamController<List<Medicine>>.broadcast();
+
+  @override
+  Future<List<Medicine>> getAll() => getAllCompleter.future;
+
+  @override
+  Stream<List<Medicine>> watchAll() => controller.stream;
+
+  @override
+  Future<Medicine?> findById(int id) => throw UnimplementedError();
+
+  @override
+  Future<int> create({required String name, String description = ''}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> update(Medicine medicine) => throw UnimplementedError();
+
+  @override
+  Future<void> delete(int id) => throw UnimplementedError();
+}
+
+void delayedRepositoryTestGroup() {
+  test(
+    'DiaryEntryFormViewModel: dispose до загрузки не создаёт утечку подписки',
+    () async {
+      late AppDatabase db;
+      late PetRepository petRepository;
+      db = AppDatabase(executor: NativeDatabase.memory());
+      petRepository = PetRepositoryImpl(
+        pets: db.petsDao,
+        diary: db.diaryDao,
+        health: db.healthDao,
+        weights: db.weightDao,
+        feeding: db.feedingDao,
+        documents: db.documentsDao,
+        db: db,
+      );
+      final completer = Completer<List<Medicine>>();
+      final delayed = _DelayedMedicineRepository(completer);
+      final vm = DiaryEntryFormViewModel(
+        repository: DiaryEntryRepositoryImpl(dao: db.diaryDao, db: db),
+        petRepository: petRepository,
+        medicineRepository: delayed,
+        notifications: NotificationRepositoryImpl(db.notificationsDao),
+      );
+      final init = vm.init();
+      vm.dispose();
+      completer.complete(const []);
+      await init;
+      expect(delayed.controller.hasListener, isFalse);
+      await delayed.controller.close();
+      await db.close();
     },
   );
 }

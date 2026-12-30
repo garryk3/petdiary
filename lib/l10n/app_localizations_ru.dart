@@ -712,7 +712,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aboutFeatures =>
-      'Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, калькулятор нормы корма, документы, статистика, резервные копии и проверка обновлений.';
+      'Профили питомцев с ветданными и фото, дневник ухода, ветпаспорт с напоминаниями, график веса, план кормления, документы, статистика, здоровье и лекарства, резервные копии и проверка обновлений.';
 
   @override
   String get aboutDisclaimerTitle => 'Важно';
@@ -805,6 +805,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get medicationHistoryEmptyPeriod => 'За выбранный период записей нет';
+
+  @override
+  String get medicationHistoryEmptyMessage =>
+      'Записи о приёме лекарств появляются из дневника (вид «Лекарство»).';
+
+  @override
+  String get medicationHistoryLoadMore => 'Показать ещё';
 
   @override
   String get settingsThemeLabel => 'Тема';
@@ -1442,7 +1449,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingManualNormLabel => 'Ручная норма, г/день';
 
   @override
-  String get feedingManualNormHint => 'Переопределяет расчёт';
+  String get feedingManualNormHint => 'Сколько корма давать в день';
 
   @override
   String get feedingManualNormInvalid => 'Введите число больше 0';
@@ -2136,6 +2143,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get feedingHistoryEmptyPeriod => 'За выбранный период кормлений нет';
+
+  @override
+  String get feedingHistoryEmptyMessage =>
+      'Записи о кормлении появляются из дневника и завершённых процедур кормления.';
 
   @override
   String feedingGramsPeriod(String grams) {

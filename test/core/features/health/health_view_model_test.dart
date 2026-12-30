@@ -162,6 +162,26 @@ void main() {
     await addOccurrence(healthProcedureId, const LocalDate(2026, 12, 31), 15);
     await addOccurrence(walkProcedureId, const LocalDate(2026, 12, 31), 8);
     await addOccurrence(otherPetHealthId, const LocalDate(2026, 12, 31), 9);
+    // Процедура здоровья с интервалом >60 дней (следующий заход далеко за
+    // горизонтом планировщика +60) должна оставаться в «Ближайших».
+    final longIntervalProcedureId = await procedureRepository.create(
+      ProcedureDraft(
+        categoryId: healthCategory.id,
+        petId: petA,
+        title: 'Глистогонка',
+        scheduleType: ProcedureScheduleType.interval,
+        intervalValue: 3,
+        intervalUnit: ProcedureIntervalUnit.months,
+        intervalAnchor: ProcedureIntervalAnchor.fixed,
+        times: const [ClockTime(10, 0)],
+        startDate: const LocalDate(2026, 12, 30),
+      ),
+    );
+    await addOccurrence(
+      longIntervalProcedureId,
+      const LocalDate(2027, 3, 30),
+      10,
+    );
 
     await healthRepository.create(
       petId: petA,
@@ -236,16 +256,23 @@ void main() {
       () =>
           !vm.loading.value &&
           vm.activePetId == petA &&
-          vm.occurrences.value.length == 4 &&
+          vm.occurrences.value.length == 5 &&
           vm.entries.value.length == 5,
     );
 
     final upcoming = vm.upcomingHealthProcedures;
-    expect(upcoming, hasLength(1));
-    expect(upcoming.single.procedure.title, 'Витамины');
+    expect(upcoming, hasLength(2));
+    expect(upcoming.map((item) => item.procedure.title), [
+      'Витамины',
+      'Глистогонка',
+    ]);
     expect(
-      upcoming.single.occurrence.scheduledAt.toLocal(),
+      upcoming.first.occurrence.scheduledAt.toLocal(),
       DateTime(2026, 12, 30, 15),
+    );
+    expect(
+      upcoming.last.occurrence.scheduledAt.toLocal(),
+      DateTime(2027, 3, 30, 10),
     );
 
     final records = vm.healthRecordsForActivePet;

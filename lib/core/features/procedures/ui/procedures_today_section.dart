@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
-import 'package:petdiary/core/features/procedures/domain/procedure_category.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_occurrence.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_done_dialog.dart';
 import 'package:petdiary/core/features/procedures/ui/procedures_today_view_model.dart';
@@ -104,7 +103,14 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
                 AppIconButton(
                   icon: shadcn.LucideIcons.check,
                   tooltip: l10n.procedureMarkDone,
-                  onPressed: () => unawaited(_markDone(item)),
+                  onPressed: () => unawaited(
+                    markProcedureItemDone(
+                      context: context,
+                      l10n: l10n,
+                      vm: vm,
+                      item: item,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 AppIconButton(
@@ -132,38 +138,6 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
                 ),
               ),
             ),
-    );
-  }
-
-  Future<void> _markDone(TodayProcedureItem item) async {
-    final l10n = AppLocalizations.of(context);
-    final kind = item.category.kind;
-    final needsDuration = kind == ProcedureCategoryKind.walk;
-    final needsGrams = kind == ProcedureCategoryKind.feeding;
-    ProcedureDoneInput input;
-    if (needsDuration || needsGrams || item.procedure.requiresData) {
-      final result = await askProcedureDoneInput(
-        context: context,
-        l10n: l10n,
-        needsDuration: needsDuration,
-        needsGrams: needsGrams,
-        needsNote: item.procedure.requiresData,
-        initialGrams: needsGrams
-            ? widget.viewModel.suggestedPortionGrams(item)
-            : null,
-      );
-      if (result == null) return;
-      input = result;
-    } else {
-      input = const ProcedureDoneInput();
-    }
-    if (!mounted) return;
-    await widget.viewModel.markDone(
-      item,
-      note: input.note,
-      durationMinutes: input.durationMinutes,
-      amountGrams: input.amountGrams,
-      notificationBody: l10n.procedureNotificationBody,
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
+import 'package:petdiary/core/features/procedures/domain/procedure_category.dart';
+import 'package:petdiary/core/features/procedures/ui/procedures_today_view_model.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 
 /// Введённые при выполнении процедуры данные.
@@ -120,4 +122,40 @@ Future<ProcedureDoneInput?> askProcedureDoneInput({
   gramsController.dispose();
   noteController.dispose();
   return result;
+}
+
+/// Общее выполнение процедуры для «Сегодня» и «Пропущенных»: решает, какие
+/// поля запрашивать, показывает диалог и отмечает вхождение выполненным.
+Future<void> markProcedureItemDone({
+  required BuildContext context,
+  required AppLocalizations l10n,
+  required ProceduresTodayViewModel vm,
+  required TodayProcedureItem item,
+}) async {
+  final kind = item.category.kind;
+  final needsDuration = kind == ProcedureCategoryKind.walk;
+  final needsGrams = kind == ProcedureCategoryKind.feeding;
+  ProcedureDoneInput input;
+  if (needsDuration || needsGrams || item.procedure.requiresData) {
+    final result = await askProcedureDoneInput(
+      context: context,
+      l10n: l10n,
+      needsDuration: needsDuration,
+      needsGrams: needsGrams,
+      needsNote: item.procedure.requiresData,
+      initialGrams: needsGrams ? vm.suggestedPortionGrams(item) : null,
+    );
+    if (result == null) return;
+    input = result;
+  } else {
+    input = const ProcedureDoneInput();
+  }
+  if (!context.mounted) return;
+  await vm.markDone(
+    item,
+    note: input.note,
+    durationMinutes: input.durationMinutes,
+    amountGrams: input.amountGrams,
+    notificationBody: l10n.procedureNotificationBody,
+  );
 }

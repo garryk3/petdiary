@@ -47,16 +47,19 @@ class DiaryEntryFormViewModel {
     loading.value = true;
     try {
       final loadedPets = await petRepository.getAll();
-      if (!_disposed) pets.value = loadedPets;
+      if (_disposed) return;
+      pets.value = loadedPets;
       final loadedMedicines = await medicineRepository.getAll();
-      if (!_disposed) medicines.value = loadedMedicines;
+      if (_disposed) return;
+      medicines.value = loadedMedicines;
       _medicinesSub?.cancel();
       _medicinesSub = medicineRepository.watchAll().listen((list) {
         if (!_disposed) medicines.value = list;
       }, onError: (Object _) {});
       if (entryId != null) {
         final entry = await _findEntry();
-        if (!_disposed) existing.value = entry;
+        if (_disposed) return;
+        existing.value = entry;
       }
     } catch (_) {
       if (!_disposed) saveFailed.value = true;

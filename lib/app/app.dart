@@ -159,9 +159,11 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
           ],
           locale: const Locale('ru'),
           supportedLocales: const [Locale('ru')],
-          builder: (context, child) => SplashVideoOverlay(
-            skip: _skipSplashPreference.value,
-            child: child ?? const SizedBox.shrink(),
+          builder: (context, child) => SignalBuilder(
+            builder: (context) => SplashVideoOverlay(
+              skip: _skipSplashPreference.value,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),
