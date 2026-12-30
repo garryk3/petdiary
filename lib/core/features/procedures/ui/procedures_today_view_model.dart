@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
@@ -272,8 +273,14 @@ class ProceduresTodayViewModel {
         amountGrams: amountGrams,
         occurredAt: _clock(),
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
       // Вхождение уже отмечено; запись дневника — вспомогательная.
+      log(
+        'Не удалось создать запись дневника для выполненной процедуры',
+        name: 'procedures',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 

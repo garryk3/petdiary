@@ -262,7 +262,9 @@ class AnalyticsViewModel {
 
   int? get latestWeightGrams {
     final active = _activeWeights;
-    return active.isEmpty ? null : active.last.weightGrams;
+    if (active.isNotEmpty) return active.last.weightGrams;
+    final fallback = activePetValue?.weightGrams;
+    return fallback != null && fallback > 0 ? fallback : null;
   }
 
   int? get targetWeightGrams => activePetValue?.targetWeightGrams;

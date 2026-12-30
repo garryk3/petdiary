@@ -96,6 +96,14 @@ class DocumentFormViewModel {
             notes: notes.trim(),
           ),
         );
+        final oldFile = current.filePath;
+        if (oldFile != null && oldFile != filePath) {
+          try {
+            await attachments.delete(oldFile);
+          } catch (_) {
+            // Старое вложение удаляется best effort.
+          }
+        }
       }
       return true;
     } catch (_) {

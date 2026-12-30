@@ -2667,6 +2667,10 @@
   "@analyticsWeightStatusUnknown": {
     "description": "analyticsWeightStatusUnknown"
   },
+  "analyticsWeightStatusAddWeight": "Добавьте взвешивание или вес в профиле",
+  "@analyticsWeightStatusAddWeight": {
+    "description": "analyticsWeightStatusAddWeight"
+  },
   "analyticsWeightDynamics": "Динамика веса",
   "@analyticsWeightDynamics": {
     "description": "analyticsWeightDynamics"

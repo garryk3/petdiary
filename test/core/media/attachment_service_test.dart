@@ -78,4 +78,26 @@ void main() {
     expect(await file.exists(), isFalse);
     expect(await service.readBytes(file.path), isNull);
   });
+
+  test('displayName отдаёт имя файла вместо ссылки db:<id>', () async {
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    final id = await db.attachmentsDao.insertOne(
+      AttachmentsCompanion.insert(
+        fileName: const Value('справка.pdf'),
+        mimeType: const Value('application/pdf'),
+        sizeBytes: Value(bytes.length),
+        bytes: bytes,
+        createdAt: DateTime.utc(2026, 12, 30, 9),
+      ),
+    );
+
+    expect(await service.displayName('db:$id'), 'справка.pdf');
+    expect(
+      await service.displayName('${tempDir.path}/legacy.bin'),
+      'legacy.bin',
+    );
+    expect(await service.displayName('db:9999'), isNull);
+    expect(await service.displayName(null), isNull);
+    expect(await service.displayName(''), isNull);
+  });
 }

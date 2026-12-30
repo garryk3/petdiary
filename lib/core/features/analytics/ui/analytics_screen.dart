@@ -98,7 +98,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               l10n.petWeightValue(formatKgFromGrams(vm.weightDiffGrams ?? 0)),
             ),
             WeightGoalStatus.normal => l10n.analyticsWeightStatusNormal,
-            WeightGoalStatus.unknown => l10n.analyticsWeightStatusUnknown,
+            WeightGoalStatus.unknown =>
+              latest == null
+                  ? l10n.analyticsWeightStatusAddWeight
+                  : l10n.analyticsWeightStatusUnknown,
           };
           final statusTone = switch (vm.weightGoalStatus) {
             WeightGoalStatus.above ||

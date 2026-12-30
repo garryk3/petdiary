@@ -232,6 +232,14 @@ class PetFormViewModel {
             clearPhoto: photoPath == null,
           ),
         );
+        final oldPhoto = current.photoPath;
+        if (oldPhoto != null && oldPhoto != photoPath) {
+          try {
+            await attachments.delete(oldPhoto);
+          } catch (_) {
+            // Старое вложение удаляется best effort.
+          }
+        }
       }
       return true;
     } catch (_) {
@@ -289,7 +297,16 @@ class PetFormViewModel {
   Future<void> delete() async {
     final id = petId;
     if (id == null) return;
+    final current = existing.value ?? await repository.findById(id);
     await repository.delete(id);
+    final photo = current?.photoPath;
+    if (photo != null) {
+      try {
+        await attachments.delete(photo);
+      } catch (_) {
+        // Вложение удаляется best effort.
+      }
+    }
   }
 
   static int? _parseWeight(String raw) {

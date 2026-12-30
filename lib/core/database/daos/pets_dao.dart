@@ -20,8 +20,7 @@ class PetsDao extends DatabaseAccessor<AppDatabase> with _$PetsDaoMixin {
 
   Future<int> insertOne(PetsCompanion value) => into(pets).insert(value);
 
-  Future<void> updateOne(PetRow row) =>
-      (update(pets)..where((p) => p.id.equals(row.id))).write(row);
+  Future<void> updateOne(PetRow row) => update(pets).replace(row);
 
   Future<void> deleteById(int id) =>
       (delete(pets)..where((p) => p.id.equals(id))).go();

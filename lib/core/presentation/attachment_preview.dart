@@ -22,16 +22,23 @@ class AttachmentPreview extends StatelessWidget {
   final double height;
   final Widget? fallback;
 
+  Future<({Uint8List? bytes, String? name})> _load(String source) async {
+    final bytes = await gateway.readBytes(source);
+    final name = await gateway.displayName(source);
+    return (bytes: bytes, name: name);
+  }
+
   @override
   Widget build(BuildContext context) {
     final source = path;
     if (source == null || source.isEmpty) {
       return SizedBox(width: width, height: height, child: fallback);
     }
-    return FutureBuilder<Uint8List?>(
-      future: gateway.readBytes(source),
+    return FutureBuilder<({Uint8List? bytes, String? name})>(
+      future: _load(source),
       builder: (context, snapshot) {
-        final bytes = snapshot.data;
+        final data = snapshot.data;
+        final bytes = data?.bytes;
         if (bytes != null && bytes.isNotEmpty) {
           return ClipRRect(
             borderRadius: BorderRadius.circular(AppRadii.sm),
@@ -40,7 +47,7 @@ class AttachmentPreview extends StatelessWidget {
               width: width,
               height: height,
               fit: BoxFit.cover,
-              semanticLabel: source.split('/').last,
+              semanticLabel: data?.name ?? '',
             ),
           );
         }
@@ -154,11 +161,19 @@ class AttachmentField extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppText(
-                      hasFile ? path!.split('/').last : emptyLabel,
-                      style: theme.textTheme.bodyMedium,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    FutureBuilder<String?>(
+                      future: hasFile ? gateway.displayName(path) : null,
+                      builder: (context, snapshot) {
+                        final name = snapshot.data;
+                        return AppText(
+                          hasFile
+                              ? (name ?? (snapshot.hasError ? '' : '…'))
+                              : emptyLabel,
+                          style: theme.textTheme.bodyMedium,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        );
+                      },
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Wrap(

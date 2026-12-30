@@ -30,8 +30,7 @@ class DocumentsDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertOne(DocumentsCompanion value) =>
       into(documents).insert(value);
 
-  Future<void> updateOne(DocumentRow row) =>
-      (update(documents)..where((d) => d.id.equals(row.id))).write(row);
+  Future<void> updateOne(DocumentRow row) => update(documents).replace(row);
 
   Future<void> deleteById(int id) =>
       (delete(documents)..where((d) => d.id.equals(id))).go();

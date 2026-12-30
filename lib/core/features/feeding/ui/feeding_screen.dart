@@ -97,7 +97,11 @@ class _FeedingScreenState extends State<FeedingScreen> {
     _hydratedStamp = _planStamp(vm);
   }
 
-  void _syncPortions(int count, List<int> values) {
+  void _syncPortions(
+    int count,
+    List<int> values, {
+    bool preserveExisting = false,
+  }) {
     final existing = [for (final controller in _portions) controller.text];
     while (_portions.length < count) {
       _portions.add(TextEditingController());
@@ -106,9 +110,9 @@ class _FeedingScreenState extends State<FeedingScreen> {
       _portions.removeLast().dispose();
     }
     for (var i = 0; i < count; i++) {
-      final text = values.isNotEmpty
-          ? (i < values.length && values[i] > 0 ? '${values[i]}' : '')
-          : (i < existing.length ? existing[i] : '');
+      final text = preserveExisting
+          ? (i < existing.length ? existing[i] : '')
+          : (i < values.length && values[i] > 0 ? '${values[i]}' : '');
       _portions[i].text = text;
     }
   }
@@ -116,7 +120,7 @@ class _FeedingScreenState extends State<FeedingScreen> {
   void _onMealsChanged(String raw) {
     final count = int.tryParse(raw.trim());
     if (count != null && count >= 1 && count <= 10) {
-      _syncPortions(count, const []);
+      _syncPortions(count, const [], preserveExisting: true);
     }
     setState(() {});
   }
@@ -279,12 +283,8 @@ class _FeedingScreenState extends State<FeedingScreen> {
                   LocalDate.fromDateTime(vm.historyDate.value),
                 );
           final gramsText = historyAll
-              ? l10n.feedingGramsAllTime(
-                  l10n.feedingGramsValue('${vm.gramsTotal}'),
-                )
-              : l10n.feedingGramsForDay(
-                  l10n.feedingGramsValue('${vm.gramsTotal}'),
-                );
+              ? l10n.feedingGramsAllTime('${vm.gramsTotal}')
+              : l10n.feedingGramsForDay('${vm.gramsTotal}');
           return AppListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,

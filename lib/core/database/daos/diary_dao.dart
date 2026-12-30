@@ -34,7 +34,7 @@ class DiaryDao extends DatabaseAccessor<AppDatabase> with _$DiaryDaoMixin {
       into(diaryEntries).insert(value);
 
   Future<void> updateOne(DiaryEntryRow row) =>
-      (update(diaryEntries)..where((e) => e.id.equals(row.id))).write(row);
+      update(diaryEntries).replace(row);
 
   Future<void> deleteById(int id) =>
       (delete(diaryEntries)..where((e) => e.id.equals(id))).go();

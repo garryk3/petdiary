@@ -18,6 +18,9 @@ abstract interface class AttachmentGateway {
 
   Future<Uint8List?> readBytes(String? path);
 
+  /// Человекочитаемое имя файла (для `db:<id>` — из таблицы `attachments`).
+  Future<String?> displayName(String? path);
+
   Future<void> delete(String? path);
 }
 
@@ -78,6 +81,18 @@ final class AttachmentService implements AttachmentGateway {
     } on FileSystemException {
       return null;
     }
+  }
+
+  @override
+  Future<String?> displayName(String? path) async {
+    if (path == null || path.isEmpty) return null;
+    if (isDatabaseRef(path)) {
+      final id = _idOf(path);
+      if (id == null) return null;
+      final row = await dao.findById(id);
+      return row?.fileName;
+    }
+    return p.basename(path);
   }
 
   @override

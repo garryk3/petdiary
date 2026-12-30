@@ -1986,6 +1986,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analyticsWeightStatusUnknown => 'Укажите целевой вес в профиле';
 
   @override
+  String get analyticsWeightStatusAddWeight =>
+      'Добавьте взвешивание или вес в профиле';
+
+  @override
   String get analyticsWeightDynamics => 'Динамика веса';
 
   @override

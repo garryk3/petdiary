@@ -3745,6 +3745,12 @@ abstract class AppLocalizations {
   /// **'Укажите целевой вес в профиле'**
   String get analyticsWeightStatusUnknown;
 
+  /// analyticsWeightStatusAddWeight
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте взвешивание или вес в профиле'**
+  String get analyticsWeightStatusAddWeight;
+
   /// analyticsWeightDynamics
   ///
   /// In ru, this message translates to:

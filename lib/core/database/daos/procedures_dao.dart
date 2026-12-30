@@ -29,8 +29,7 @@ class ProceduresDao extends DatabaseAccessor<AppDatabase>
   Future<int> insertOne(ProceduresCompanion value) =>
       into(procedures).insert(value);
 
-  Future<void> updateOne(ProcedureRow row) =>
-      (update(procedures)..where((p) => p.id.equals(row.id))).write(row);
+  Future<void> updateOne(ProcedureRow row) => update(procedures).replace(row);
 
   Future<void> deleteById(int id) =>
       (delete(procedures)..where((p) => p.id.equals(id))).go();

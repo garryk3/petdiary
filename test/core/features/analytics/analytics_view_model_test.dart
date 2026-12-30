@@ -235,6 +235,29 @@ void main() {
     expect(vm.diaryRegularityPercent, 14);
   });
 
+  test('вес берётся из профиля, если взвешиваний ещё нет', () async {
+    final petId = await createPet(
+      'Рекс',
+      weightGrams: 12000,
+      targetWeightGrams: 10000,
+    );
+    vm.init();
+    await _waitFor(() => !vm.loading.value && vm.activePetId == petId);
+
+    expect(vm.filteredWeights, isEmpty);
+    expect(vm.latestWeightGrams, 12000);
+    expect(vm.weightDiffGrams, 2000);
+    expect(vm.weightGoalStatus, WeightGoalStatus.above);
+
+    await petRepository.update(
+      (await petRepository.findById(petId))!
+          .copyWith(clearWeight: true, clearTargetWeight: true),
+    );
+    await _waitFor(() => vm.latestWeightGrams == null);
+    expect(vm.weightGoalStatus, WeightGoalStatus.unknown);
+    expect(vm.weightDiffGrams, isNull);
+  });
+
   test('вес, цель, вакцинации, пропущенные и ближайшие процедуры', () async {
     final petA = await createPet(
       'Рекс',
