@@ -199,22 +199,36 @@ class AnalyticsViewModel {
     return sum / count;
   }
 
+  /// Дни периода, в которых есть записи кормления (опционально — с граммами).
+  int _feedingDays({required bool withAmount}) {
+    final days = <LocalDate>{};
+    for (final entry in filteredEntries) {
+      if (entry.kind != DiaryEntryKind.feeding) continue;
+      final grams = entry.amountGrams;
+      if (withAmount && (grams == null || grams <= 0)) continue;
+      days.add(LocalDate.fromDateTime(entry.occurredAt.toLocal()));
+    }
+    return days.length;
+  }
+
   double? get avgFoodPerDay {
     var sum = 0;
-    var count = 0;
     for (final entry in filteredEntries) {
       if (entry.kind != DiaryEntryKind.feeding) continue;
       final grams = entry.amountGrams;
       if (grams == null || grams <= 0) continue;
       sum += grams;
-      count++;
     }
-    if (count == 0) return null;
-    return sum / periodDays;
+    final days = _feedingDays(withAmount: true);
+    if (days == 0) return null;
+    return sum / days;
   }
 
-  double get avgFeedingsPerDay =>
-      countKind(DiaryEntryKind.feeding) / periodDays;
+  double get avgFeedingsPerDay {
+    final days = _feedingDays(withAmount: false);
+    if (days == 0) return 0;
+    return countKind(DiaryEntryKind.feeding) / days;
+  }
 
   int? get bestWeekday {
     final counts = <int, int>{};
@@ -248,6 +262,9 @@ class AnalyticsViewModel {
     });
     return list;
   }
+
+  /// Вся история взвешиваний активного питомца (для графика веса).
+  List<WeightEntry> get allWeights => _activeWeights;
 
   List<WeightEntry> get filteredWeights {
     final active = _activeWeights;
