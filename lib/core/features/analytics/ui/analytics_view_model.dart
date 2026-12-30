@@ -249,6 +249,9 @@ class AnalyticsViewModel {
     return list;
   }
 
+  /// Вся история взвешиваний активного питомца (для графика веса).
+  List<WeightEntry> get allWeights => _activeWeights;
+
   List<WeightEntry> get filteredWeights {
     final active = _activeWeights;
     final start = _periodStartLocal;
