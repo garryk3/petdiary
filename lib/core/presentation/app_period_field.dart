@@ -148,7 +148,10 @@ class _PeriodDialogState extends State<_PeriodDialog> {
     final l10n = AppLocalizations.of(context);
     const formatter = DateFormatter();
     return AppDialog(
-      title: AppText(l10n.periodDialogTitle),
+      title: AppText(
+        l10n.periodDialogTitle,
+        style: AppTheme.of(context).textTheme.titleLarge,
+      ),
       scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -176,7 +179,8 @@ class _PeriodDialogState extends State<_PeriodDialog> {
                       _applyPreset(_allPreset, AppPeriodPreset.all),
                 ),
               ];
-              if (constraints.maxWidth < 300) {
+              final scaled = MediaQuery.textScalerOf(context).scale(1) > 1.15;
+              if (constraints.maxWidth < 300 || scaled) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -201,7 +205,7 @@ class _PeriodDialogState extends State<_PeriodDialog> {
           ),
           const SizedBox(height: AppSpacing.md),
           AppDateRangeFields(
-            fromLabel: l10n.diaryDateFrom,
+            fromLabel: l10n.periodDateFrom,
             fromText: formatter.format(_draft.start),
             onFromChanged: (value) {
               final picked = LocalDate.fromDateTime(value);
@@ -209,7 +213,7 @@ class _PeriodDialogState extends State<_PeriodDialog> {
                 _draft = DateRange.between(picked, _draft.end);
               });
             },
-            toLabel: l10n.diaryDateTo,
+            toLabel: l10n.periodDateTo,
             toText: formatter.format(_draft.end),
             onToChanged: (value) {
               final picked = LocalDate.fromDateTime(value);
