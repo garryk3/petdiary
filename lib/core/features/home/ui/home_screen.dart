@@ -39,11 +39,13 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late HomeViewModel _viewModel = widget.viewModel;
+  late ProceduresTodayViewModel _todayViewModel = widget.todayViewModel;
 
   @override
   void initState() {
     super.initState();
     _viewModel.init();
+    _todayViewModel.init();
   }
 
   @override
@@ -53,11 +55,16 @@ class _HomeScreenState extends State<HomeScreen> {
       oldWidget.viewModel.dispose();
       _viewModel = widget.viewModel..init();
     }
+    if (!identical(oldWidget.todayViewModel, widget.todayViewModel)) {
+      oldWidget.todayViewModel.dispose();
+      _todayViewModel = widget.todayViewModel..init();
+    }
   }
 
   @override
   void dispose() {
     _viewModel.dispose();
+    _todayViewModel.dispose();
     super.dispose();
   }
 
@@ -158,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              ProceduresTodaySection(viewModel: widget.todayViewModel),
+              ProceduresTodaySection(viewModel: _todayViewModel),
               const SizedBox(height: AppSpacing.md),
               _upcomingProceduresSection(context, l10n),
               const SizedBox(height: AppSpacing.md),
@@ -254,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
     AppLocalizations l10n,
   ) => SignalBuilder(
     builder: (context) {
-      final vm = widget.todayViewModel;
+      final vm = _todayViewModel;
       final items = vm.upcomingItems;
       final formatter = const DateFormatter();
       final Widget content;
