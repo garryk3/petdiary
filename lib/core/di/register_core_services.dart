@@ -206,7 +206,6 @@ Future<ServiceLocator> registerCoreServices(
   locator.registerFactory<FeedingViewModel>(
     () => FeedingViewModel(
       feedingRepository: locator.get<FeedingRepository>(),
-      weightRepository: locator.get<WeightRepository>(),
       diaryRepository: locator.get<DiaryEntryRepository>(),
       activePet: locator.get<ActivePetController>(),
     ),
