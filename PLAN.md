@@ -32,7 +32,7 @@
 | 4 | Периодические процедуры: категории, расписания, вхождения, быстрые отметки, уведомления | 4.1–4.4 | ✅ | 2026-12-29 |
 | 5 | Единый паспорт питомца, промеры, фото, иконки категорий | 5.1–5.2 | ✅ | 2026-12-29 |
 | 6 | Активный питомец, аналитика и кормление по активному питомцу, предустановленные прогулка/кормление, вложения в БД, иконка и видеозаставка | 6.1–6.8 | ✅ | 2026-12-30 |
-| 7 | Старт, Главная, Аналитика, Дневник, Кормление, Здоровье, лекарства, график веса, пропущенные процедуры и иконка Здоровья в баре | 7.1–7.16 | ⏳ | — |
+| 7 | Старт, Главная, Аналитика, Дневник, Кормление, Здоровье, лекарства, график веса, пропущенные процедуры, иконка Здоровья в баре и исправления ревью 0.3.0 | 7.1–7.17 | ⏳ | — |
 
 ## Этап 2 — Интеграционный e2e и Android QA (ожидает запроса владельца)
 
@@ -397,3 +397,34 @@
 - **Тесты:** нижний бар содержит 6 пунктов с «Здоровье»; тап по нему открывает
   `HealthScreen`; переходы с Главной/«Ещё» и state ветки работают; существующие
   навигационные тесты зелёные.
+
+### 7.17 Исправления по релизному ревью 0.3.0 — [x] 2026-12-30
+
+- **Блокер 7.11 (WILL BREAK):** `HealthViewModel` читает запланированные вхождения с
+  сегодня без верхней границы через новую выборку `watchPlannedFrom(startUtc)` в
+  `ProcedureOccurrencesDao`/репозитории (индекс `procedure_occurrences_scheduled`),
+  а не `watchBetween(..., +61 день)`: интервальные процедуры здоровья с следующим
+  вхождением >60 дней (вакцинации, глистогонка) снова видны. Тест на процедуру с
+  вхождением +90 дней.
+- **WILL COST:** `SplashVideoOverlay` при `skip == null` показывает фон/подсказку
+  заставки (не мигает скелетоном Главной), безусловно подписывается на
+  `MediaQuery.disableAnimationsOf` и не запускает видео при reduce motion;
+  `DiaryEntryFormViewModel.init()` проверяет `_disposed` перед подпиской на
+  лекарства (нет утечки подписки при быстром закрытии формы). Тесты обновлены.
+- **WILL ROT/мелочи:** общий хелпер `markProcedureItemDone` для «Сегодня» и
+  «Пропущенных» (без дублирования выбора полей диалога); `avgFeedingsPerDay` в
+  PLAN 7.5 уточнён (дни с любыми записями кормления); `data_schema.md` — миграция
+  v5→v6 и удаление дубля строки; строка `diary` в `navigation_and_screens.md`
+  (поиск/фильтры); `TEST_PLAN.md` — TC-015…TC-021 в сводке и статусы SKIP
+  (полный QA пропущен владельцем); PLAN `Files` 7.8/7.9/7.15 дополнены; l10n
+  `feedingManualNormHint`/`aboutFeatures` без упоминания расчёта нормы;
+  widget-тест «Пропущенных» проверяет и «Отметить выполненной», и «Пропустить».
+- **Files:** `lib/core/features/health/ui/health_view_model.dart`,
+  `lib/core/database/daos/procedure_occurrences_dao.dart`,
+  `lib/core/features/procedures/domain/procedure_repositories.dart`,
+  `lib/core/features/procedures/data/procedure_occurrence_repository_impl.dart`,
+  `lib/app/splash/splash_video_overlay.dart`,
+  `lib/core/features/diary/ui/diary_entry_form_view_model.dart`,
+  `lib/core/features/procedures/ui/procedures_done_dialog.dart`,
+  `procedures_today_section.dart`, `missed_procedures_section.dart`,
+  `lib/l10n/app_ru.arb`, `docs/architecture/*`, `TEST_PLAN.md`, `PLAN.md`, `test/**`.
