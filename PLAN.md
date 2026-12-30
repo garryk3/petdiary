@@ -32,6 +32,7 @@
 | 4 | Периодические процедуры: категории, расписания, вхождения, быстрые отметки, уведомления | 4.1–4.4 | ✅ | 2026-12-29 |
 | 5 | Единый паспорт питомца, промеры, фото, иконки категорий | 5.1–5.2 | ✅ | 2026-12-29 |
 | 6 | Активный питомец, аналитика и кормление по активному питомцу, предустановленные прогулка/кормление, вложения в БД, иконка и видеозаставка | 6.1–6.8 | ✅ | 2026-12-30 |
+| 7 | Старт, Главная, Аналитика, Дневник, Кормление, Здоровье и лекарства | 7.1–7.13 | ⏳ | — |
 
 ## Этап 2 — Интеграционный e2e и Android QA (ожидает запроса владельца)
 
@@ -48,3 +49,264 @@
   `TEST_PLAN.md`.
 - **Статус:** выполняется по требованию или перед публикацией релиза (спрашивать
   владельца).
+
+## Этап 7 — Старт, Главная, Аналитика, Дневник, Кормление, Здоровье и лекарства
+
+Ветка этапа — `release/0.3.0` от `main`. Уточнения владельца: история лекарств —
+записи приёма из дневника; на странице «Здоровье» дополнительно выводятся прививки
+и ветпаспорт, аллергии и хронические болезни, симптомы и визиты к врачу; на
+кормлении активность убирается, тип корма остаётся.
+
+### 7.1 Видеозаставка: починить воспроизведение и настройка «Пропускать» — [ ]
+
+- **Причина:** после `await controller.initialize()` в `SplashVideoOverlay._start`
+  нет `setState`/перестроения, а слушатель `_onVideoChanged` подключается только
+  после инициализации — `build` не узнаёт, что видео готово, и остаётся фон с
+  подсказкой «Нажмите, чтобы пропустить» до завершения/таймаута.
+- **Суть:** перестраивать оверлей при инициализации контроллера (слушатель/`setState`
+  до и после `initialize`, проверка `hasError`), корректно закрывать по
+  завершении/ошибке/таймауту/тапу; видео по-прежнему один раз за процесс, без звука.
+  Настройка `skipSplashVideo` (bool, default `false`) в `app_settings`:
+  `DisplaySettingsRepository.watchSkipSplashVideo/getSkipSplashVideo/setSkipSplashVideo`;
+  в `SettingsScreen` — `AppSwitch` «Пропускать видеозаставку». При включённой
+  настройке оверлей не показывается (значение читается до показа, без мигания).
+- **Files:** `lib/app/splash/splash_video_overlay.dart`, `lib/app/app.dart`,
+  `lib/core/features/settings/domain/display_settings_repository.dart`,
+  `lib/core/database/daos/settings_dao.dart`,
+  `lib/core/features/settings/data/settings_repository_impl.dart`,
+  `lib/core/features/settings/ui/settings_view_model.dart`,
+  `lib/core/features/settings/ui/settings_screen.dart`, `lib/l10n/app_ru.arb`.
+- **Тесты:** DAO/repo default `false` и round-trip; widget-тест: настройка `true` →
+  сразу показан `child` без оверлея; регресс на перестроение после инициализации
+  контроллера (через инъекцию/фейк контроллера, если нужно).
+
+### 7.2 Главная: ближайшие процедуры с завтра на 3 дня — [ ]
+
+- **Суть:** блок «Ближайшие процедуры» показывает только запланированные процедуры
+  (`other`, `showOnHome`) активного питомца на завтра, послезавтра и +3-й день —
+  **без сегодняшнего дня** (сегодня занят блоком выше). Окно выборки вхождения
+  расширить до `сегодня+4`, фильтр по `LocalDate` вхождения: строго больше
+  `today` и не дальше `today+3`.
+- **Files:** `lib/core/features/procedures/ui/procedures_today_view_model.dart`,
+  `test/core/features/procedures/procedures_today_view_model_test.dart`,
+  `docs/architecture/navigation_and_screens.md`.
+- **Тесты:** только сегодня → «Ближайшие» пусты; завтра/через 2/через 3 дня
+  попадают, через 4 дня — нет; блок «Сегодня» без изменений.
+
+### 7.3 Главная: исчезновение блоков «Сегодня» и «Ближайшие» при скролле — [ ]
+
+- **Причина:** `AppListView` (`ListView`) размонтирует ушедший за экран
+  `ProceduresTodaySection`; его `dispose()` освобождает общий
+  `ProceduresTodayViewModel`, а `init()` при повторном монтировании не сбрасывает
+  `_disposed = false`, поэтому подписки игнорируются и `loading` навсегда остаётся
+  `true` — показывается скелетон. Тот же VM использует блок «Ближайшие».
+- **Суть:** владельцем lifecycle VM сделать `HomeScreen`: он вызывает
+  `todayViewModel.init()` один раз (и `init` в `didUpdateWidget` при смене VM) и
+  освобождает VM в своём `dispose`; `ProceduresTodaySection` больше не вызывает
+  `init`/`dispose` общего VM и не показывает скелетон при повторном появлении.
+  Дополнительно в `ProceduresTodayViewModel.init()` сбрасывать `_disposed = false`.
+- **Files:** `lib/core/features/home/ui/home_screen.dart`,
+  `lib/core/features/procedures/ui/procedures_today_section.dart`,
+  `lib/core/features/procedures/ui/procedures_today_view_model.dart`.
+- **Тесты:** widget-тест Главной: прокрутить вниз и вернуться → блоки
+  «Процедуры на сегодня» и «Ближайшие процедуры» показывают карточки с данными, а
+  не `AppSkeleton`; unit-тест повторного `init()` после `dispose()`.
+
+### 7.4 Аналитика: график веса при трёх взвешиваниях — [ ]
+
+- **Причина:** график строится по `vm.filteredWeights` (отфильтровано выбранным
+  периодом 7/30 дней), поэтому при трёх взвешиваниях вне периода график скрывается
+  и показывается «Нужно минимум 2 взвешивания».
+- **Суть:** график веса активного питомца строится по всей истории взвешиваний
+  независимо от периода (`allWeights`), условие показа — `allWeights.length >= 2`;
+  summary считает те же точки. Динамика/пустое состояние периода остаются по
+  периоду. Сообщение о двух взвешиваниях — только если в истории активного питомца
+  действительно меньше двух.
+- **Files:** `lib/core/features/analytics/ui/analytics_view_model.dart`,
+  `lib/core/features/analytics/ui/analytics_screen.dart`,
+  `test/core/features/analytics/analytics_view_model_test.dart`.
+- **Тесты:** 3 взвешивания старше 7 дней при периоде «7 дней» → график показан,
+  текста `weightChartNeedTwo` нет; 1 и 0 взвешиваний → сообщение.
+
+### 7.5 Аналитика: расчёт среднего расхода корма в день — [ ]
+
+- **Причина:** `avgFoodPerDay` делит сумму грамм на `periodDays` (7/30), включая
+  дни без записей: 50 г за один день в недельном периоде дают 50/7 ≈ 7 г/день.
+- **Суть:** средний расход корма в день = сумма `amountGrams` записей кормления за
+  период / число календарных дней в периоде, **в которых есть записи кормления с
+  граммами > 0**; если таких дней нет — `null`. Тот же знаменатель применить к
+  среднему числу кормлений в день (`avgFeedingsPerDay`) для согласованности.
+- **Files:** `lib/core/features/analytics/ui/analytics_view_model.dart`,
+  `test/core/features/analytics/analytics_view_model_test.dart`.
+- **Тесты:** 50 г в один день недельного периода → 50, а не 7; несколько дней →
+  сумма/число дней с данными; пусто → `null`; границы периода 7/30/всё.
+
+### 7.6 Дневник: фильтры поиска записей — [ ]
+
+- **Суть:** на `DiaryScreen` добавить поиск по заголовку и заметкам
+  (регистронезависимо), фильтр по виду записи (все виды / конкретный), фильтр по
+  периоду (всё время / сегодня / 7 дней / 30 дней / произвольный период с
+  `AppDatePickerField` «с» и «по») через `AppFilterBar`/`AppSearchField` glfuikit;
+  существующий фильтр по питомцу сохраняется; фильтры комбинируются по AND, есть
+  сброс. Пустое состояние «ничего не найдено» с кнопкой сброса отличается от
+  «записей нет». Состояние фильтров — сигналы `DiaryViewModel`.
+- **Files:** `lib/core/features/diary/ui/diary_view_model.dart`,
+  `lib/core/features/diary/ui/diary_screen.dart`, `lib/l10n/app_ru.arb`,
+  `test/` (VM/widget), `docs/architecture/navigation_and_screens.md`.
+- **Тесты:** фильтр по подстроке в title/notes, по виду, по границам дат
+  (включительно), комбинация с питомцем, сброс.
+
+### 7.7 Кормление: убрать расчёт нормы, калорийность, упаковку и активность — [ ]
+
+- **Суть:** убрать с экрана кормления блок расчёта нормы (ккал/автонорма) и поля
+  «Калорийность», «Вес упаковки», «Уровень активности»; остаются только ручные
+  данные: тип корма, марка, ручная норма (г/день), число приёмов, порции по
+  приёмам, итог порций, заметки. `FeedingViewModel.save` больше не требует
+  calories/package/activity; legacy-колонки БД сохраняются, но UI их не меняет.
+  Норма на Главной (`feedingNormForPrimary`) берётся из
+  `manualNormGramsPerDay` без расчёта по весу/калориям (иначе при отсутствии веса
+  норма не показывается).
+- **Files:** `lib/core/features/feeding/ui/feeding_screen.dart`,
+  `lib/core/features/feeding/ui/feeding_view_model.dart`,
+  `lib/core/features/home/ui/home_view_model.dart`, `lib/l10n/app_ru.arb`,
+  `test/core/features/feeding/**`, `docs/architecture/navigation_and_screens.md`.
+- **Тесты:** сохранение плана без полей расчёта; на экране нет «Расчёт нормы»,
+  «Калорийность», «Вес упаковки», «Активность»; на Главной при ручной норме 50
+  отображается «50 г/день» даже без взвешиваний.
+
+### 7.8 Кормление: статистика за 3 месяца и отдельная страница истории (пагинация 20) — [ ]
+
+- **Суть:** на `FeedingScreen` вместо списка истории — сводка «Последние кормления»
+  за 90 дней по активному питомцу: среднее количество корма в день (сумма грамм /
+  число дней с записями кормления в окне, как в 7.5) и тенденция в процентах:
+  сравниваются средние за первые 30 дней окна и за последние 30 дней окна; рост —
+  «↑ +N%», снижение — «↓ −N%», без данных/дел на ноль — нейтральное «—». Кнопка
+  «Вся история» открывает отдельную страницу `/feeding/history`
+  (`FeedingHistoryScreen` + `FeedingHistoryViewModel`) с фильтром периода дат
+  (всё время / 7 дней / 30 дней / 3 месяца / произвольные «с»–«по» через glfuikit
+  `AppFilterBar`/`AppDatePickerField`), суммой грамм за период и пагинацией по 20
+  записей («Показать ещё», шаг 20). Записи только активного питомца, только
+  `DiaryEntryKind.feeding`; переход к редактированию записи по тапу.
+- **Files:** `lib/core/features/feeding/ui/feeding_screen.dart`,
+  `lib/core/features/feeding/ui/feeding_view_model.dart`,
+  новые `lib/core/features/feeding/ui/feeding_history_screen.dart` и
+  `feeding_history_view_model.dart`, `lib/app/routes.dart`, `lib/app/router.dart`,
+  `lib/core/di/register_core_services.dart`, `lib/l10n/app_ru.arb`,
+  `docs/architecture/navigation_and_screens.md`.
+- **Тесты:** расчёт среднего и тенденции (+, −, нет данных, деление на ноль);
+  окно 90 дней; пагинация: 25 записей → 20, затем 5; фильтр периода и сумма.
+
+### 7.9 Схема v6 и слой данных: категория «Здоровье», лекарства, привязка дневника — [ ]
+
+- **Суть:** схема v6 (`appDatabaseSchemaVersion = 6`): таблица `medicines`
+  (`id`, `name` NOT NULL, `description` default `''`, `created_at`, `updated_at`)
+  + `MedicinesDao` + `Medicine`/`MedicineRepository`/`MedicineRepositoryImpl`
+  (`watchAll/getAll/findById/create/update/delete`, удаление используемого
+  лекарства блокируется `MedicineInUseException`); колонка
+  `diary_entries.medicine_id` INTEGER nullable (+ индекс) и поле `medicineId` в
+  `DiaryEntry`/репозитории; системная категория «Здоровье»
+  (`system_key = 'health'`, name «Здоровье», иконка `stethoscope`, `kind = other`)
+  создаётся в `onCreate` и миграции, защищена от удаления как walk/feeding
+  (`ProcedureCategory.isHealth`), в форме категории её тип/имя не меняются.
+  Миграция v5→v6, дамп `drift_schemas/drift_schema_v6.json`, generated migrations,
+  backup переносит новые данные автоматически.
+- **Files:** `lib/core/database/**`, `drift_schemas/**`,
+  `test/generated_migrations/**`, `test/core/database/migration_v5_v6_test.dart`,
+  `lib/core/features/health/domain/medicine.dart`,
+  `lib/core/features/health/domain/medicine_repository.dart`,
+  `lib/core/features/health/data/medicine_repository_impl.dart`,
+  `lib/core/features/diary/domain/diary_entry.dart`,
+  `lib/core/features/diary/data/diary_entry_repository_impl.dart`,
+  `lib/core/di/register_core_services.dart`,
+  `docs/architecture/data_schema.md`.
+- **Generated:** `dart run build_runner build`, schema dump v6,
+  `dart run drift_dev schema generate drift_schemas test/generated_migrations`.
+- **Тесты:** миграция v5→v6 (категория «Здоровье», таблица лекарств, колонка),
+  CRUD/защита удаления лекарства, сохранение `medicineId` в записи дневника.
+
+### 7.10 Лекарства в настройках и выбор лекарства в записи дневника — [ ]
+
+- **Суть:** в `SettingsScreen` секция «Здоровье»/«Лекарства» с переходом на
+  `MedicinesScreen` (`/more/settings/medicines`): список лекарств (название,
+  описание), FAB добавления, редактирование/удаление; `MedicineFormScreen` с
+  полями «Название» (обязательно) и «Описание» (многострочно), валидация,
+  `AppConfirmDialog` при удалении используемого лекарства. В форме записи дневника
+  при виде «Лекарство» — `AppSelect<int?>` выбора лекарства (опционально «Без
+  лекарства»; если справочник пуст — подсказка/переход добавить), значение
+  сохраняется в `medicine_id`; в списке дневника и карточке записи выводится
+  название лекарства. VM загружают справочник через `MedicineRepository`.
+- **Files:** `lib/core/features/health/ui/medicines_screen.dart`,
+  `medicines_view_model.dart`, `medicine_form_screen.dart`,
+  `medicine_form_view_model.dart`, `lib/core/features/settings/ui/settings_screen.dart`,
+  `lib/core/features/diary/ui/diary_entry_form_screen.dart`,
+  `diary_entry_form_view_model.dart`, `diary_screen.dart`, `diary_view_model.dart`,
+  `lib/app/routes.dart`, `lib/app/router.dart`,
+  `lib/core/di/register_core_services.dart`, `lib/l10n/app_ru.arb`.
+- **Тесты:** VM создания/редактирования/валидации лекарства; селект лекарства
+  появляется только для вида «лекарство», сохраняет и редактирует `medicineId`;
+  список дневника показывает название лекарства.
+
+### 7.11 Страница «Здоровье» — [ ]
+
+- **Суть:** новый экран `/health` (`HealthScreen` + `HealthViewModel`) для
+  активного питомца (нет питомца — empty state с CTA добавить; loading/error как на
+  других экранах), точки входа — плитка «Здоровье» в блоке «Забота» на Главной и
+  пункт в `MoreScreen`; маршруты формы ветзаписи остаются `/health/new` и
+  `/health/:id/edit`. Блоки страницы:
+  1. **Ближайшие процедуры здоровья** — запланированные вхождения процедур
+     категории `system_key = 'health'` активного питомца начиная с сегодня;
+     повторяющиеся процедуры не дублировать: на процедуру показывается только
+     ближайшее вхождение; сортировка по дате; тап → редактирование процедуры.
+  2. **Лекарства** — кнопка быстрого создания лекарства (`MedicineFormScreen`) и
+     последние записи приёма лекарств (вид `medication`, дата + название), кнопка
+     «Вся история» → страница 7.12.
+  3. **Прививки и ветпаспорт** — записи `health_records` активного питомца с
+     датами и статусами (`overdue/dueSoon/upcoming`), тап → форма ветзаписи,
+     кнопка добавления записи.
+  4. **Аллергии и хронические болезни** — поля питомца `allergies` и
+     `chronicDiseases` (пусто — прочерк), переход к паспорту питомца.
+  5. **Симптомы и визиты к врачу** — последние записи дневника видов `symptom` и
+     `vet` активного питомца (дата, заголовок/заметка), тап → редактирование
+     записи.
+- **Files:** `lib/core/features/health/ui/health_screen.dart`,
+  `health_view_model.dart`, `lib/core/features/home/ui/home_screen.dart`,
+  `lib/core/features/settings/ui/more_screen.dart`, `lib/app/routes.dart`,
+  `lib/app/router.dart`, `lib/core/di/register_core_services.dart`,
+  `lib/l10n/app_ru.arb`.
+- **Тесты:** VM: дедупликация повторяющейся процедуры до ближайшего вхождения,
+  исключение чужих категорий/питомцев/выполненных; фильтр симптомов/визитов;
+  пустые состояния и отсутствие питомца; widget-тест основных блоков.
+
+### 7.12 История приёма лекарств: отдельная страница с фильтром по датам — [ ]
+
+- **Суть:** экран `/health/medications` (`MedicationHistoryScreen` +
+  `MedicationHistoryViewModel`): записи дневника вида `medication` активного
+  питомца, сортировка от новых к старым; фильтр по датам «Всё время» / период
+  «с»–«по» (`AppFilterBar` + `AppDatePickerField`, даты включительно), при смене
+  фильтра сброс/пересчёт списка; в строке — дата/время, название лекарства (по
+  `medicine_id`, fallback на `title` записи), заметка; пустые состояния «нет
+  записей» и «за период ничего нет»; тап → редактирование записи дневника.
+- **Files:** `lib/core/features/health/ui/medication_history_screen.dart`,
+  `medication_history_view_model.dart`, `lib/app/routes.dart`,
+  `lib/app/router.dart`, `lib/core/di/register_core_services.dart`,
+  `lib/l10n/app_ru.arb`, `docs/architecture/navigation_and_screens.md`.
+- **Тесты:** фильтр «всё время»/период (границы включительно), только активный
+  питомец и только вид `medication`, fallback названия при отсутствии лекарства,
+  пустые состояния.
+
+### 7.13 Тесты, документация и проверки этапа 7 — [ ]
+
+- **Суть:** сводные/регрессионные тесты по всем задачам этапа (включая сценарии
+  7.2–7.8 и здоровье/лекарства), актуализация
+  `docs/architecture/data_schema.md` (v6, `medicines`, `diary_entries.medicine_id`,
+  системная категория «Здоровье»), `docs/architecture/navigation_and_screens.md`
+  (маршруты, Главная, Кормление, Дневник, Аналитика, Здоровье, Настройки),
+  `DESIGN.md` при новых UI-паттернах; все строки через `app_ru.arb`; чистка
+  неиспользуемых l10n-ключей расчёта корма; обновить статусы задач `[x]` + дата.
+  Гейты: `dart format`, `flutter analyze --fatal-infos`,
+  `dart analyze lib --fatal-infos`, `flutter test`,
+  `flutter build apk --release`, `git diff --check`; перед релизным ревью —
+  короткий прогон `android-tester` пачкой по этапу; вопрос владельцу о e2e —
+  отдельно перед PR по протоколу.
+- **Files:** `test/**`, `docs/architecture/**`, `DESIGN.md` (при необходимости),
+  `TEST_PLAN.md`, `PLAN.md`.
