@@ -179,21 +179,17 @@ class HomeViewModel {
     return null;
   }
 
+  /// Ручная суточная норма из плана (без авторасчёта по весу/калориям).
   FeedingNorm? get feedingNormForPrimary {
-    final pet = primaryPet;
     final plan = feedingPlanForPrimary;
-    final weightGrams = latestWeightGramsForPrimary;
-    if (pet == null || plan == null || weightGrams == null) return null;
-    final birth = pet.birthDate;
-    return FeedingCalculator.calculate(
-      weightKg: weightGrams / 1000,
-      ageMonths: birth == null
-          ? null
-          : ageInMonths(DateTime(birth.year, birth.month, birth.day), _clock()),
-      sterilized: pet.sterilized,
-      activity: plan.activityLevel,
-      caloriesPer100g: plan.caloriesPer100g,
-      manualNormGramsPerDay: plan.manualNormGramsPerDay,
+    final manual = plan?.manualNormGramsPerDay;
+    if (manual == null || manual <= 0) return null;
+    return FeedingNorm(
+      rerKcal: 0,
+      kcalPerDay: 0,
+      gramsPerDay: manual.toDouble(),
+      usedManualNorm: true,
+      factor: 1,
     );
   }
 

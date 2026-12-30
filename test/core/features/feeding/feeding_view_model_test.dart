@@ -12,8 +12,6 @@ import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
 import 'package:petdiary/core/features/pets/data/pet_repository_impl.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
 import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
-import 'package:petdiary/core/features/weight/data/weight_repository_impl.dart';
-import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
 
 Future<void> _waitFor(bool Function() predicate) async {
   final deadline = DateTime.now().add(const Duration(seconds: 2));
@@ -28,7 +26,6 @@ Future<void> _waitFor(bool Function() predicate) async {
 void main() {
   late AppDatabase db;
   late FeedingRepository feedingRepository;
-  late WeightRepository weightRepository;
   late DiaryEntryRepository diaryRepository;
   late PetRepository petRepository;
   late ActivePetController activePet;
@@ -37,7 +34,6 @@ void main() {
   setUp(() {
     db = AppDatabase(executor: NativeDatabase.memory());
     feedingRepository = FeedingRepositoryImpl(dao: db.feedingDao, db: db);
-    weightRepository = WeightRepositoryImpl(dao: db.weightDao, db: db);
     diaryRepository = DiaryEntryRepositoryImpl(dao: db.diaryDao, db: db);
     petRepository = PetRepositoryImpl(
       pets: db.petsDao,
@@ -58,7 +54,6 @@ void main() {
 
   FeedingViewModel buildViewModel() => FeedingViewModel(
     feedingRepository: feedingRepository,
-    weightRepository: weightRepository,
     diaryRepository: diaryRepository,
     activePet: activePet,
     clock: () => now,
@@ -86,9 +81,6 @@ void main() {
     final ok = await vm.save(
       foodKind: FeedingFoodKind.dry,
       brand: '  Royal Canin  ',
-      caloriesRaw: '400',
-      packageRaw: '2.5',
-      activityLevel: FeedingActivityLevel.high,
       manualRaw: '',
       mealsRaw: '3',
       portionsRaw: const ['120', '80', '100'],
@@ -99,9 +91,9 @@ void main() {
     final plan = await feedingRepository.findByPet(petId);
     expect(plan, isNotNull);
     expect(plan!.brand, 'Royal Canin');
-    expect(plan.caloriesPer100g, 400);
-    expect(plan.packageWeightGrams, 2500);
-    expect(plan.activityLevel, FeedingActivityLevel.high);
+    expect(plan.caloriesPer100g, isNull);
+    expect(plan.packageWeightGrams, isNull);
+    expect(plan.activityLevel, FeedingActivityLevel.normal);
     expect(plan.manualNormGramsPerDay, isNull);
     expect(plan.mealsPerDay, 3);
     expect(plan.portionGrams, [120, 80, 100]);
@@ -112,9 +104,6 @@ void main() {
     final updated = await vm.save(
       foodKind: FeedingFoodKind.mixed,
       brand: 'Новый',
-      caloriesRaw: '350',
-      packageRaw: '',
-      activityLevel: FeedingActivityLevel.low,
       manualRaw: '250',
       mealsRaw: '2',
       portionsRaw: const ['50', ''],
@@ -131,24 +120,19 @@ void main() {
     vm.dispose();
   });
 
-  test('валидация числа приёмов, порций, калорий, упаковки и нормы', () async {
+  test('валидация числа приёмов, порций и ручной нормы', () async {
     await createPet('Рекс');
     final vm = buildViewModel();
     vm.init();
     await _waitFor(() => !vm.loading.value && vm.selectedPetId != null);
 
     Future<bool> trySave({
-      String calories = '',
-      String package = '',
       String manual = '',
       String meals = '2',
       List<String> portions = const ['100', '100'],
     }) => vm.save(
       foodKind: FeedingFoodKind.dry,
       brand: 'Корм',
-      caloriesRaw: calories,
-      packageRaw: package,
-      activityLevel: FeedingActivityLevel.normal,
       manualRaw: manual,
       mealsRaw: meals,
       portionsRaw: portions,
@@ -172,119 +156,82 @@ void main() {
     expect(vm.portionInvalid.value, isTrue);
     vm.clearValidation();
 
-    expect(await trySave(calories: 'abc'), isFalse);
-    expect(vm.caloriesInvalid.value, isTrue);
-    vm.clearValidation();
-
-    expect(await trySave(package: 'xyz'), isFalse);
-    expect(vm.packageInvalid.value, isTrue);
-    vm.clearValidation();
-
     expect(await trySave(manual: '-5'), isFalse);
     expect(vm.manualInvalid.value, isTrue);
     vm.clearValidation();
 
     expect(await feedingRepository.findByPet(1), isNull);
-    expect(await trySave(calories: '400,0', manual: '250'), isTrue);
+    expect(await trySave(manual: '250'), isTrue);
     expect(await feedingRepository.findByPet(1), isNotNull);
     vm.dispose();
   });
 
-  test('история фильтруется по дате, листается и суммирует граммы', () async {
-    final petId = await createPet(
-      'Рекс',
-      weightGrams: 12000,
-      birthDate: const LocalDate(2025, 12, 30),
-    );
-    final otherId = await createPet('Бим', weightGrams: 8000);
-    await weightRepository.create(
+  test('legacy-поля расчёта не затираются при сохранении', () async {
+    final petId = await createPet('Рекс');
+    await feedingRepository.save(
       petId: petId,
-      measuredOn: const LocalDate(2026, 12, 29),
-      weightGrams: 12500,
-      note: '',
+      foodKind: FeedingFoodKind.dry,
+      brand: 'Старый',
+      caloriesPer100g: 400,
+      packageWeightGrams: 2000,
+      activityLevel: FeedingActivityLevel.high,
+      notes: '',
     );
+    final vm = buildViewModel();
+    vm.init();
+    await _waitFor(() => !vm.loading.value && vm.selectedPetId == petId);
 
-    for (var i = 0; i < 7; i++) {
-      await diaryRepository.create(
-        petId: petId,
-        kind: DiaryEntryKind.feeding,
-        title: 'Кормление',
-        notes: '',
-        amountGrams: (i + 1) * 10,
-        occurredAt: DateTime(2026, 12, 30, 8 + i),
-      );
-    }
-    await diaryRepository.create(
-      petId: petId,
-      kind: DiaryEntryKind.feeding,
-      title: 'Вчера',
+    final ok = await vm.save(
+      foodKind: FeedingFoodKind.dry,
+      brand: 'Новый',
+      manualRaw: '50',
+      mealsRaw: '2',
+      portionsRaw: const ['25', '25'],
       notes: '',
-      amountGrams: 100,
-      occurredAt: DateTime(2026, 12, 29, 12),
     );
-    await diaryRepository.create(
-      petId: petId,
-      kind: DiaryEntryKind.walk,
-      title: 'Прогулка',
-      notes: '',
-      durationMinutes: 30,
-      occurredAt: DateTime(2026, 12, 30, 10),
-    );
-    await diaryRepository.create(
-      petId: otherId,
-      kind: DiaryEntryKind.feeding,
-      title: 'Чужое кормление',
-      notes: '',
-      amountGrams: 500,
-      occurredAt: DateTime(2026, 12, 29, 13),
-    );
+    expect(ok, isTrue);
+    final plan = await feedingRepository.findByPet(petId);
+    expect(plan!.caloriesPer100g, 400);
+    expect(plan.packageWeightGrams, 2000);
+    expect(plan.activityLevel, FeedingActivityLevel.high);
+    expect(plan.manualNormGramsPerDay, 50);
+    vm.dispose();
+  });
+
+  test('статистика 90 дней: среднее по дням с данными и тенденция', () async {
+    final petId = await createPet('Рекс');
+    final otherId = await createPet('Бим');
+    Future<void> add({required int pet, required DateTime at, int? grams}) =>
+        diaryRepository.create(
+          petId: pet,
+          kind: DiaryEntryKind.feeding,
+          title: 'Кормление',
+          notes: '',
+          amountGrams: grams,
+          occurredAt: at,
+        );
+    await add(pet: petId, at: DateTime(2026, 10, 10, 9), grams: 100);
+    await add(pet: petId, at: DateTime(2026, 10, 11, 9), grams: 100);
+    await add(pet: petId, at: DateTime(2026, 12, 20, 9), grams: 200);
+    await add(pet: petId, at: DateTime(2026, 9, 1, 9), grams: 999);
+    await add(pet: petId, at: DateTime(2026, 12, 21, 9));
+    await add(pet: otherId, at: DateTime(2026, 12, 21, 9), grams: 999);
 
     final vm = buildViewModel();
     vm.init();
-    await _waitFor(() => !vm.loading.value && vm.filteredHistory.length == 7);
+    await _waitFor(
+      () =>
+          !vm.loading.value &&
+          vm.selectedPetId == petId &&
+          vm.entries.value.length == 6,
+    );
 
-    expect(vm.selectedPet?.name, 'Рекс');
-    expect(vm.weightKgForSelected, 12.5);
-    expect(vm.ageMonthsForSelected, 12);
-
-    expect(vm.filteredHistory, hasLength(7));
-    expect(vm.gramsTotal, 280);
-    expect(vm.history, hasLength(5));
-    expect(vm.hasMoreHistory, isTrue);
-    expect(vm.history.first.amountGrams, 70);
-    expect(vm.history.last.amountGrams, 30);
-
-    vm.loadMoreHistory();
-    expect(vm.history, hasLength(7));
-    expect(vm.hasMoreHistory, isFalse);
-    expect(vm.gramsTotal, 280);
-
-    vm.setHistoryAllDates(true);
-    expect(vm.filteredHistory, hasLength(8));
-    expect(vm.gramsTotal, 380);
-    expect(vm.history, hasLength(5));
-    expect(vm.hasMoreHistory, isTrue);
-
-    vm.setHistoryDate(DateTime(2026, 12, 29, 9));
-    expect(vm.historyAllDates.value, isFalse);
-    expect(vm.filteredHistory, hasLength(1));
-    expect(vm.gramsTotal, 100);
-    expect(vm.hasMoreHistory, isFalse);
-
-    activePet.select(otherId);
-    await _waitFor(() => vm.selectedPetId == otherId);
-    expect(vm.selectedPet?.name, 'Бим');
-    expect(vm.weightKgForSelected, 8);
-    expect(vm.filteredHistory, hasLength(1));
-    expect(vm.gramsTotal, 500);
-
-    vm.setHistoryDate(DateTime(2026, 12, 30, 9));
-    expect(vm.filteredHistory, isEmpty);
-    expect(vm.gramsTotal, 0);
-
-    vm.setHistoryAllDates(true);
-    expect(vm.filteredHistory, hasLength(1));
-    expect(vm.gramsTotal, 500);
+    final stats = vm.statistics;
+    expect(stats.hasData, isTrue);
+    expect(stats.avgGramsPerDay, closeTo(400 / 3, 0.0001));
+    expect(stats.trendPercent, closeTo(100, 0.0001));
+    expect(stats.trend.name, 'up');
+    expect(stats.daysWithData, 3);
     vm.dispose();
   });
 }

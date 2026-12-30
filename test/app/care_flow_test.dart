@@ -54,7 +54,7 @@ void main() {
       await _settle(tester);
       await tester.tap(find.text('Кормление'));
       await _settle(tester);
-      expect(find.text('Норма корма'), findsOneWidget);
+      expect(find.text('План кормления'), findsOneWidget);
 
       await _tapScrolled(
         tester,
@@ -73,7 +73,7 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await _settle(tester);
-      expect(find.text('Норма корма'), findsOneWidget);
+      expect(find.text('План кормления'), findsOneWidget);
 
       await _dispose(tester, locator);
     },
@@ -138,7 +138,10 @@ void main() {
         tester,
         find.widgetWithText(AppButton, 'Сохранить план'),
       );
-      expect(find.text('За день: 0 г'), findsOneWidget);
+      expect(
+        find.text('За последние 3 месяца записей о кормлении нет'),
+        findsOneWidget,
+      );
       expect(find.textContaining('г г'), findsNothing);
 
       await _tapScrolled(

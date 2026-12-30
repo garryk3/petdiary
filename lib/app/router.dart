@@ -17,6 +17,8 @@ import 'package:petdiary/core/features/documents/ui/document_form_screen.dart';
 import 'package:petdiary/core/features/documents/ui/document_form_view_model.dart';
 import 'package:petdiary/core/features/documents/ui/documents_screen.dart';
 import 'package:petdiary/core/features/documents/ui/documents_view_model.dart';
+import 'package:petdiary/core/features/feeding/ui/feeding_history_screen.dart';
+import 'package:petdiary/core/features/feeding/ui/feeding_history_view_model.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_screen.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
 import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
@@ -400,6 +402,13 @@ GoRouter buildRouter({required ServiceLocator locator}) {
         name: 'feeding',
         builder: (context, state) =>
             FeedingScreen(viewModel: locator.get<FeedingViewModel>()),
+      ),
+      GoRoute(
+        path: AppRoutes.feedingHistory,
+        name: 'feeding-history',
+        builder: (context, state) => FeedingHistoryScreen(
+          viewModel: locator.get<FeedingHistoryViewModel>(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.feedingProcedureNew,
