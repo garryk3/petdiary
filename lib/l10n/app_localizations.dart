@@ -403,6 +403,108 @@ abstract class AppLocalizations {
   /// **'Питомец'**
   String get diaryFilterPet;
 
+  /// diarySearchLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get diarySearchLabel;
+
+  /// diarySearchHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Заголовок или заметка'**
+  String get diarySearchHint;
+
+  /// diarySearchClear
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить поиск'**
+  String get diarySearchClear;
+
+  /// diaryKindFilterLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид записи'**
+  String get diaryKindFilterLabel;
+
+  /// diaryKindFilterAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Все виды'**
+  String get diaryKindFilterAll;
+
+  /// diaryPeriodAll
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё время'**
+  String get diaryPeriodAll;
+
+  /// diaryPeriodToday
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get diaryPeriodToday;
+
+  /// diaryPeriodWeek
+  ///
+  /// In ru, this message translates to:
+  /// **'7 дней'**
+  String get diaryPeriodWeek;
+
+  /// diaryPeriodMonth
+  ///
+  /// In ru, this message translates to:
+  /// **'30 дней'**
+  String get diaryPeriodMonth;
+
+  /// diaryPeriodCustom
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get diaryPeriodCustom;
+
+  /// diaryDateFrom
+  ///
+  /// In ru, this message translates to:
+  /// **'С'**
+  String get diaryDateFrom;
+
+  /// diaryDateTo
+  ///
+  /// In ru, this message translates to:
+  /// **'По'**
+  String get diaryDateTo;
+
+  /// diaryDatePlaceholder
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите дату'**
+  String get diaryDatePlaceholder;
+
+  /// diaryFiltersReset
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get diaryFiltersReset;
+
+  /// diaryNothingFoundTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get diaryNothingFoundTitle;
+
+  /// diaryNothingFoundMessage
+  ///
+  /// In ru, this message translates to:
+  /// **'Измените фильтры или сбросьте их.'**
+  String get diaryNothingFoundMessage;
+
+  /// diaryFiltersResetAction
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтры'**
+  String get diaryFiltersResetAction;
+
   /// diaryKindLabel
   ///
   /// In ru, this message translates to:

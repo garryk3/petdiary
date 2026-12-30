@@ -213,6 +213,74 @@
   "@diaryFilterPet": {
     "description": "diaryFilterPet"
   },
+  "diarySearchLabel": "Поиск",
+  "@diarySearchLabel": {
+    "description": "diarySearchLabel"
+  },
+  "diarySearchHint": "Заголовок или заметка",
+  "@diarySearchHint": {
+    "description": "diarySearchHint"
+  },
+  "diarySearchClear": "Очистить поиск",
+  "@diarySearchClear": {
+    "description": "diarySearchClear"
+  },
+  "diaryKindFilterLabel": "Вид записи",
+  "@diaryKindFilterLabel": {
+    "description": "diaryKindFilterLabel"
+  },
+  "diaryKindFilterAll": "Все виды",
+  "@diaryKindFilterAll": {
+    "description": "diaryKindFilterAll"
+  },
+  "diaryPeriodAll": "Всё время",
+  "@diaryPeriodAll": {
+    "description": "diaryPeriodAll"
+  },
+  "diaryPeriodToday": "Сегодня",
+  "@diaryPeriodToday": {
+    "description": "diaryPeriodToday"
+  },
+  "diaryPeriodWeek": "7 дней",
+  "@diaryPeriodWeek": {
+    "description": "diaryPeriodWeek"
+  },
+  "diaryPeriodMonth": "30 дней",
+  "@diaryPeriodMonth": {
+    "description": "diaryPeriodMonth"
+  },
+  "diaryPeriodCustom": "Период",
+  "@diaryPeriodCustom": {
+    "description": "diaryPeriodCustom"
+  },
+  "diaryDateFrom": "С",
+  "@diaryDateFrom": {
+    "description": "diaryDateFrom"
+  },
+  "diaryDateTo": "По",
+  "@diaryDateTo": {
+    "description": "diaryDateTo"
+  },
+  "diaryDatePlaceholder": "Выберите дату",
+  "@diaryDatePlaceholder": {
+    "description": "diaryDatePlaceholder"
+  },
+  "diaryFiltersReset": "Сбросить",
+  "@diaryFiltersReset": {
+    "description": "diaryFiltersReset"
+  },
+  "diaryNothingFoundTitle": "Ничего не найдено",
+  "@diaryNothingFoundTitle": {
+    "description": "diaryNothingFoundTitle"
+  },
+  "diaryNothingFoundMessage": "Измените фильтры или сбросьте их.",
+  "@diaryNothingFoundMessage": {
+    "description": "diaryNothingFoundMessage"
+  },
+  "diaryFiltersResetAction": "Сбросить фильтры",
+  "@diaryFiltersResetAction": {
+    "description": "diaryFiltersResetAction"
+  },
   "diaryKindLabel": "Тип записи",
   "@diaryKindLabel": {
     "description": "diaryKindLabel"
