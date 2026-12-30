@@ -13,6 +13,7 @@ abstract interface class DiaryEntryRepository {
     required String notes,
     int? durationMinutes,
     int? amountGrams,
+    int? medicineId,
     required DateTime occurredAt,
   });
 

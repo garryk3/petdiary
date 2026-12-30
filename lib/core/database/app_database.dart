@@ -6,6 +6,7 @@ import 'package:petdiary/core/database/daos/diary_dao.dart';
 import 'package:petdiary/core/database/daos/documents_dao.dart';
 import 'package:petdiary/core/database/daos/feeding_dao.dart';
 import 'package:petdiary/core/database/daos/health_dao.dart';
+import 'package:petdiary/core/database/daos/medicines_dao.dart';
 import 'package:petdiary/core/database/daos/notifications_dao.dart';
 import 'package:petdiary/core/database/daos/pets_dao.dart';
 import 'package:petdiary/core/database/daos/procedure_categories_dao.dart';
@@ -19,6 +20,7 @@ import 'package:petdiary/core/database/tables/diary_entries.dart';
 import 'package:petdiary/core/database/tables/documents.dart';
 import 'package:petdiary/core/database/tables/feeding_plans.dart';
 import 'package:petdiary/core/database/tables/health_records.dart';
+import 'package:petdiary/core/database/tables/medicines.dart';
 import 'package:petdiary/core/database/tables/notifications.dart';
 import 'package:petdiary/core/database/tables/pets.dart';
 import 'package:petdiary/core/database/tables/procedure_categories.dart';
@@ -33,7 +35,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x50445259;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 5;
+const appDatabaseSchemaVersion = 6;
 
 /// Локальная SQLite-база дневника питомца (Drift).
 @DriftDatabase(
@@ -50,6 +52,7 @@ const appDatabaseSchemaVersion = 5;
     ProcedureCategories,
     Procedures,
     ProcedureOccurrences,
+    Medicines,
   ],
   daos: [
     PetsDao,
@@ -64,6 +67,7 @@ const appDatabaseSchemaVersion = 5;
     ProcedureCategoriesDao,
     ProceduresDao,
     ProcedureOccurrencesDao,
+    MedicinesDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -169,6 +173,17 @@ class AppDatabase extends _$AppDatabase {
         );
         await _seedSystemCategories();
       }
+      if (from < 6) {
+        // v6: справочник лекарств, привязка записи дневника к лекарству и
+        // системная категория «Здоровье».
+        await m.createTable(medicines);
+        await _addColumnIfMissing(m, diaryEntries, diaryEntries.medicineId);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS diary_entries_medicine '
+          'ON diary_entries (medicine_id)',
+        );
+        await _seedSystemCategories();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -189,7 +204,7 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
-  /// Предустановленные категории «Прогулка» и «Кормление».
+  /// Предустановленные категории «Прогулка», «Кормление» и «Здоровье».
   Future<void> _seedSystemCategories() async {
     final rows = await select(procedureCategories).get();
     final keys = {
@@ -198,16 +213,17 @@ class AppDatabase extends _$AppDatabase {
     };
     final now = clock();
     final defaults = [
-      ('walk', 'Прогулка', '🦮'),
-      ('feeding', 'Кормление', '🍖'),
+      ('walk', 'Прогулка', '🦮', 'walk'),
+      ('feeding', 'Кормление', '🍖', 'feeding'),
+      ('health', 'Здоровье', 'stethoscope', 'other'),
     ];
-    for (final (key, name, emoji) in defaults) {
+    for (final (key, name, emoji, kind) in defaults) {
       if (keys.contains(key)) continue;
       await into(procedureCategories).insert(
         ProcedureCategoriesCompanion.insert(
           name: name,
           emoji: Value(emoji),
-          kind: Value(key),
+          kind: Value(kind),
           systemKey: Value(key),
           createdAt: now,
           updatedAt: now,

@@ -1475,6 +1475,17 @@ class $DiaryEntriesTable extends DiaryEntries
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _medicineIdMeta = const VerificationMeta(
+    'medicineId',
+  );
+  @override
+  late final GeneratedColumn<int> medicineId = GeneratedColumn<int>(
+    'medicine_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, String> occurredAt =
       GeneratedColumn<String>(
@@ -1511,6 +1522,7 @@ class $DiaryEntriesTable extends DiaryEntries
     notes,
     durationMinutes,
     amountGrams,
+    medicineId,
     occurredAt,
     createdAt,
     updatedAt,
@@ -1578,6 +1590,12 @@ class $DiaryEntriesTable extends DiaryEntries
         ),
       );
     }
+    if (data.containsKey('medicine_id')) {
+      context.handle(
+        _medicineIdMeta,
+        medicineId.isAcceptableOrUnknown(data['medicine_id']!, _medicineIdMeta),
+      );
+    }
     return context;
   }
 
@@ -1614,6 +1632,10 @@ class $DiaryEntriesTable extends DiaryEntries
       amountGrams: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}amount_grams'],
+      ),
+      medicineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}medicine_id'],
       ),
       occurredAt: $DiaryEntriesTable.$converteroccurredAt.fromSql(
         attachedDatabase.typeMapping.read(
@@ -1657,6 +1679,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
   final String notes;
   final int? durationMinutes;
   final int? amountGrams;
+  final int? medicineId;
   final DateTime occurredAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -1668,6 +1691,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
     required this.notes,
     this.durationMinutes,
     this.amountGrams,
+    this.medicineId,
     required this.occurredAt,
     required this.createdAt,
     required this.updatedAt,
@@ -1685,6 +1709,9 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
     }
     if (!nullToAbsent || amountGrams != null) {
       map['amount_grams'] = Variable<int>(amountGrams);
+    }
+    if (!nullToAbsent || medicineId != null) {
+      map['medicine_id'] = Variable<int>(medicineId);
     }
     {
       map['occurred_at'] = Variable<String>(
@@ -1717,6 +1744,9 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
       amountGrams: amountGrams == null && nullToAbsent
           ? const Value.absent()
           : Value(amountGrams),
+      medicineId: medicineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(medicineId),
       occurredAt: Value(occurredAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1736,6 +1766,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
       notes: serializer.fromJson<String>(json['notes']),
       durationMinutes: serializer.fromJson<int?>(json['durationMinutes']),
       amountGrams: serializer.fromJson<int?>(json['amountGrams']),
+      medicineId: serializer.fromJson<int?>(json['medicineId']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -1752,6 +1783,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
       'notes': serializer.toJson<String>(notes),
       'durationMinutes': serializer.toJson<int?>(durationMinutes),
       'amountGrams': serializer.toJson<int?>(amountGrams),
+      'medicineId': serializer.toJson<int?>(medicineId),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -1766,6 +1798,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
     String? notes,
     Value<int?> durationMinutes = const Value.absent(),
     Value<int?> amountGrams = const Value.absent(),
+    Value<int?> medicineId = const Value.absent(),
     DateTime? occurredAt,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -1779,6 +1812,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
         ? durationMinutes.value
         : this.durationMinutes,
     amountGrams: amountGrams.present ? amountGrams.value : this.amountGrams,
+    medicineId: medicineId.present ? medicineId.value : this.medicineId,
     occurredAt: occurredAt ?? this.occurredAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1796,6 +1830,9 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
       amountGrams: data.amountGrams.present
           ? data.amountGrams.value
           : this.amountGrams,
+      medicineId: data.medicineId.present
+          ? data.medicineId.value
+          : this.medicineId,
       occurredAt: data.occurredAt.present
           ? data.occurredAt.value
           : this.occurredAt,
@@ -1814,6 +1851,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
           ..write('notes: $notes, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('amountGrams: $amountGrams, ')
+          ..write('medicineId: $medicineId, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -1830,6 +1868,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
     notes,
     durationMinutes,
     amountGrams,
+    medicineId,
     occurredAt,
     createdAt,
     updatedAt,
@@ -1845,6 +1884,7 @@ class DiaryEntryRow extends DataClass implements Insertable<DiaryEntryRow> {
           other.notes == this.notes &&
           other.durationMinutes == this.durationMinutes &&
           other.amountGrams == this.amountGrams &&
+          other.medicineId == this.medicineId &&
           other.occurredAt == this.occurredAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -1858,6 +1898,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
   final Value<String> notes;
   final Value<int?> durationMinutes;
   final Value<int?> amountGrams;
+  final Value<int?> medicineId;
   final Value<DateTime> occurredAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -1869,6 +1910,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     this.notes = const Value.absent(),
     this.durationMinutes = const Value.absent(),
     this.amountGrams = const Value.absent(),
+    this.medicineId = const Value.absent(),
     this.occurredAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1881,6 +1923,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     this.notes = const Value.absent(),
     this.durationMinutes = const Value.absent(),
     this.amountGrams = const Value.absent(),
+    this.medicineId = const Value.absent(),
     required DateTime occurredAt,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -1898,6 +1941,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     Expression<String>? notes,
     Expression<int>? durationMinutes,
     Expression<int>? amountGrams,
+    Expression<int>? medicineId,
     Expression<String>? occurredAt,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
@@ -1910,6 +1954,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
       if (notes != null) 'notes': notes,
       if (durationMinutes != null) 'duration_minutes': durationMinutes,
       if (amountGrams != null) 'amount_grams': amountGrams,
+      if (medicineId != null) 'medicine_id': medicineId,
       if (occurredAt != null) 'occurred_at': occurredAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1924,6 +1969,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     Value<String>? notes,
     Value<int?>? durationMinutes,
     Value<int?>? amountGrams,
+    Value<int?>? medicineId,
     Value<DateTime>? occurredAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -1936,6 +1982,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
       notes: notes ?? this.notes,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       amountGrams: amountGrams ?? this.amountGrams,
+      medicineId: medicineId ?? this.medicineId,
       occurredAt: occurredAt ?? this.occurredAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1966,6 +2013,9 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
     if (amountGrams.present) {
       map['amount_grams'] = Variable<int>(amountGrams.value);
     }
+    if (medicineId.present) {
+      map['medicine_id'] = Variable<int>(medicineId.value);
+    }
     if (occurredAt.present) {
       map['occurred_at'] = Variable<String>(
         $DiaryEntriesTable.$converteroccurredAt.toSql(occurredAt.value),
@@ -1994,6 +2044,7 @@ class DiaryEntriesCompanion extends UpdateCompanion<DiaryEntryRow> {
           ..write('notes: $notes, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('amountGrams: $amountGrams, ')
+          ..write('medicineId: $medicineId, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -5939,7 +5990,7 @@ class ProcedureCategoryRow extends DataClass
   /// Тип для аналитики и выполнения: `walk | feeding | other`.
   final String kind;
 
-  /// Ключ предустановленной категории: `walk | feeding`; null у кастомных.
+  /// Ключ предустановленной категории: `walk | feeding | health`; null у кастомных.
   final String? systemKey;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -7912,6 +7963,360 @@ class ProcedureOccurrencesCompanion
   }
 }
 
+class $MedicinesTable extends Medicines
+    with TableInfo<$MedicinesTable, MedicineRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MedicinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> createdAt =
+      GeneratedColumn<String>(
+        'created_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($MedicinesTable.$convertercreatedAt);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> updatedAt =
+      GeneratedColumn<String>(
+        'updated_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($MedicinesTable.$converterupdatedAt);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    description,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'medicines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MedicineRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MedicineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MedicineRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      createdAt: $MedicinesTable.$convertercreatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}created_at'],
+        )!,
+      ),
+      updatedAt: $MedicinesTable.$converterupdatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}updated_at'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $MedicinesTable createAlias(String alias) {
+    return $MedicinesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $convertercreatedAt =
+      const UtcTimestampConverter();
+  static TypeConverter<DateTime, String> $converterupdatedAt =
+      const UtcTimestampConverter();
+}
+
+class MedicineRow extends DataClass implements Insertable<MedicineRow> {
+  final int id;
+  final String name;
+  final String description;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const MedicineRow({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['description'] = Variable<String>(description);
+    {
+      map['created_at'] = Variable<String>(
+        $MedicinesTable.$convertercreatedAt.toSql(createdAt),
+      );
+    }
+    {
+      map['updated_at'] = Variable<String>(
+        $MedicinesTable.$converterupdatedAt.toSql(updatedAt),
+      );
+    }
+    return map;
+  }
+
+  MedicinesCompanion toCompanion(bool nullToAbsent) {
+    return MedicinesCompanion(
+      id: Value(id),
+      name: Value(name),
+      description: Value(description),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory MedicineRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MedicineRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String>(json['description']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String>(description),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  MedicineRow copyWith({
+    int? id,
+    String? name,
+    String? description,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => MedicineRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    description: description ?? this.description,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  MedicineRow copyWithCompanion(MedicinesCompanion data) {
+    return MedicineRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicineRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, description, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MedicineRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> description;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const MedicinesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  MedicinesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.description = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+  }) : name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<MedicineRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  MedicinesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? description,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return MedicinesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(
+        $MedicinesTable.$convertercreatedAt.toSql(createdAt.value),
+      );
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(
+        $MedicinesTable.$converterupdatedAt.toSql(updatedAt.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicinesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7929,9 +8334,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProceduresTable procedures = $ProceduresTable(this);
   late final $ProcedureOccurrencesTable procedureOccurrences =
       $ProcedureOccurrencesTable(this);
+  late final $MedicinesTable medicines = $MedicinesTable(this);
   late final Index diaryEntriesPetOccurred = Index(
     'diary_entries_pet_occurred',
     'CREATE INDEX diary_entries_pet_occurred ON diary_entries (pet_id, occurred_at)',
+  );
+  late final Index diaryEntriesMedicine = Index(
+    'diary_entries_medicine',
+    'CREATE INDEX diary_entries_medicine ON diary_entries (medicine_id)',
   );
   late final Index notificationsReadAt = Index(
     'notifications_read_at',
@@ -7987,6 +8397,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final ProceduresDao proceduresDao = ProceduresDao(this as AppDatabase);
   late final ProcedureOccurrencesDao procedureOccurrencesDao =
       ProcedureOccurrencesDao(this as AppDatabase);
+  late final MedicinesDao medicinesDao = MedicinesDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8004,7 +8415,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     procedureCategories,
     procedures,
     procedureOccurrences,
+    medicines,
     diaryEntriesPetOccurred,
+    diaryEntriesMedicine,
     notificationsReadAt,
     healthRecordsPetNext,
     weightEntriesPetDate,
@@ -9205,6 +9618,7 @@ typedef $$DiaryEntriesTableCreateCompanionBuilder =
       Value<String> notes,
       Value<int?> durationMinutes,
       Value<int?> amountGrams,
+      Value<int?> medicineId,
       required DateTime occurredAt,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -9218,6 +9632,7 @@ typedef $$DiaryEntriesTableUpdateCompanionBuilder =
       Value<String> notes,
       Value<int?> durationMinutes,
       Value<int?> amountGrams,
+      Value<int?> medicineId,
       Value<DateTime> occurredAt,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -9281,6 +9696,11 @@ class $$DiaryEntriesTableFilterComposer
 
   ColumnFilters<int> get amountGrams => $composableBuilder(
     column: $table.amountGrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get medicineId => $composableBuilder(
+    column: $table.medicineId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9365,6 +9785,11 @@ class $$DiaryEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get medicineId => $composableBuilder(
+    column: $table.medicineId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
     builder: (column) => ColumnOrderings(column),
@@ -9432,6 +9857,11 @@ class $$DiaryEntriesTableAnnotationComposer
 
   GeneratedColumn<int> get amountGrams => $composableBuilder(
     column: $table.amountGrams,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get medicineId => $composableBuilder(
+    column: $table.medicineId,
     builder: (column) => column,
   );
 
@@ -9506,6 +9936,7 @@ class $$DiaryEntriesTableTableManager
                 Value<String> notes = const Value.absent(),
                 Value<int?> durationMinutes = const Value.absent(),
                 Value<int?> amountGrams = const Value.absent(),
+                Value<int?> medicineId = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -9517,6 +9948,7 @@ class $$DiaryEntriesTableTableManager
                 notes: notes,
                 durationMinutes: durationMinutes,
                 amountGrams: amountGrams,
+                medicineId: medicineId,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -9530,6 +9962,7 @@ class $$DiaryEntriesTableTableManager
                 Value<String> notes = const Value.absent(),
                 Value<int?> durationMinutes = const Value.absent(),
                 Value<int?> amountGrams = const Value.absent(),
+                Value<int?> medicineId = const Value.absent(),
                 required DateTime occurredAt,
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -9541,6 +9974,7 @@ class $$DiaryEntriesTableTableManager
                 notes: notes,
                 durationMinutes: durationMinutes,
                 amountGrams: amountGrams,
+                medicineId: medicineId,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -13577,6 +14011,211 @@ typedef $$ProcedureOccurrencesTableProcessedTableManager =
       ProcedureOccurrenceRow,
       PrefetchHooks Function({bool procedureId})
     >;
+typedef $$MedicinesTableCreateCompanionBuilder = MedicinesCompanion Function({
+  Value<int> id,
+  required String name,
+  Value<String> description,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+});
+typedef $$MedicinesTableUpdateCompanionBuilder = MedicinesCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String> description,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+});
+
+class $$MedicinesTableFilterComposer
+    extends Composer<_$AppDatabase, $MedicinesTable> {
+  $$MedicinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get createdAt =>
+      $composableBuilder(
+        column: $table.createdAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get updatedAt =>
+      $composableBuilder(
+        column: $table.updatedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$MedicinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MedicinesTable> {
+  $$MedicinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MedicinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MedicinesTable> {
+  $$MedicinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$MedicinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MedicinesTable,
+          MedicineRow,
+          $$MedicinesTableFilterComposer,
+          $$MedicinesTableOrderingComposer,
+          $$MedicinesTableAnnotationComposer,
+          $$MedicinesTableCreateCompanionBuilder,
+          $$MedicinesTableUpdateCompanionBuilder,
+          (
+            MedicineRow,
+            BaseReferences<_$AppDatabase, $MedicinesTable, MedicineRow>,
+          ),
+          MedicineRow,
+          PrefetchHooks Function()
+        > {
+  $$MedicinesTableTableManager(_$AppDatabase db, $MedicinesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MedicinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MedicinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MedicinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => MedicinesCompanion(
+                id: id,
+                name: name,
+                description: description,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> description = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+              }) => MedicinesCompanion.insert(
+                id: id,
+                name: name,
+                description: description,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MedicinesTable, MedicineRow>(table),
+                  BaseReferences<_$AppDatabase, $MedicinesTable, MedicineRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MedicinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MedicinesTable,
+      MedicineRow,
+      $$MedicinesTableFilterComposer,
+      $$MedicinesTableOrderingComposer,
+      $$MedicinesTableAnnotationComposer,
+      $$MedicinesTableCreateCompanionBuilder,
+      $$MedicinesTableUpdateCompanionBuilder,
+      (
+        MedicineRow,
+        BaseReferences<_$AppDatabase, $MedicinesTable, MedicineRow>,
+      ),
+      MedicineRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13604,4 +14243,6 @@ class $AppDatabaseManager {
       $$ProceduresTableTableManager(_db, _db.procedures);
   $$ProcedureOccurrencesTableTableManager get procedureOccurrences =>
       $$ProcedureOccurrencesTableTableManager(_db, _db.procedureOccurrences);
+  $$MedicinesTableTableManager get medicines =>
+      $$MedicinesTableTableManager(_db, _db.medicines);
 }

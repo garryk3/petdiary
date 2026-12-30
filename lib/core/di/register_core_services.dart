@@ -5,6 +5,7 @@ import 'package:petdiary/core/database/daos/diary_dao.dart';
 import 'package:petdiary/core/database/daos/documents_dao.dart';
 import 'package:petdiary/core/database/daos/feeding_dao.dart';
 import 'package:petdiary/core/database/daos/health_dao.dart';
+import 'package:petdiary/core/database/daos/medicines_dao.dart';
 import 'package:petdiary/core/database/daos/notifications_dao.dart';
 import 'package:petdiary/core/database/daos/pets_dao.dart';
 import 'package:petdiary/core/database/daos/procedure_categories_dao.dart';
@@ -25,7 +26,9 @@ import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_history_view_model.dart';
 import 'package:petdiary/core/features/feeding/ui/feeding_view_model.dart';
 import 'package:petdiary/core/features/health/data/health_record_repository_impl.dart';
+import 'package:petdiary/core/features/health/data/medicine_repository_impl.dart';
 import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
+import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/health/logic/health_reminder_scheduler.dart';
 import 'package:petdiary/core/features/home/ui/home_view_model.dart';
 import 'package:petdiary/core/features/notifications/data/notification_repository_impl.dart';
@@ -64,6 +67,7 @@ Future<ServiceLocator> registerCoreServices(
   locator.register<SettingsDao>(db.settingsDao);
   locator.register<AttachmentsDao>(db.attachmentsDao);
   locator.register<HealthDao>(db.healthDao);
+  locator.register<MedicinesDao>(db.medicinesDao);
   locator.register<WeightDao>(db.weightDao);
   locator.register<FeedingDao>(db.feedingDao);
   locator.register<DocumentsDao>(db.documentsDao);
@@ -113,6 +117,13 @@ Future<ServiceLocator> registerCoreServices(
   );
   locator.register<HealthRecordRepository>(
     HealthRecordRepositoryImpl(dao: db.healthDao, db: db),
+  );
+  locator.register<MedicineRepository>(
+    MedicineRepositoryImpl(
+      medicines: db.medicinesDao,
+      diary: db.diaryDao,
+      db: db,
+    ),
   );
   locator.register<WeightRepository>(
     WeightRepositoryImpl(dao: db.weightDao, db: db),
