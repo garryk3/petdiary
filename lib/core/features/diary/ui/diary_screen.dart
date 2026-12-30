@@ -2,11 +2,10 @@ import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
-import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/ui/diary_view_model.dart';
+import 'package:petdiary/core/presentation/app_period_field.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
-import 'package:petdiary/core/presentation/date_range_fields.dart';
 import 'package:petdiary/core/presentation/labels.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
@@ -54,6 +53,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
     _viewModel.resetFilters();
   }
 
+  static DiaryDatePreset _mapPreset(AppPeriodPreset preset) => switch (preset) {
+    AppPeriodPreset.month => DiaryDatePreset.month,
+    AppPeriodPreset.year => DiaryDatePreset.year,
+    AppPeriodPreset.all => DiaryDatePreset.all,
+    AppPeriodPreset.custom => DiaryDatePreset.custom,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -91,9 +97,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
           }
           final pets = vm.pets.value;
           final entries = vm.visibleEntries;
-          final formatter = const DateFormatter();
-          final from = vm.dateFrom.value;
-          final to = vm.dateTo.value;
           final hasAnyEntries = pets.isNotEmpty && vm.entries.value.isNotEmpty;
           // Пустой журнал без фильтров — один CTA, панель фильтров не нужна.
           if (!hasAnyEntries) {
@@ -165,60 +168,18 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   onChanged: vm.setKind,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                AppFilterBar(
-                  activeCount: vm.activeFilterCount,
-                  resetLabel: l10n.diaryFiltersReset,
-                  onReset: _resetFilters,
-                  children: [
-                    AppFilterChip(
-                      label: l10n.diaryPeriodAll,
-                      selected: vm.datePeriod.value == DiaryDatePeriod.all,
-                      onSelected: (_) => vm.setDatePeriod(DiaryDatePeriod.all),
-                    ),
-                    AppFilterChip(
-                      label: l10n.diaryPeriodToday,
-                      selected: vm.datePeriod.value == DiaryDatePeriod.today,
-                      onSelected: (_) =>
-                          vm.setDatePeriod(DiaryDatePeriod.today),
-                    ),
-                    AppFilterChip(
-                      label: l10n.diaryPeriodWeek,
-                      selected: vm.datePeriod.value == DiaryDatePeriod.week,
-                      onSelected: (_) => vm.setDatePeriod(DiaryDatePeriod.week),
-                    ),
-                    AppFilterChip(
-                      label: l10n.diaryPeriodMonth,
-                      selected: vm.datePeriod.value == DiaryDatePeriod.month,
-                      onSelected: (_) =>
-                          vm.setDatePeriod(DiaryDatePeriod.month),
-                    ),
-                    AppFilterChip(
-                      label: l10n.diaryPeriodCustom,
-                      selected: vm.datePeriod.value == DiaryDatePeriod.custom,
-                      onSelected: (_) =>
-                          vm.setDatePeriod(DiaryDatePeriod.custom),
-                    ),
-                  ],
-                ),
-                if (vm.datePeriod.value == DiaryDatePeriod.custom) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  AppDateRangeFields(
-                    fromLabel: l10n.diaryDateFrom,
-                    fromText: from == null
-                        ? l10n.diaryDatePlaceholder
-                        : formatter.format(from),
-                    onFromChanged: (value) =>
-                        vm.setDateFrom(LocalDate.fromDateTime(value)),
-                    toLabel: l10n.diaryDateTo,
-                    toText: to == null
-                        ? l10n.diaryDatePlaceholder
-                        : formatter.format(to),
-                    onToChanged: (value) =>
-                        vm.setDateTo(LocalDate.fromDateTime(value)),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                AppPeriodField(
+                  label: l10n.periodDialogTitle,
+                  value: vm.displayedRange,
+                  today: vm.today,
+                  earliest: vm.earliestEntryDate,
+                  onChanged: (range) =>
+                      vm.setPeriod(DiaryDatePreset.custom, range: range),
+                  onSelected: (selection) => vm.setPeriod(
+                    _mapPreset(selection.preset),
+                    range: selection.range,
                   ),
-                ],
+                ),
               ],
             ),
           );
@@ -237,29 +198,36 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   actionLabel: l10n.diaryAdd,
                   onAction: () => context.push(AppRoutes.entryNew),
                 );
-          if (entries.isEmpty) {
-            // Фильтры и пустое состояние скроллятся вместе: CTA не перекрывает
-            // плавающий FAB на узких экранах (AppListView добавляет lower inset).
-            return AppListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-              children: [filters, emptyState],
-            );
-          }
+          // Фильтры всегда в одном родителе (Column): поиск сохраняет
+          // FocusNode при переходе «результаты ↔ пусто». Пустое состояние —
+          // внутри AppListView, чтобы CTA можно было прокрутить выше FAB.
           return Column(
             children: [
               filters,
               Expanded(
-                child: AppListView.builder(
-                  padding: const EdgeInsets.only(
-                    top: AppSpacing.sm,
-                    bottom: AppSpacing.xl,
-                  ),
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) {
-                    final entry = entries[index];
-                    return _entryTile(context, l10n, vm, entry);
-                  },
-                ),
+                child: entries.isEmpty
+                    // Резервируем нижний inset бара и FAB в layout: CTA пустого
+                    // состояния не перекрывается FAB на любой высоте экрана.
+                    ? Padding(
+                        padding: EdgeInsets.only(
+                          bottom: AppScaffold.bottomContentInsetOf(context),
+                        ),
+                        child: AppListView(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          children: [emptyState],
+                        ),
+                      )
+                    : AppListView.builder(
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.sm,
+                          bottom: AppSpacing.xl,
+                        ),
+                        itemCount: entries.length,
+                        itemBuilder: (context, index) {
+                          final entry = entries[index];
+                          return _entryTile(context, l10n, vm, entry);
+                        },
+                      ),
               ),
             ],
           );

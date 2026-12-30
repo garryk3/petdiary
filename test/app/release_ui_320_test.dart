@@ -10,6 +10,7 @@ import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
 import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+import 'package:petdiary/core/presentation/app_period_field.dart';
 
 import 'test_app_locator.dart';
 
@@ -28,8 +29,8 @@ Future<void> _dispose(WidgetTester tester, ServiceLocator locator) async {
   await locator.get<AppDatabase>().close();
 }
 
-void _useNarrowLargeText(WidgetTester tester) {
-  tester.view.physicalSize = const Size(320, 640);
+void _useNarrowLargeText(WidgetTester tester, {double height = 640}) {
+  tester.view.physicalSize = Size(320, height);
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = 1.3;
   addTearDown(() {
@@ -41,9 +42,9 @@ void _useNarrowLargeText(WidgetTester tester) {
 
 void main() {
   testWidgets(
-    'дневник на 320dp/1.3: даты периода вертикально, CTA сброса не под FAB',
+    'дневник на 320dp/1.3: период в диалоге вертикально, CTA сброса не под FAB',
     (tester) async {
-      _useNarrowLargeText(tester);
+      _useNarrowLargeText(tester, height: 923);
       final locator = await buildTestLocator();
       final petId = await locator.get<PetRepository>().create(
         name: 'Рекс',
@@ -65,9 +66,8 @@ void main() {
       await _settle(tester);
       await tester.tap(find.bySemanticsLabel('Дневник').first);
       await _settle(tester);
-      await tester.ensureVisible(find.text('Период'));
-      await tester.pump();
-      await tester.tap(find.text('Период'));
+      expect(find.byType(AppPeriodField), findsOneWidget);
+      await tester.tap(find.byType(AppPeriodField));
       await _settle(tester);
 
       final pickers = find.byType(AppDatePickerField);
@@ -75,6 +75,8 @@ void main() {
       final first = tester.getRect(pickers.at(0));
       final second = tester.getRect(pickers.at(1));
       expect(first.bottom, lessThanOrEqualTo(second.top));
+      await tester.tap(find.text('Отмена'));
+      await _settle(tester);
 
       final search = find.descendant(
         of: find.byType(AppSearchField),
@@ -82,13 +84,10 @@ void main() {
       );
       await tester.enterText(search, 'несуществующее');
       await _settle(tester);
+      final searchField = tester.widget<EditableText>(search);
+      expect(searchField.focusNode.hasFocus, isTrue);
       final resetLabel = find.text('Сбросить фильтры');
-      await tester.scrollUntilVisible(
-        resetLabel,
-        120,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await _settle(tester);
+      expect(resetLabel, findsOneWidget);
       final cta = tester.getRect(
         find.ancestor(of: resetLabel, matching: find.byType(AppButton)),
       );

@@ -433,36 +433,6 @@ abstract class AppLocalizations {
   /// **'Все виды'**
   String get diaryKindFilterAll;
 
-  /// diaryPeriodAll
-  ///
-  /// In ru, this message translates to:
-  /// **'Всё время'**
-  String get diaryPeriodAll;
-
-  /// diaryPeriodToday
-  ///
-  /// In ru, this message translates to:
-  /// **'Сегодня'**
-  String get diaryPeriodToday;
-
-  /// diaryPeriodWeek
-  ///
-  /// In ru, this message translates to:
-  /// **'7 дней'**
-  String get diaryPeriodWeek;
-
-  /// diaryPeriodMonth
-  ///
-  /// In ru, this message translates to:
-  /// **'30 дней'**
-  String get diaryPeriodMonth;
-
-  /// diaryPeriodCustom
-  ///
-  /// In ru, this message translates to:
-  /// **'Период'**
-  String get diaryPeriodCustom;
-
   /// diaryDateFrom
   ///
   /// In ru, this message translates to:
@@ -474,12 +444,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'По'**
   String get diaryDateTo;
-
-  /// diaryDatePlaceholder
-  ///
-  /// In ru, this message translates to:
-  /// **'Выберите дату'**
-  String get diaryDatePlaceholder;
 
   /// diaryFiltersReset
   ///

@@ -171,7 +171,8 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
     final child = widget.child;
     // Пока настройка пропуска ещё читается, показываем фон заставки, а не
     // приложение, чтобы не мигал скелетон Главной перед стартом видео.
-    final waiting = widget.skip == null && !_finished && !_started;
+    final waiting =
+        widget.skip == null && !_finished && !_started && _supported;
     if (!_visible && !waiting) return child;
     final l10n = AppLocalizations.of(context);
     final controller = _controller;

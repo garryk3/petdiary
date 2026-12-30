@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:petdiary/core/domain/date_range.dart';
 import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
@@ -9,8 +10,8 @@ import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
 import 'package:signals/signals.dart';
 
-/// Фильтр периода записей дневника.
-enum DiaryDatePeriod { all, today, week, month, custom }
+/// Пресет периода записей дневника (как в AppPeriodField).
+enum DiaryDatePreset { all, month, year, custom }
 
 /// ViewModel журнала дневника с поиском и фильтрами.
 class DiaryViewModel {
@@ -32,9 +33,8 @@ class DiaryViewModel {
   final Signal<int?> filterPetId = signal(null);
   final Signal<String> query = signal('');
   final Signal<DiaryEntryKind?> filterKind = signal(null);
-  final Signal<DiaryDatePeriod> datePeriod = signal(DiaryDatePeriod.all);
-  final Signal<LocalDate?> dateFrom = signal(null);
-  final Signal<LocalDate?> dateTo = signal(null);
+  final Signal<DiaryDatePreset> datePreset = signal(DiaryDatePreset.all);
+  final Signal<DateRange?> customRange = signal(null);
   final Signal<bool> loading = signal(true);
   final Signal<bool> failed = signal(false);
 
@@ -92,33 +92,54 @@ class DiaryViewModel {
   bool get hasActiveFilters =>
       query.value.trim().isNotEmpty ||
       filterKind.value != null ||
-      datePeriod.value != DiaryDatePeriod.all;
+      datePreset.value != DiaryDatePreset.all;
 
   int get activeFilterCount =>
       (query.value.trim().isNotEmpty ? 1 : 0) +
       (filterKind.value != null ? 1 : 0) +
-      (datePeriod.value != DiaryDatePeriod.all ? 1 : 0);
+      (datePreset.value != DiaryDatePreset.all ? 1 : 0);
+
+  LocalDate? get earliestEntryDate {
+    LocalDate? earliest;
+    for (final entry in entries.value) {
+      final date = LocalDate.fromDateTime(entry.occurredAt.toLocal());
+      if (earliest == null || date.compareTo(earliest) < 0) earliest = date;
+    }
+    return earliest;
+  }
+
+  DateRange? get _activeRange {
+    final current = today;
+    switch (datePreset.value) {
+      case DiaryDatePreset.all:
+        return null;
+      case DiaryDatePreset.month:
+        return DateRange(
+          start: LocalDate(current.year, current.month, 1),
+          end: current,
+        );
+      case DiaryDatePreset.year:
+        return DateRange(start: LocalDate(current.year, 1, 1), end: current);
+      case DiaryDatePreset.custom:
+        return customRange.value;
+    }
+  }
+
+  /// Диапазон для поля периода: для «Всё время» — от первой записи до сегодня.
+  DateRange get displayedRange {
+    final active = _activeRange;
+    if (active != null) return active;
+    final current = today;
+    final earliest = earliestEntryDate ?? current;
+    return DateRange(
+      start: earliest.compareTo(current) > 0 ? current : earliest,
+      end: current,
+    );
+  }
 
   bool _matchesDate(LocalDate date) {
-    final current = today;
-    switch (datePeriod.value) {
-      case DiaryDatePeriod.all:
-        return true;
-      case DiaryDatePeriod.today:
-        return date == current;
-      case DiaryDatePeriod.week:
-        final start = current.addDays(-6);
-        return date.compareTo(start) >= 0 && date.compareTo(current) <= 0;
-      case DiaryDatePeriod.month:
-        final start = current.addDays(-29);
-        return date.compareTo(start) >= 0 && date.compareTo(current) <= 0;
-      case DiaryDatePeriod.custom:
-        final from = dateFrom.value;
-        final to = dateTo.value;
-        if (from != null && date.compareTo(from) < 0) return false;
-        if (to != null && date.compareTo(to) > 0) return false;
-        return true;
-    }
+    final range = _activeRange;
+    return range == null || range.contains(date);
   }
 
   List<DiaryEntry> get visibleEntries {
@@ -146,31 +167,22 @@ class DiaryViewModel {
 
   void setKind(DiaryEntryKind? kind) => filterKind.value = kind;
 
-  void setDatePeriod(DiaryDatePeriod period) {
-    datePeriod.value = period;
-    if (period == DiaryDatePeriod.custom) {
+  void setPeriod(DiaryDatePreset preset, {DateRange? range}) {
+    datePreset.value = preset;
+    if (preset == DiaryDatePreset.custom) {
       final current = today;
-      dateFrom.value ??= current.addDays(-29);
-      dateTo.value ??= current;
+      customRange.value =
+          range ??
+          customRange.value ??
+          DateRange(start: current.addDays(-29), end: current);
     }
-  }
-
-  void setDateFrom(LocalDate value) {
-    dateFrom.value = value;
-    datePeriod.value = DiaryDatePeriod.custom;
-  }
-
-  void setDateTo(LocalDate value) {
-    dateTo.value = value;
-    datePeriod.value = DiaryDatePeriod.custom;
   }
 
   void resetFilters() {
     query.value = '';
     filterKind.value = null;
-    datePeriod.value = DiaryDatePeriod.all;
-    dateFrom.value = null;
-    dateTo.value = null;
+    datePreset.value = DiaryDatePreset.all;
+    customRange.value = null;
   }
 
   Future<void> delete(int id) => repository.delete(id);
