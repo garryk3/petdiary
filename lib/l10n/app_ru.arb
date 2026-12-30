@@ -1767,18 +1767,6 @@
   "@weightChartTitle": {
     "description": "weightChartTitle"
   },
-  "weightChartSummary": "График веса: {count} измерений, последнее {last}",
-  "@weightChartSummary": {
-    "description": "weightChartSummary",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "last": {
-        "type": "String"
-      }
-    }
-  },
   "weightChartSummaryGranularity": "График веса ({granularity}): {count} измерений, последнее {last}",
   "@weightChartSummaryGranularity": {
     "description": "weightChartSummaryGranularity",
@@ -1900,10 +1888,6 @@
   "@feedingTitle": {
     "description": "feedingTitle"
   },
-  "feedingDisclaimer": "Норма рассчитана по упрощённой формуле (RER × коэффициент) и является ориентиром. Уточняйте норму у ветеринара и на упаковке корма.",
-  "@feedingDisclaimer": {
-    "description": "feedingDisclaimer"
-  },
   "feedingPlanSection": "План кормления",
   "@feedingPlanSection": {
     "description": "feedingPlanSection"
@@ -1928,22 +1912,6 @@
   "@feedingKindMixed": {
     "description": "feedingKindMixed"
   },
-  "feedingActivityLabel": "Активность",
-  "@feedingActivityLabel": {
-    "description": "feedingActivityLabel"
-  },
-  "feedingActivityLow": "Низкая",
-  "@feedingActivityLow": {
-    "description": "feedingActivityLow"
-  },
-  "feedingActivityNormal": "Обычная",
-  "@feedingActivityNormal": {
-    "description": "feedingActivityNormal"
-  },
-  "feedingActivityHigh": "Высокая",
-  "@feedingActivityHigh": {
-    "description": "feedingActivityHigh"
-  },
   "feedingBrandLabel": "Бренд / корм",
   "@feedingBrandLabel": {
     "description": "feedingBrandLabel"
@@ -1951,30 +1919,6 @@
   "feedingBrandHint": "Название корма",
   "@feedingBrandHint": {
     "description": "feedingBrandHint"
-  },
-  "feedingCaloriesLabel": "Калорийность, ккал/100 г",
-  "@feedingCaloriesLabel": {
-    "description": "feedingCaloriesLabel"
-  },
-  "feedingCaloriesHint": "С упаковки",
-  "@feedingCaloriesHint": {
-    "description": "feedingCaloriesHint"
-  },
-  "feedingCaloriesInvalid": "Введите число больше 0",
-  "@feedingCaloriesInvalid": {
-    "description": "feedingCaloriesInvalid"
-  },
-  "feedingPackageLabel": "Вес упаковки, кг",
-  "@feedingPackageLabel": {
-    "description": "feedingPackageLabel"
-  },
-  "feedingPackageHint": "Необязательно",
-  "@feedingPackageHint": {
-    "description": "feedingPackageHint"
-  },
-  "feedingPackageInvalid": "Введите вес числом",
-  "@feedingPackageInvalid": {
-    "description": "feedingPackageInvalid"
   },
   "feedingManualNormLabel": "Ручная норма, г/день",
   "@feedingManualNormLabel": {
@@ -2016,10 +1960,6 @@
   "@feedingDelete": {
     "description": "feedingDelete"
   },
-  "feedingNormSection": "Норма корма",
-  "@feedingNormSection": {
-    "description": "feedingNormSection"
-  },
   "feedingNormGrams": "{value} г/день",
   "@feedingNormGrams": {
     "description": "feedingNormGrams",
@@ -2028,27 +1968,6 @@
         "type": "String"
       }
     }
-  },
-  "feedingNormKcal": "{value} ккал/день",
-  "@feedingNormKcal": {
-    "description": "feedingNormKcal",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "feedingNormManual": "Используется ручная норма",
-  "@feedingNormManual": {
-    "description": "feedingNormManual"
-  },
-  "feedingNormNoCalories": "Укажите калорийность корма, чтобы получить норму в граммах",
-  "@feedingNormNoCalories": {
-    "description": "feedingNormNoCalories"
-  },
-  "feedingNoWeight": "Укажите вес питомца в профиле или добавьте взвешивание",
-  "@feedingNoWeight": {
-    "description": "feedingNoWeight"
   },
   "feedingHistorySection": "Последние кормления",
   "@feedingHistorySection": {
@@ -2268,14 +2187,6 @@
         "type": "int"
       }
     }
-  },
-  "feedingNormGramsLabel": "Норма в граммах",
-  "@feedingNormGramsLabel": {
-    "description": "feedingNormGramsLabel"
-  },
-  "feedingNormKcalLabel": "Калорийность рациона",
-  "@feedingNormKcalLabel": {
-    "description": "feedingNormKcalLabel"
   },
   "timePickerPlaceholder": "Выберите время",
   "@timePickerPlaceholder": {
@@ -2880,25 +2791,9 @@
   "@feedingTotalPortionUnknown": {
     "description": "feedingTotalPortionUnknown"
   },
-  "feedingHistoryDateLabel": "Дата",
-  "@feedingHistoryDateLabel": {
-    "description": "feedingHistoryDateLabel"
-  },
-  "feedingHistoryAllDates": "Все даты",
-  "@feedingHistoryAllDates": {
-    "description": "feedingHistoryAllDates"
-  },
-  "feedingGramsForDay": "За день: {grams} г",
-  "@feedingGramsForDay": {
-    "description": "feedingGramsForDay"
-  },
   "feedingGramsAllTime": "За всё время: {grams} г",
   "@feedingGramsAllTime": {
     "description": "feedingGramsAllTime"
-  },
-  "feedingHistoryEmptyDay": "За выбранный день кормлений нет",
-  "@feedingHistoryEmptyDay": {
-    "description": "feedingHistoryEmptyDay"
   },
   "feedingLoadMore": "Показать ещё",
   "@feedingLoadMore": {

@@ -1329,11 +1329,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weightChartTitle => 'Динамика веса';
 
   @override
-  String weightChartSummary(int count, String last) {
-    return 'График веса: $count измерений, последнее $last';
-  }
-
-  @override
   String weightChartSummaryGranularity(
     String granularity,
     int count,
@@ -1420,10 +1415,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingTitle => 'Кормление';
 
   @override
-  String get feedingDisclaimer =>
-      'Норма рассчитана по упрощённой формуле (RER × коэффициент) и является ориентиром. Уточняйте норму у ветеринара и на упаковке корма.';
-
-  @override
   String get feedingPlanSection => 'План кормления';
 
   @override
@@ -1442,40 +1433,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingKindMixed => 'Смешанный';
 
   @override
-  String get feedingActivityLabel => 'Активность';
-
-  @override
-  String get feedingActivityLow => 'Низкая';
-
-  @override
-  String get feedingActivityNormal => 'Обычная';
-
-  @override
-  String get feedingActivityHigh => 'Высокая';
-
-  @override
   String get feedingBrandLabel => 'Бренд / корм';
 
   @override
   String get feedingBrandHint => 'Название корма';
-
-  @override
-  String get feedingCaloriesLabel => 'Калорийность, ккал/100 г';
-
-  @override
-  String get feedingCaloriesHint => 'С упаковки';
-
-  @override
-  String get feedingCaloriesInvalid => 'Введите число больше 0';
-
-  @override
-  String get feedingPackageLabel => 'Вес упаковки, кг';
-
-  @override
-  String get feedingPackageHint => 'Необязательно';
-
-  @override
-  String get feedingPackageInvalid => 'Введите вес числом';
 
   @override
   String get feedingManualNormLabel => 'Ручная норма, г/день';
@@ -1508,28 +1469,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingDelete => 'Удалить план';
 
   @override
-  String get feedingNormSection => 'Норма корма';
-
-  @override
   String feedingNormGrams(String value) {
     return '$value г/день';
   }
-
-  @override
-  String feedingNormKcal(String value) {
-    return '$value ккал/день';
-  }
-
-  @override
-  String get feedingNormManual => 'Используется ручная норма';
-
-  @override
-  String get feedingNormNoCalories =>
-      'Укажите калорийность корма, чтобы получить норму в граммах';
-
-  @override
-  String get feedingNoWeight =>
-      'Укажите вес питомца в профиле или добавьте взвешивание';
 
   @override
   String get feedingHistorySection => 'Последние кормления';
@@ -1688,12 +1630,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String homeDocumentsCount(int count) {
     return 'Документов: $count';
   }
-
-  @override
-  String get feedingNormGramsLabel => 'Норма в граммах';
-
-  @override
-  String get feedingNormKcalLabel => 'Калорийность рациона';
 
   @override
   String get timePickerPlaceholder => 'Выберите время';
@@ -2132,23 +2068,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get feedingTotalPortionUnknown => 'Всего в день: —';
 
   @override
-  String get feedingHistoryDateLabel => 'Дата';
-
-  @override
-  String get feedingHistoryAllDates => 'Все даты';
-
-  @override
-  String feedingGramsForDay(Object grams) {
-    return 'За день: $grams г';
-  }
-
-  @override
   String feedingGramsAllTime(Object grams) {
     return 'За всё время: $grams г';
   }
-
-  @override
-  String get feedingHistoryEmptyDay => 'За выбранный день кормлений нет';
 
   @override
   String get feedingLoadMore => 'Показать ещё';
