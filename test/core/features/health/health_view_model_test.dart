@@ -5,7 +5,12 @@ import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/data/diary_entry_repository_impl.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/health/data/health_record_repository_impl.dart';
+import 'package:petdiary/core/features/health/domain/health_record.dart';
+import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
 import 'package:petdiary/core/features/health/ui/health_view_model.dart';
+import 'package:petdiary/core/features/weight/data/weight_repository_impl.dart';
+import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
 import 'package:petdiary/core/features/pets/data/pet_repository_impl.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
 import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
@@ -32,6 +37,8 @@ void main() {
   late ProcedureCategoryRepository categoryRepository;
   late ProcedureRepository procedureRepository;
   late ProcedureOccurrenceRepository occurrenceRepository;
+  late HealthRecordRepository healthRepository;
+  late WeightRepository weightRepository;
   late ActivePetController activePet;
   late HealthViewModel vm;
   final now = DateTime(2026, 12, 30, 12);
@@ -62,12 +69,17 @@ void main() {
       dao: db.procedureOccurrencesDao,
       db: db,
     );
+    healthRepository = HealthRecordRepositoryImpl(dao: db.healthDao, db: db);
+    weightRepository = WeightRepositoryImpl(dao: db.weightDao, db: db);
     activePet = ActivePetController(repository: petRepository);
     vm = HealthViewModel(
       occurrenceRepository: occurrenceRepository,
       procedureRepository: procedureRepository,
       categoryRepository: categoryRepository,
       diaryRepository: diaryRepository,
+      healthRepository: healthRepository,
+      weightRepository: weightRepository,
+      petRepository: petRepository,
       activePet: activePet,
       clock: () => now,
     );
@@ -78,6 +90,57 @@ void main() {
     activePet.dispose();
     await db.close();
   });
+
+  test(
+    'здоровье: история веса, добавление взвешивания и записи по видам',
+    () async {
+      final petId = await petRepository.create(
+        name: 'Рекс',
+        breed: '',
+        weightGrams: 10000,
+        notes: '',
+        emoji: '🐶',
+      );
+      await healthRepository.create(
+        petId: petId,
+        kind: HealthRecordKind.vaccination,
+        title: 'Прививка от бешенства',
+        performedOn: const LocalDate(2026, 12, 1),
+        nextDate: const LocalDate(2027, 1, 15),
+      );
+      await healthRepository.create(
+        petId: petId,
+        kind: HealthRecordKind.checkup,
+        title: 'Осмотр',
+        performedOn: const LocalDate(2026, 12, 10),
+      );
+      vm.init();
+      await _waitFor(
+        () =>
+            !vm.loading.value &&
+            vm.activePetId == petId &&
+            vm.healthRecordsForActivePet.length == 2,
+      );
+
+      expect(vm.healthRecordsForActivePet.map((r) => r.kind), [
+        HealthRecordKind.vaccination,
+        HealthRecordKind.checkup,
+      ]);
+      expect(vm.weightsForActivePet, isEmpty);
+      expect(vm.latestWeightGrams, 10000);
+
+      final added = await vm.addWeight(
+        measuredOn: const LocalDate(2026, 12, 30),
+        weightRaw: '12.5',
+        note: 'утро',
+      );
+      expect(added, isTrue);
+      await _waitFor(() => vm.weightsForActivePet.length == 1);
+      expect(vm.weightsForActivePet.single.weightGrams, 12500);
+      expect(vm.latestWeightGrams, 12500);
+      expect((await petRepository.findById(petId))?.weightGrams, 12500);
+    },
+  );
 
   test(
     'здоровье: процедуры без дублей, симптомы и визиты активного питомца',

@@ -94,6 +94,7 @@ class ProcedureFormViewModel {
     required int? categoryId,
     required int? petId,
     required int? medicineId,
+    HealthProcedureKind? healthKind,
     required String title,
     required String notes,
     required ProcedureScheduleType scheduleType,
@@ -123,6 +124,7 @@ class ProcedureFormViewModel {
     categoryInvalid.value = category == null;
     final isHealth = category?.isHealth ?? false;
     final resolvedMedicineId = isHealth ? medicineId : null;
+    final resolvedHealthKind = isHealth ? healthKind : null;
     medicineInvalid.value =
         resolvedMedicineId != null &&
         !medicines.value.any((medicine) => medicine.id == resolvedMedicineId);
@@ -170,6 +172,7 @@ class ProcedureFormViewModel {
       categoryId: categoryId!,
       petId: petId,
       medicineId: resolvedMedicineId,
+      healthKind: resolvedHealthKind,
       title: resolvedTitle,
       notes: notes.trim(),
       scheduleType: scheduleType,

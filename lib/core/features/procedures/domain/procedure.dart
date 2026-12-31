@@ -43,6 +43,9 @@ enum ProcedureIntervalUnit { days, weeks, months }
 /// Якорь интервала: фиксированный календарь или от даты выполнения.
 enum ProcedureIntervalAnchor { fixed, completion }
 
+/// Подкатегория процедуры здоровья.
+enum HealthProcedureKind { vaccination, deworming, parasite, checkup, other }
+
 /// Периодическая процедура ухода.
 final class Procedure {
   const Procedure({
@@ -50,6 +53,7 @@ final class Procedure {
     required this.categoryId,
     required this.petId,
     this.medicineId,
+    this.healthKind,
     required this.title,
     required this.notes,
     required this.scheduleType,
@@ -74,6 +78,7 @@ final class Procedure {
   final int categoryId;
   final int? petId;
   final int? medicineId;
+  final HealthProcedureKind? healthKind;
   final String title;
   final String notes;
   final ProcedureScheduleType scheduleType;
@@ -106,6 +111,8 @@ final class Procedure {
     bool clearPet = false,
     int? medicineId,
     bool clearMedicine = false,
+    HealthProcedureKind? healthKind,
+    bool clearHealthKind = false,
     String? title,
     String? notes,
     ProcedureScheduleType? scheduleType,
@@ -129,6 +136,7 @@ final class Procedure {
     categoryId: categoryId ?? this.categoryId,
     petId: clearPet ? null : petId ?? this.petId,
     medicineId: clearMedicine ? null : medicineId ?? this.medicineId,
+    healthKind: clearHealthKind ? null : healthKind ?? this.healthKind,
     title: title ?? this.title,
     notes: notes ?? this.notes,
     scheduleType: scheduleType ?? this.scheduleType,

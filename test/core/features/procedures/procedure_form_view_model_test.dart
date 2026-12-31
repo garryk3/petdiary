@@ -146,6 +146,7 @@ void main() {
       categoryId: healthCategory.id,
       petId: petId,
       medicineId: medicineId,
+      healthKind: HealthProcedureKind.parasite,
       title: 'Обработка от клещей',
       notes: 'спина',
       scheduleType: ProcedureScheduleType.interval,

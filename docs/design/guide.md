@@ -37,7 +37,7 @@ passes ready-to-render strings, values and callbacks.
 
 ```yaml
 dependencies:
-  glfuikit: ^0.4.0
+  glfuikit: ^0.4.1
 ```
 
 ## 3. First run

@@ -6710,6 +6710,17 @@ class $ProceduresTable extends Procedures
       'REFERENCES medicines (id)',
     ),
   );
+  static const VerificationMeta _healthKindMeta = const VerificationMeta(
+    'healthKind',
+  );
+  @override
+  late final GeneratedColumn<String> healthKind = GeneratedColumn<String>(
+    'health_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
@@ -6882,6 +6893,7 @@ class $ProceduresTable extends Procedures
     categoryId,
     petId,
     medicineId,
+    healthKind,
     title,
     notes,
     scheduleType,
@@ -6931,6 +6943,12 @@ class $ProceduresTable extends Procedures
       context.handle(
         _medicineIdMeta,
         medicineId.isAcceptableOrUnknown(data['medicine_id']!, _medicineIdMeta),
+      );
+    }
+    if (data.containsKey('health_kind')) {
+      context.handle(
+        _healthKindMeta,
+        healthKind.isAcceptableOrUnknown(data['health_kind']!, _healthKindMeta),
       );
     }
     if (data.containsKey('title')) {
@@ -7049,6 +7067,10 @@ class $ProceduresTable extends Procedures
         DriftSqlType.int,
         data['${effectivePrefix}medicine_id'],
       ),
+      healthKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}health_kind'],
+      ),
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}title'],
@@ -7142,6 +7164,9 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
   final int categoryId;
   final int? petId;
   final int? medicineId;
+
+  /// Подкатегория процедуры здоровья: `vaccination | deworming | parasite | checkup | other`.
+  final String? healthKind;
   final String title;
   final String notes;
 
@@ -7172,6 +7197,7 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
     required this.categoryId,
     this.petId,
     this.medicineId,
+    this.healthKind,
     required this.title,
     required this.notes,
     required this.scheduleType,
@@ -7198,6 +7224,9 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
     }
     if (!nullToAbsent || medicineId != null) {
       map['medicine_id'] = Variable<int>(medicineId);
+    }
+    if (!nullToAbsent || healthKind != null) {
+      map['health_kind'] = Variable<String>(healthKind);
     }
     map['title'] = Variable<String>(title);
     map['notes'] = Variable<String>(notes);
@@ -7249,6 +7278,9 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
       medicineId: medicineId == null && nullToAbsent
           ? const Value.absent()
           : Value(medicineId),
+      healthKind: healthKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(healthKind),
       title: Value(title),
       notes: Value(notes),
       scheduleType: Value(scheduleType),
@@ -7285,6 +7317,7 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
       categoryId: serializer.fromJson<int>(json['categoryId']),
       petId: serializer.fromJson<int?>(json['petId']),
       medicineId: serializer.fromJson<int?>(json['medicineId']),
+      healthKind: serializer.fromJson<String?>(json['healthKind']),
       title: serializer.fromJson<String>(json['title']),
       notes: serializer.fromJson<String>(json['notes']),
       scheduleType: serializer.fromJson<String>(json['scheduleType']),
@@ -7310,6 +7343,7 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
       'categoryId': serializer.toJson<int>(categoryId),
       'petId': serializer.toJson<int?>(petId),
       'medicineId': serializer.toJson<int?>(medicineId),
+      'healthKind': serializer.toJson<String?>(healthKind),
       'title': serializer.toJson<String>(title),
       'notes': serializer.toJson<String>(notes),
       'scheduleType': serializer.toJson<String>(scheduleType),
@@ -7333,6 +7367,7 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
     int? categoryId,
     Value<int?> petId = const Value.absent(),
     Value<int?> medicineId = const Value.absent(),
+    Value<String?> healthKind = const Value.absent(),
     String? title,
     String? notes,
     String? scheduleType,
@@ -7353,6 +7388,7 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
     categoryId: categoryId ?? this.categoryId,
     petId: petId.present ? petId.value : this.petId,
     medicineId: medicineId.present ? medicineId.value : this.medicineId,
+    healthKind: healthKind.present ? healthKind.value : this.healthKind,
     title: title ?? this.title,
     notes: notes ?? this.notes,
     scheduleType: scheduleType ?? this.scheduleType,
@@ -7383,6 +7419,9 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
       medicineId: data.medicineId.present
           ? data.medicineId.value
           : this.medicineId,
+      healthKind: data.healthKind.present
+          ? data.healthKind.value
+          : this.healthKind,
       title: data.title.present ? data.title.value : this.title,
       notes: data.notes.present ? data.notes.value : this.notes,
       scheduleType: data.scheduleType.present
@@ -7422,6 +7461,7 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
           ..write('categoryId: $categoryId, ')
           ..write('petId: $petId, ')
           ..write('medicineId: $medicineId, ')
+          ..write('healthKind: $healthKind, ')
           ..write('title: $title, ')
           ..write('notes: $notes, ')
           ..write('scheduleType: $scheduleType, ')
@@ -7447,6 +7487,7 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
     categoryId,
     petId,
     medicineId,
+    healthKind,
     title,
     notes,
     scheduleType,
@@ -7471,6 +7512,7 @@ class ProcedureRow extends DataClass implements Insertable<ProcedureRow> {
           other.categoryId == this.categoryId &&
           other.petId == this.petId &&
           other.medicineId == this.medicineId &&
+          other.healthKind == this.healthKind &&
           other.title == this.title &&
           other.notes == this.notes &&
           other.scheduleType == this.scheduleType &&
@@ -7493,6 +7535,7 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
   final Value<int> categoryId;
   final Value<int?> petId;
   final Value<int?> medicineId;
+  final Value<String?> healthKind;
   final Value<String> title;
   final Value<String> notes;
   final Value<String> scheduleType;
@@ -7513,6 +7556,7 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
     this.categoryId = const Value.absent(),
     this.petId = const Value.absent(),
     this.medicineId = const Value.absent(),
+    this.healthKind = const Value.absent(),
     this.title = const Value.absent(),
     this.notes = const Value.absent(),
     this.scheduleType = const Value.absent(),
@@ -7534,6 +7578,7 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
     required int categoryId,
     this.petId = const Value.absent(),
     this.medicineId = const Value.absent(),
+    this.healthKind = const Value.absent(),
     required String title,
     this.notes = const Value.absent(),
     required String scheduleType,
@@ -7560,6 +7605,7 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
     Expression<int>? categoryId,
     Expression<int>? petId,
     Expression<int>? medicineId,
+    Expression<String>? healthKind,
     Expression<String>? title,
     Expression<String>? notes,
     Expression<String>? scheduleType,
@@ -7581,6 +7627,7 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
       if (categoryId != null) 'category_id': categoryId,
       if (petId != null) 'pet_id': petId,
       if (medicineId != null) 'medicine_id': medicineId,
+      if (healthKind != null) 'health_kind': healthKind,
       if (title != null) 'title': title,
       if (notes != null) 'notes': notes,
       if (scheduleType != null) 'schedule_type': scheduleType,
@@ -7604,6 +7651,7 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
     Value<int>? categoryId,
     Value<int?>? petId,
     Value<int?>? medicineId,
+    Value<String?>? healthKind,
     Value<String>? title,
     Value<String>? notes,
     Value<String>? scheduleType,
@@ -7625,6 +7673,7 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
       categoryId: categoryId ?? this.categoryId,
       petId: petId ?? this.petId,
       medicineId: medicineId ?? this.medicineId,
+      healthKind: healthKind ?? this.healthKind,
       title: title ?? this.title,
       notes: notes ?? this.notes,
       scheduleType: scheduleType ?? this.scheduleType,
@@ -7657,6 +7706,9 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
     }
     if (medicineId.present) {
       map['medicine_id'] = Variable<int>(medicineId.value);
+    }
+    if (healthKind.present) {
+      map['health_kind'] = Variable<String>(healthKind.value);
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
@@ -7721,6 +7773,7 @@ class ProceduresCompanion extends UpdateCompanion<ProcedureRow> {
           ..write('categoryId: $categoryId, ')
           ..write('petId: $petId, ')
           ..write('medicineId: $medicineId, ')
+          ..write('healthKind: $healthKind, ')
           ..write('title: $title, ')
           ..write('notes: $notes, ')
           ..write('scheduleType: $scheduleType, ')
@@ -13225,6 +13278,7 @@ typedef $$ProceduresTableCreateCompanionBuilder = ProceduresCompanion Function({
   required int categoryId,
   Value<int?> petId,
   Value<int?> medicineId,
+  Value<String?> healthKind,
   required String title,
   Value<String> notes,
   required String scheduleType,
@@ -13246,6 +13300,7 @@ typedef $$ProceduresTableUpdateCompanionBuilder = ProceduresCompanion Function({
   Value<int> categoryId,
   Value<int?> petId,
   Value<int?> medicineId,
+  Value<String?> healthKind,
   Value<String> title,
   Value<String> notes,
   Value<String> scheduleType,
@@ -13356,6 +13411,11 @@ class $$ProceduresTableFilterComposer
   });
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get healthKind => $composableBuilder(
+    column: $table.healthKind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13547,6 +13607,11 @@ class $$ProceduresTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get healthKind => $composableBuilder(
+    column: $table.healthKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get title => $composableBuilder(
     column: $table.title,
     builder: (column) => ColumnOrderings(column),
@@ -13704,6 +13769,11 @@ class $$ProceduresTableAnnotationComposer
   });
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get healthKind => $composableBuilder(
+    column: $table.healthKind,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
@@ -13898,6 +13968,7 @@ class $$ProceduresTableTableManager
                 Value<int> categoryId = const Value.absent(),
                 Value<int?> petId = const Value.absent(),
                 Value<int?> medicineId = const Value.absent(),
+                Value<String?> healthKind = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> notes = const Value.absent(),
                 Value<String> scheduleType = const Value.absent(),
@@ -13918,6 +13989,7 @@ class $$ProceduresTableTableManager
                 categoryId: categoryId,
                 petId: petId,
                 medicineId: medicineId,
+                healthKind: healthKind,
                 title: title,
                 notes: notes,
                 scheduleType: scheduleType,
@@ -13940,6 +14012,7 @@ class $$ProceduresTableTableManager
                 required int categoryId,
                 Value<int?> petId = const Value.absent(),
                 Value<int?> medicineId = const Value.absent(),
+                Value<String?> healthKind = const Value.absent(),
                 required String title,
                 Value<String> notes = const Value.absent(),
                 required String scheduleType,
@@ -13960,6 +14033,7 @@ class $$ProceduresTableTableManager
                 categoryId: categoryId,
                 petId: petId,
                 medicineId: medicineId,
+                healthKind: healthKind,
                 title: title,
                 notes: notes,
                 scheduleType: scheduleType,

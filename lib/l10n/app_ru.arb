@@ -3176,5 +3176,25 @@
         "type": "String"
       }
     }
+  },
+  "healthRecordsSection": "Прививки и обработки",
+  "@healthRecordsSection": {
+    "description": "healthRecordsSection"
+  },
+  "healthRecordsEmpty": "Записей о прививках и обработках пока нет",
+  "@healthRecordsEmpty": {
+    "description": "healthRecordsEmpty"
+  },
+  "healthKindEmpty": "Записей нет",
+  "@healthKindEmpty": {
+    "description": "healthKindEmpty"
+  },
+  "procedureHealthKindLabel": "Подкатегория",
+  "@procedureHealthKindLabel": {
+    "description": "procedureHealthKindLabel"
+  },
+  "procedureHealthKindNone": "Не указано",
+  "@procedureHealthKindNone": {
+    "description": "procedureHealthKindNone"
   }
 }

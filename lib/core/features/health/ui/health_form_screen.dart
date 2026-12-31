@@ -198,6 +198,9 @@ class _HealthFormScreenState extends State<HealthFormScreen> {
                     AppSelect<int>(
                       label: l10n.healthPetLabel,
                       value: _petId,
+                      enabled:
+                          _viewModel.isEditing ||
+                          _viewModel.initialPetId == null,
                       errorText: vm.petInvalid.value
                           ? l10n.healthPetRequired
                           : null,

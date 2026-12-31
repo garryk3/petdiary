@@ -42,6 +42,7 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
         categoryId: draft.categoryId,
         petId: Value(draft.petId),
         medicineId: Value(draft.medicineId),
+        healthKind: Value(draft.healthKind?.name),
         title: draft.title,
         notes: Value(draft.notes),
         scheduleType: draft.scheduleType.name,
@@ -71,6 +72,7 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
         categoryId: draft.categoryId,
         petId: draft.petId,
         medicineId: draft.medicineId,
+        healthKind: draft.healthKind?.name,
         title: draft.title,
         notes: draft.notes,
         scheduleType: draft.scheduleType.name,
@@ -100,6 +102,7 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
         categoryId: existing.categoryId,
         petId: existing.petId,
         medicineId: existing.medicineId,
+        healthKind: existing.healthKind,
         title: existing.title,
         notes: existing.notes,
         scheduleType: existing.scheduleType,
@@ -135,6 +138,12 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
     categoryId: row.categoryId,
     petId: row.petId,
     medicineId: row.medicineId,
+    healthKind: row.healthKind == null
+        ? null
+        : HealthProcedureKind.values.firstWhere(
+            (value) => value.name == row.healthKind,
+            orElse: () => HealthProcedureKind.other,
+          ),
     title: row.title,
     notes: row.notes,
     scheduleType: ProcedureScheduleType.values.firstWhere(

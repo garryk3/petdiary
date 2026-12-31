@@ -36,6 +36,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
   int? _categoryId;
   int? _petId;
   int? _medicineId;
+  HealthProcedureKind? _healthKind;
   bool _completedOnCreate = false;
   ProcedureScheduleType _scheduleType = ProcedureScheduleType.daily;
   ProcedureIntervalUnit? _intervalUnit = ProcedureIntervalUnit.days;
@@ -65,6 +66,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
       _categoryId = existing.categoryId;
       _petId = existing.petId;
       _medicineId = existing.medicineId;
+      _healthKind = existing.healthKind;
       _showOnHome = existing.showOnHome;
       _title.text = existing.title;
       _notes.text = existing.notes;
@@ -168,6 +170,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
       categoryId: _categoryId,
       petId: _petId,
       medicineId: _medicineId,
+      healthKind: _healthKind,
       title: _title.text,
       notes: _notes.text,
       scheduleType: _scheduleType,
@@ -300,6 +303,23 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                       onChanged: (value) => setState(() => _categoryId = value),
                     ),
                   if (isHealth) ...[
+                    AppSelect<HealthProcedureKind?>(
+                      label: l10n.procedureHealthKindLabel,
+                      value: _healthKind,
+                      hint: l10n.procedureHealthKindNone,
+                      items: [
+                        AppSelectItem<HealthProcedureKind?>(
+                          value: null,
+                          label: l10n.procedureHealthKindNone,
+                        ),
+                        for (final kind in HealthProcedureKind.values)
+                          AppSelectItem<HealthProcedureKind?>(
+                            value: kind,
+                            label: healthProcedureKindLabel(l10n, kind),
+                          ),
+                      ],
+                      onChanged: (value) => setState(() => _healthKind = value),
+                    ),
                     AppSelect<int?>(
                       label: l10n.procedureMedicineLabel,
                       value: _medicineId,

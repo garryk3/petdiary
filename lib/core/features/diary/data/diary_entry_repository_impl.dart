@@ -20,6 +20,12 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
       dao.watchForPet(petId).map((rows) => [for (final row in rows) _map(row)]);
 
   @override
+  Future<DiaryEntry?> findById(int id) async {
+    final row = await dao.findById(id);
+    return row == null ? null : _map(row);
+  }
+
+  @override
   Future<int> create({
     required int petId,
     required DiaryEntryKind kind,

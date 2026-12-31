@@ -13,10 +13,26 @@ import 'package:signals_flutter/signals_flutter.dart';
 
 /// Журнал записей дневника ухода активного питомца.
 class DiaryScreen extends StatefulWidget {
-  const DiaryScreen({super.key, required this.viewModel, this.title});
+  const DiaryScreen({
+    super.key,
+    required this.viewModel,
+    this.title,
+    this.showKindFilter = true,
+    this.entryNewPath = AppRoutes.entryNew,
+    this.entryEditPath = AppRoutes.entryEditPath,
+  });
 
   final DiaryViewModel viewModel;
   final String? title;
+
+  /// Показывать ли фильтр вида записи; в истории процедур здоровья он скрыт.
+  final bool showKindFilter;
+
+  /// Маршрут создания записи (для вложенной истории здоровья — свой).
+  final String entryNewPath;
+
+  /// Маршрут редактирования записи по id.
+  final String Function(int id) entryEditPath;
 
   @override
   State<DiaryScreen> createState() => _DiaryScreenState();
@@ -63,7 +79,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       floatingActionButton: AppFloatingActionButton(
         icon: shadcn.LucideIcons.plus,
         tooltip: l10n.diaryAdd,
-        onPressed: () => context.push(AppRoutes.entryNew),
+        onPressed: () => context.push(widget.entryNewPath),
       ),
       body: SignalBuilder(
         builder: (context) {
@@ -101,7 +117,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   : l10n.diaryEmptyMessage,
               actionLabel: pets.isEmpty ? l10n.homeAddPet : l10n.diaryAdd,
               onAction: () => context.push(
-                pets.isEmpty ? AppRoutes.petNew : AppRoutes.entryNew,
+                pets.isEmpty ? AppRoutes.petNew : widget.entryNewPath,
               ),
             );
           }
@@ -123,23 +139,24 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 onChanged: (value) => vm.setHealthOnly(value ?? false),
               ),
               const SizedBox(height: AppSpacing.xs),
-              AppSelect<DiaryEntryKind?>(
-                label: l10n.diaryKindFilterLabel,
-                value: vm.filterKind.value,
-                hint: l10n.diaryKindFilterAll,
-                items: [
-                  AppSelectItem<DiaryEntryKind?>(
-                    value: null,
-                    label: l10n.diaryKindFilterAll,
-                  ),
-                  for (final kind in DiaryEntryKind.values)
+              if (widget.showKindFilter)
+                AppSelect<DiaryEntryKind?>(
+                  label: l10n.diaryKindFilterLabel,
+                  value: vm.filterKind.value,
+                  hint: l10n.diaryKindFilterAll,
+                  items: [
                     AppSelectItem<DiaryEntryKind?>(
-                      value: kind,
-                      label: diaryKindLabel(l10n, kind),
+                      value: null,
+                      label: l10n.diaryKindFilterAll,
                     ),
-                ],
-                onChanged: vm.setKind,
-              ),
+                    for (final kind in DiaryEntryKind.values)
+                      AppSelectItem<DiaryEntryKind?>(
+                        value: kind,
+                        label: diaryKindLabel(l10n, kind),
+                      ),
+                  ],
+                  onChanged: vm.setKind,
+                ),
               const SizedBox(height: AppSpacing.sm),
               AppPeriodField(
                 label: l10n.periodDialogTitle,
@@ -190,7 +207,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   title: l10n.diaryEmptyTitle,
                   message: l10n.diaryEmptyMessage,
                   actionLabel: l10n.diaryAdd,
-                  onAction: () => context.push(AppRoutes.entryNew),
+                  onAction: () => context.push(widget.entryNewPath),
                 );
           final list = entries.isEmpty
               ? AppListView(
@@ -290,7 +307,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
             shadcn.LucideIcons.chevronRight,
             color: theme.colorScheme.onSurfaceVariant,
           ),
-          onTap: () => context.push(AppRoutes.entryEditPath(entry.id)),
+          onTap: () => context.push(widget.entryEditPath(entry.id)),
         ),
       ),
     );

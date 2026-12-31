@@ -56,7 +56,7 @@ void main() {
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
     expect(version.read<int>('user_version'), appDatabaseSchemaVersion);
-    expect(appDatabaseSchemaVersion, 7);
+    expect(appDatabaseSchemaVersion, 8);
 
     final columns = await db
         .customSelect('PRAGMA table_info("procedures")')

@@ -35,7 +35,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x50445259;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 7;
+const appDatabaseSchemaVersion = 8;
 
 /// Локальная SQLite-база дневника питомца (Drift).
 @DriftDatabase(
@@ -201,6 +201,10 @@ class AppDatabase extends _$AppDatabase {
           'UPDATE procedures SET pet_id = (SELECT MIN(id) FROM pets) '
           'WHERE pet_id IS NULL AND EXISTS (SELECT 1 FROM pets)',
         );
+      }
+      if (from < 8) {
+        // v8: подкатегория процедуры здоровья (прививка, обработка и т.п.).
+        await _addColumnIfMissing(m, procedures, procedures.healthKind);
       }
     },
     beforeOpen: (details) async {

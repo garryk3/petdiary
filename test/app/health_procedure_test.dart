@@ -69,6 +69,7 @@ void main() {
       );
       expect(categorySelect.enabled, isFalse);
       expect(find.text('Один раз'), findsWidgets);
+      expect(find.text('Подкатегория'), findsOneWidget);
 
       // Пункт «Добавить новое» ведёт в список лекарств и возвращает назад.
       await tester.ensureVisible(find.text('Без лекарства'));

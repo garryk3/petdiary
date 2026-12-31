@@ -254,6 +254,9 @@ Future<ServiceLocator> registerCoreServices(
       procedureRepository: locator.get<ProcedureRepository>(),
       categoryRepository: locator.get<ProcedureCategoryRepository>(),
       diaryRepository: locator.get<DiaryEntryRepository>(),
+      healthRepository: locator.get<HealthRecordRepository>(),
+      weightRepository: locator.get<WeightRepository>(),
+      petRepository: locator.get<PetRepository>(),
       activePet: locator.get<ActivePetController>(),
     ),
   );

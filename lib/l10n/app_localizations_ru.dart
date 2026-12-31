@@ -2371,4 +2371,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String scheduleOnceSummary(String times) {
     return 'Один раз · $times';
   }
+
+  @override
+  String get healthRecordsSection => 'Прививки и обработки';
+
+  @override
+  String get healthRecordsEmpty => 'Записей о прививках и обработках пока нет';
+
+  @override
+  String get healthKindEmpty => 'Записей нет';
+
+  @override
+  String get procedureHealthKindLabel => 'Подкатегория';
+
+  @override
+  String get procedureHealthKindNone => 'Не указано';
 }

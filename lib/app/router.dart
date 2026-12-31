@@ -361,6 +361,9 @@ GoRouter buildRouter({required ServiceLocator locator}) {
         name: 'health-history',
         builder: (context, state) => DiaryScreen(
           title: AppLocalizations.of(context).healthProceduresHistory,
+          showKindFilter: false,
+          entryNewPath: AppRoutes.healthHistoryNew,
+          entryEditPath: AppRoutes.healthHistoryEditPath,
           viewModel: DiaryViewModel(
             repository: locator.get<DiaryEntryRepository>(),
             petRepository: locator.get<PetRepository>(),
@@ -369,6 +372,36 @@ GoRouter buildRouter({required ServiceLocator locator}) {
             initialHealthOnly: true,
           ),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.healthHistoryNew,
+        name: 'health-history-new',
+        builder: (context, state) => DiaryEntryFormScreen(
+          viewModel: DiaryEntryFormViewModel(
+            repository: locator.get<DiaryEntryRepository>(),
+            petRepository: locator.get<PetRepository>(),
+            medicineRepository: locator.get<MedicineRepository>(),
+            notifications: locator.get<NotificationRepository>(),
+            initialPetId: _initialPetId(locator, state.uri),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.healthHistoryEdit,
+        name: 'health-history-edit',
+        builder: (context, state) {
+          final id = AppRoutes.parseId(state.pathParameters['id']);
+          if (id == null) return const NotFoundScreen();
+          return DiaryEntryFormScreen(
+            viewModel: DiaryEntryFormViewModel(
+              repository: locator.get<DiaryEntryRepository>(),
+              petRepository: locator.get<PetRepository>(),
+              medicineRepository: locator.get<MedicineRepository>(),
+              notifications: locator.get<NotificationRepository>(),
+              entryId: id,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.healthNew,

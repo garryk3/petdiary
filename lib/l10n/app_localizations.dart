@@ -4455,6 +4455,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Один раз · {times}'**
   String scheduleOnceSummary(String times);
+
+  /// healthRecordsSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Прививки и обработки'**
+  String get healthRecordsSection;
+
+  /// healthRecordsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о прививках и обработках пока нет'**
+  String get healthRecordsEmpty;
+
+  /// healthKindEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей нет'**
+  String get healthKindEmpty;
+
+  /// procedureHealthKindLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Подкатегория'**
+  String get procedureHealthKindLabel;
+
+  /// procedureHealthKindNone
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указано'**
+  String get procedureHealthKindNone;
 }
 
 class _AppLocalizationsDelegate

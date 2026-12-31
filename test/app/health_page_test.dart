@@ -3,10 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:petdiary/app/app.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/di/service_locator.dart';
+import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/health/domain/health_record.dart';
+import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
 import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
 
 import 'test_app_locator.dart';
 
@@ -58,6 +62,19 @@ void main() {
         notes: '',
         occurredAt: DateTime.now(),
       );
+      await locator.get<HealthRecordRepository>().create(
+        petId: petId,
+        kind: HealthRecordKind.vaccination,
+        title: 'Прививка от бешенства',
+        performedOn: const LocalDate(2026, 12, 1),
+        nextDate: const LocalDate(2027, 1, 15),
+      );
+      await locator.get<WeightRepository>().create(
+        petId: petId,
+        measuredOn: const LocalDate(2026, 12, 20),
+        weightGrams: 12500,
+        note: '',
+      );
 
       await tester.pumpWidget(PetDiaryApp(locator: locator));
       await _settle(tester);
@@ -76,6 +93,27 @@ void main() {
       expect(find.text('Антигистамин'), findsNothing);
 
       final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Прививки и обработки'),
+        250,
+        scrollable: scrollable,
+      );
+      await _settle(tester);
+      expect(find.text('Прививки и обработки'), findsOneWidget);
+      expect(find.text('Прививка'), findsOneWidget);
+      expect(find.text('Дегельминтизация'), findsOneWidget);
+      expect(find.text('Обработка от блох и клещей'), findsOneWidget);
+      expect(find.text('Осмотр'), findsOneWidget);
+      expect(find.text('Прививка от бешенства'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('История веса'),
+        250,
+        scrollable: scrollable,
+      );
+      await _settle(tester);
+      expect(find.text('История веса'), findsOneWidget);
+      expect(find.text('12.5 кг'), findsWidgets);
+      expect(find.text('Добавить взвешивание'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Курица'),
         250,

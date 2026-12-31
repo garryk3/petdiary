@@ -76,6 +76,20 @@ void main() {
       expect(find.text('Приём'), findsOneWidget);
       expect(find.text('Прогулка'), findsNothing);
 
+      // Тап по записи открывает форму редактирования, а не пустой экран.
+      await tester.tap(find.text('Приём'));
+      await _settle(tester);
+      expect(find.text('Редактировать запись'), findsWidgets);
+      expect(
+        tester
+            .widgetList<EditableText>(find.byType(EditableText))
+            .any((field) => field.controller.text == 'Приём'),
+        isTrue,
+      );
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.text('История процедур здоровья'), findsWidgets);
+
       // Отключаем фильтр «Процедуры здоровья» и возвращаемся в Здоровье.
       await tester.tap(find.textContaining('Фильтры').first);
       await _settle(tester);
@@ -93,6 +107,7 @@ void main() {
 
       await tester.tap(find.textContaining('Фильтры (1)').first);
       await _settle(tester);
+      expect(find.text('Вид записи'), findsNothing);
       expect(find.byType(AppPeriodField), findsOneWidget);
       await tester.tap(find.byType(AppPeriodField));
       await _settle(tester);
@@ -100,6 +115,16 @@ void main() {
       await tester.tap(find.text('Всё время').first);
       await _settle(tester);
       expect(find.text('Приём'), findsOneWidget);
+
+      // Возврат в Здоровье и переход по нижней иконке «Дневник» ведёт в Дневник.
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      await tester.tap(find.bySemanticsLabel('Дневник').first);
+      await _settle(tester);
+      expect(find.text('История процедур здоровья'), findsNothing);
+      await tester.tap(find.textContaining('Фильтры').first);
+      await _settle(tester);
+      expect(find.text('Вид записи'), findsOneWidget);
 
       await _dispose(tester, locator);
     },

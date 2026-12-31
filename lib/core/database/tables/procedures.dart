@@ -15,6 +15,9 @@ class Procedures extends Table {
   IntColumn get categoryId => integer().references(ProcedureCategories, #id)();
   IntColumn get petId => integer().nullable().references(Pets, #id)();
   IntColumn get medicineId => integer().nullable().references(Medicines, #id)();
+
+  /// Подкатегория процедуры здоровья: `vaccination | deworming | parasite | checkup | other`.
+  TextColumn get healthKind => text().nullable()();
   TextColumn get title => text()();
   TextColumn get notes => text().withDefault(const Constant(''))();
 
