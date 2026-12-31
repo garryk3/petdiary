@@ -391,11 +391,9 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                       ],
                     ),
                     if (vm.weekdaysInvalid.value)
-                      AppText(
-                        l10n.reminderDaysRequired,
-                        style: theme.textTheme.bodySmall.copyWith(
-                          color: theme.colorScheme.error,
-                        ),
+                      AppInlineMessage(
+                        message: l10n.reminderDaysRequired,
+                        tone: AppStatusTone.error,
                       ),
                   ],
                   if (_scheduleType == ProcedureScheduleType.interval) ...[
@@ -455,13 +453,11 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                       ),
                     ),
                   if (vm.timesInvalid.value)
-                    AppText(
-                      _times.length > Procedure.maxTimesPerDay
+                    AppInlineMessage(
+                      message: _times.length > Procedure.maxTimesPerDay
                           ? l10n.procedureTimesMax
                           : l10n.procedureTimesRequired,
-                      style: theme.textTheme.bodySmall.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
+                      tone: AppStatusTone.error,
                     ),
                   AppButton(
                     label: l10n.procedureTimesAdd,

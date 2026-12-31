@@ -141,27 +141,10 @@ class NotificationSettingsSection extends StatelessWidget {
                 ],
                 if (error != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Semantics(
+                  AppInlineMessage(
+                    message: _errorText(l10n, error),
+                    tone: AppStatusTone.error,
                     liveRegion: true,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppIcon(
-                          shadcn.LucideIcons.circleAlert,
-                          size: 18,
-                          color: theme.colorScheme.error,
-                        ),
-                        const SizedBox(width: AppSpacing.xxs),
-                        Expanded(
-                          child: AppText(
-                            _errorText(l10n, error),
-                            style: theme.textTheme.bodySmall.copyWith(
-                              color: theme.colorScheme.error,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ],
               ],

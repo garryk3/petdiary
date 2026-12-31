@@ -58,15 +58,10 @@ class _ProcedureCategoriesScreenState extends State<ProcedureCategoriesScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  AppSkeleton(width: double.infinity, height: 64),
-                  SizedBox(height: AppSpacing.xs),
-                  AppSkeleton(width: double.infinity, height: 64),
-                ],
-              ),
+            return const AppSkeletonList(
+              itemCount: 2,
+              itemHeight: 64,
+              spacing: AppSpacing.xs,
             );
           }
           if (vm.failed.value) {
@@ -95,10 +90,12 @@ class _ProcedureCategoriesScreenState extends State<ProcedureCategoriesScreen> {
               AppSpacing.xl,
             ),
             children: [
-              for (final category in categories) ...[
-                _categoryCard(context, l10n, vm, category),
-                const SizedBox(height: AppSpacing.sm),
-              ],
+              AppListCard(
+                children: [
+                  for (final category in categories)
+                    _categoryTile(context, l10n, vm, category),
+                ],
+              ),
             ],
           );
         },
@@ -106,26 +103,23 @@ class _ProcedureCategoriesScreenState extends State<ProcedureCategoriesScreen> {
     );
   }
 
-  Widget _categoryCard(
+  Widget _categoryTile(
     BuildContext context,
     AppLocalizations l10n,
     ProcedureCategoriesViewModel vm,
     ProcedureCategory category,
   ) {
     final count = vm.usageCounts.value[category.id] ?? 0;
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: AppListTile(
-        title: category.name,
-        subtitle: l10n.procedureCategoryUsageCount(count),
-        leading: AppIcon(
-          ProcedureCategoryIcons.iconFor(category.iconKey),
-          color: AppTheme.of(context).colorScheme.primary,
-        ),
-        trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
-        onTap: () =>
-            context.push(AppRoutes.procedureCategoryEditPath(category.id)),
+    return AppListTile(
+      title: category.name,
+      subtitle: l10n.procedureCategoryUsageCount(count),
+      leading: AppIcon(
+        ProcedureCategoryIcons.iconFor(category.iconKey),
+        color: AppTheme.of(context).colorScheme.primary,
       ),
+      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+      onTap: () =>
+          context.push(AppRoutes.procedureCategoryEditPath(category.id)),
     );
   }
 }

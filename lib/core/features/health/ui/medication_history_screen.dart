@@ -55,15 +55,10 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  AppSkeleton(width: double.infinity, height: 96),
-                  SizedBox(height: AppSpacing.sm),
-                  AppSkeleton(width: double.infinity, height: 120),
-                ],
-              ),
+            return const AppSkeletonList(
+              itemCount: 2,
+              itemHeight: 96,
+              spacing: AppSpacing.sm,
             );
           }
           if (vm.failed.value) {
@@ -159,21 +154,11 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
                       : () => vm.setPeriod(MedicationHistoryPeriod.all),
                 )
               else
-                AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < entries.length; i++) ...[
-                        if (i > 0)
-                          const AppDivider(
-                            indent: AppSpacing.md,
-                            endIndent: AppSpacing.md,
-                          ),
-                        _entryTile(context, l10n, vm, entries[i], formatter),
-                      ],
-                    ],
-                  ),
+                AppListCard(
+                  children: [
+                    for (final entry in entries)
+                      _entryTile(context, l10n, vm, entry, formatter),
+                  ],
                 ),
               if (vm.hasMore) ...[
                 const SizedBox(height: AppSpacing.sm),

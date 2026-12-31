@@ -501,21 +501,10 @@ class _PetFormScreenState extends State<PetFormScreen> {
           ),
         ),
         if (entries.isNotEmpty)
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < entries.length; i++) ...[
-                  if (i > 0)
-                    const AppDivider(
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                    ),
-                  _weightTile(context, l10n, entries[i]),
-                ],
-              ],
-            ),
+          AppListCard(
+            children: [
+              for (final entry in entries) _weightTile(context, l10n, entry),
+            ],
           ),
         AppButton(
           label: l10n.petAddWeight,
@@ -558,21 +547,11 @@ class _PetFormScreenState extends State<PetFormScreen> {
         if (records.isEmpty)
           AppCard(child: AppText(l10n.petNoHealthRecords))
         else
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < records.length; i++) ...[
-                  if (i > 0)
-                    const AppDivider(
-                      indent: AppSpacing.md,
-                      endIndent: AppSpacing.md,
-                    ),
-                  _healthTile(context, l10n, records[i], today, date),
-                ],
-              ],
-            ),
+          AppListCard(
+            children: [
+              for (final record in records)
+                _healthTile(context, l10n, record, today, date),
+            ],
           ),
         AppButton(
           label: l10n.petAddHealthRecord,

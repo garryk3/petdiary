@@ -99,27 +99,29 @@ class _SettingsScreenState extends State<SettingsScreen>
           children: [
             AppSection(
               header: l10n.settingsPetsSection,
-              child: AppCard(
-                padding: EdgeInsets.zero,
-                child: AppListTile(
-                  title: l10n.petsTitle,
-                  subtitle: l10n.settingsPetsSubtitle,
-                  leading: const AppIcon(shadcn.LucideIcons.pawPrint),
-                  onTap: () => context.push(AppRoutes.pets),
-                ),
+              child: AppListCard(
+                children: [
+                  AppListTile(
+                    title: l10n.petsTitle,
+                    subtitle: l10n.settingsPetsSubtitle,
+                    leading: const AppIcon(shadcn.LucideIcons.pawPrint),
+                    onTap: () => context.push(AppRoutes.pets),
+                  ),
+                ],
               ),
             ),
             AppSection(
               header: l10n.settingsHealthSection,
-              child: AppCard(
-                padding: EdgeInsets.zero,
-                child: AppListTile(
-                  title: l10n.medicinesTitle,
-                  subtitle: l10n.medicinesSettingsSubtitle,
-                  leading: const AppIcon(shadcn.LucideIcons.pill),
-                  trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
-                  onTap: () => context.push(AppRoutes.medicines),
-                ),
+              child: AppListCard(
+                children: [
+                  AppListTile(
+                    title: l10n.medicinesTitle,
+                    subtitle: l10n.medicinesSettingsSubtitle,
+                    leading: const AppIcon(shadcn.LucideIcons.pill),
+                    trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                    onTap: () => context.push(AppRoutes.medicines),
+                  ),
+                ],
               ),
             ),
             AppSection(

@@ -3,6 +3,7 @@ import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
+import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/home/ui/home_view_model.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/notifications/ui/notification_bell.dart';
@@ -133,36 +134,25 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.homeTodaySummary,
-                child: AppCard(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      const columns = 2;
-                      final width =
-                          (constraints.maxWidth -
-                              AppSpacing.sm * (columns - 1)) /
-                          columns;
-                      return Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: [
-                          _metric(
-                            context,
-                            width: width,
-                            icon: shadcn.LucideIcons.notebookPen,
-                            label: l10n.homeEntriesToday,
-                            value: '${vm.todayEntries.length}',
-                          ),
-                          _metric(
-                            context,
-                            width: width,
-                            icon: shadcn.LucideIcons.footprints,
-                            label: l10n.homeWalksToday,
-                            value: '${vm.walksToday}',
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                child: AppInfoGrid(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppMetric(
+                        icon: shadcn.LucideIcons.notebookPen,
+                        label: l10n.homeEntriesToday,
+                        value: '${vm.todayEntries.length}',
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppMetric(
+                        icon: shadcn.LucideIcons.footprints,
+                        label: l10n.homeWalksToday,
+                        value: '${vm.walksToday}',
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -173,68 +163,42 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.homeCareSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppListTile(
-                        title: l10n.petPassportTitle,
-                        subtitle: l10n.homePassportSubtitle,
-                        leading: const AppIcon(
-                          shadcn.LucideIcons.clipboardList,
-                        ),
-                        trailing: const AppIcon(
-                          shadcn.LucideIcons.chevronRight,
-                        ),
-                        onTap: () => context.push(
-                          pet == null
-                              ? AppRoutes.petNew
-                              : AppRoutes.petEditPath(pet.id),
-                        ),
+                child: AppListCard(
+                  children: [
+                    AppListTile(
+                      title: l10n.petPassportTitle,
+                      subtitle: l10n.homePassportSubtitle,
+                      leading: const AppIcon(shadcn.LucideIcons.clipboardList),
+                      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                      onTap: () => context.push(
+                        pet == null
+                            ? AppRoutes.petNew
+                            : AppRoutes.petEditPath(pet.id),
                       ),
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
+                    ),
+                    AppListTile(
+                      title: l10n.healthPageTitle,
+                      leading: const AppIcon(shadcn.LucideIcons.heartPulse),
+                      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                      onTap: () => context.go(AppRoutes.health),
+                    ),
+                    AppListTile(
+                      title: l10n.homeFeedingTile,
+                      subtitle: _feedingSubtitle(l10n, vm),
+                      leading: const AppIcon(shadcn.LucideIcons.utensils),
+                      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                      onTap: () => context.push(AppRoutes.feeding),
+                    ),
+                    AppListTile(
+                      title: l10n.homeDocumentsTile,
+                      subtitle: l10n.homeDocumentsCount(
+                        vm.documentsCountForPrimary,
                       ),
-                      AppListTile(
-                        title: l10n.healthPageTitle,
-                        leading: const AppIcon(shadcn.LucideIcons.heartPulse),
-                        trailing: const AppIcon(
-                          shadcn.LucideIcons.chevronRight,
-                        ),
-                        onTap: () => context.go(AppRoutes.health),
-                      ),
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
-                      AppListTile(
-                        title: l10n.homeFeedingTile,
-                        subtitle: _feedingSubtitle(l10n, vm),
-                        leading: const AppIcon(shadcn.LucideIcons.utensils),
-                        trailing: const AppIcon(
-                          shadcn.LucideIcons.chevronRight,
-                        ),
-                        onTap: () => context.push(AppRoutes.feeding),
-                      ),
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
-                      AppListTile(
-                        title: l10n.homeDocumentsTile,
-                        subtitle: l10n.homeDocumentsCount(
-                          vm.documentsCountForPrimary,
-                        ),
-                        leading: const AppIcon(shadcn.LucideIcons.folderOpen),
-                        trailing: const AppIcon(
-                          shadcn.LucideIcons.chevronRight,
-                        ),
-                        onTap: () => context.push(AppRoutes.documents),
-                      ),
-                    ],
-                  ),
+                      leading: const AppIcon(shadcn.LucideIcons.folderOpen),
+                      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                      onTap: () => context.push(AppRoutes.documents),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -242,25 +206,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 header: l10n.homeRecentEntries,
                 child: vm.recentEntries.isEmpty
                     ? AppCard(child: AppText(l10n.homeNoEntries))
-                    : AppCard(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (
-                              var i = 0;
-                              i < vm.recentEntries.length;
-                              i++
-                            ) ...[
-                              if (i > 0)
-                                const AppDivider(
-                                  indent: AppSpacing.md,
-                                  endIndent: AppSpacing.md,
-                                ),
-                              _entryTile(context, l10n, vm, i),
-                            ],
-                          ],
-                        ),
+                    : AppListCard(
+                        children: [
+                          for (final entry in vm.recentEntries)
+                            _entryTile(context, l10n, vm, entry),
+                        ],
                       ),
               ),
             ],
@@ -291,48 +241,34 @@ class _HomeScreenState extends State<HomeScreen> {
       } else if (vm.loading.value) {
         content = const AppSkeleton(width: double.infinity, height: 64);
       } else {
-        content = AppCard(
-          padding: EdgeInsets.zero,
-          child: items.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: AppText(l10n.homeUpcomingProceduresEmpty),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < items.length; i++) ...[
-                      if (i > 0)
-                        const AppDivider(
-                          indent: AppSpacing.md,
-                          endIndent: AppSpacing.md,
-                        ),
-                      AppListTile(
-                        title: items[i].procedure.title,
-                        subtitle: [
-                          formatter.formatDateTime(
-                            items[i].occurrence.scheduledAt,
-                          ),
-                          items[i].category.name,
-                          if (items[i].pet != null)
-                            '${items[i].pet!.emoji} ${items[i].pet!.name}',
-                        ].join(' · '),
-                        leading: AppIcon(
-                          ProcedureCategoryIcons.iconFor(
-                            items[i].category.iconKey,
-                          ),
-                          color: AppTheme.of(context).colorScheme.primary,
-                        ),
-                        trailing: const AppIcon(
-                          shadcn.LucideIcons.chevronRight,
-                        ),
-                        onTap: () => context.push(
-                          AppRoutes.procedureEditPath(items[i].procedure.id),
-                        ),
+        content = AppListCard(
+          children: items.isEmpty
+              ? [
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: AppText(l10n.homeUpcomingProceduresEmpty),
+                  ),
+                ]
+              : [
+                  for (final item in items)
+                    AppListTile(
+                      title: item.procedure.title,
+                      subtitle: [
+                        formatter.formatDateTime(item.occurrence.scheduledAt),
+                        item.category.name,
+                        if (item.pet != null)
+                          '${item.pet!.emoji} ${item.pet!.name}',
+                      ].join(' · '),
+                      leading: AppIcon(
+                        ProcedureCategoryIcons.iconFor(item.category.iconKey),
+                        color: AppTheme.of(context).colorScheme.primary,
                       ),
-                    ],
-                  ],
-                ),
+                      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                      onTap: () => context.push(
+                        AppRoutes.procedureEditPath(item.procedure.id),
+                      ),
+                    ),
+                ],
         );
       }
       return AppSection(header: l10n.homeUpcomingProcedures, child: content);
@@ -456,24 +392,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _metric(
-    BuildContext context, {
-    required double width,
-    required IconData icon,
-    required String label,
-    required String value,
-  }) => SizedBox(
-    width: width,
-    child: AppMetric(icon: icon, label: label, value: value),
-  );
-
   Widget _entryTile(
     BuildContext context,
     AppLocalizations l10n,
     HomeViewModel vm,
-    int index,
+    DiaryEntry entry,
   ) {
-    final entry = vm.recentEntries[index];
     final pet = vm.pets.value.where((p) => p.id == entry.petId).firstOrNull;
     final date = const DateFormatter().formatDateTime(entry.occurredAt);
     return AppListTile(

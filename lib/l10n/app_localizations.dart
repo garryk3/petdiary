@@ -4396,6 +4396,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Процедуры здоровья'**
   String get diaryFilterHealthProcedures;
+
+  /// analyticsBreakdownEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'За выбранный период записей нет'**
+  String get analyticsBreakdownEmpty;
 }
 
 class _AppLocalizationsDelegate

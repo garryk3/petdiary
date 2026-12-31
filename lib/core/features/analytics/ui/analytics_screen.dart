@@ -5,6 +5,7 @@ import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/analytics/domain/weight_chart_buckets.dart';
 import 'package:petdiary/core/features/analytics/ui/analytics_view_model.dart';
+import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
 import 'package:petdiary/core/presentation/labels.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
@@ -155,6 +156,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ? point.y
                 : (point.y > chartMaxY ? point.y : chartMaxY);
           }
+          final byKind = vm.byKind;
+          final totalEntries = vm.filteredEntries.length;
+          final kindCounts = <(DiaryEntryKind, int)>[
+            for (final kind in DiaryEntryKind.values)
+              if ((byKind[kind] ?? 0) > 0) (kind, byKind[kind]!),
+          ]..sort((a, b) => b.$2.compareTo(a.$2));
+          final breakdownItems = <AppBreakdownItem>[
+            for (final (kind, count) in kindCounts)
+              AppBreakdownItem(
+                id: kind.name,
+                label: diaryKindLabel(l10n, kind),
+                amountText: l10n.analyticsCount(count),
+                share: count.toDouble(),
+                percentText: l10n.analyticsPercentValue(
+                  totalEntries == 0
+                      ? '0'
+                      : '${(count * 100 / totalEntries).round()}',
+                ),
+                icon: _kindIcon(kind),
+              ),
+          ];
           final granularityLabel = _weightGranularityLabel(
             l10n,
             chartData.granularity,
@@ -236,55 +258,54 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               const SizedBox(height: AppSpacing.md),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: AppCard(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      const columns = 2;
-                      final width =
-                          (constraints.maxWidth -
-                              AppSpacing.sm * (columns - 1)) /
-                          columns;
-                      return Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: [
-                          SizedBox(
-                            width: width,
-                            child: AppMetric(
-                              icon: shadcn.LucideIcons.footprints,
-                              label: l10n.analyticsAvgWalksPerDay,
-                              value: avgWalks,
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: AppMetric(
-                              icon: shadcn.LucideIcons.timer,
-                              label: l10n.analyticsAvgWalkDuration,
-                              value: avgDuration,
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: AppMetric(
-                              icon: shadcn.LucideIcons.utensils,
-                              label: l10n.analyticsAvgFoodPerDay,
-                              value: avgFood,
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: AppMetric(
-                              icon: shadcn.LucideIcons.drumstick,
-                              label: l10n.analyticsAvgFeedingsPerDay,
-                              value: avgFeedings,
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                child: AppInfoGrid(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppMetric(
+                        icon: shadcn.LucideIcons.footprints,
+                        label: l10n.analyticsAvgWalksPerDay,
+                        value: avgWalks,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppMetric(
+                        icon: shadcn.LucideIcons.timer,
+                        label: l10n.analyticsAvgWalkDuration,
+                        value: avgDuration,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppMetric(
+                        icon: shadcn.LucideIcons.utensils,
+                        label: l10n.analyticsAvgFoodPerDay,
+                        value: avgFood,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppMetric(
+                        icon: shadcn.LucideIcons.drumstick,
+                        label: l10n.analyticsAvgFeedingsPerDay,
+                        value: avgFeedings,
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppBreakdownSection(
+                title: l10n.analyticsByKind,
+                groups: [
+                  AppBreakdownGroup(
+                    id: 'byKind',
+                    title: l10n.analyticsTotalEntries,
+                    items: breakdownItems,
+                    emptyText: l10n.analyticsBreakdownEmpty,
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
@@ -376,67 +397,47 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.analyticsAdditionalSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppListTile(
-                        title: l10n.analyticsBestWeekday,
-                        trailing: AppText(
-                          vm.bestWeekday == null
-                              ? noData
-                              : weekdayShortLabel(l10n, vm.bestWeekday!),
+                child: AppListCard(
+                  children: [
+                    AppListTile(
+                      title: l10n.analyticsBestWeekday,
+                      trailing: AppText(
+                        vm.bestWeekday == null
+                            ? noData
+                            : weekdayShortLabel(l10n, vm.bestWeekday!),
+                      ),
+                    ),
+                    AppListTile(
+                      title: l10n.analyticsSkippedProcedures,
+                      trailing: AppText('${vm.skippedProcedures}'),
+                    ),
+                    AppListTile(
+                      title: l10n.analyticsNearestVaccination,
+                      trailing: AppText(
+                        nearestVaccination == null
+                            ? noData
+                            : formatter.format(nearestVaccination),
+                      ),
+                    ),
+                    AppListTile(
+                      title: l10n.analyticsNearestProcedure,
+                      subtitle: nearestProcedure == null
+                          ? null
+                          : '${nearestProcedure.title} · '
+                                '${formatter.formatDateTime(nearestProcedure.scheduledAt)}',
+                      trailing: nearestProcedure == null
+                          ? AppText(noData)
+                          : null,
+                    ),
+                    AppListTile(
+                      title: l10n.analyticsDiaryRegularity,
+                      trailing: AppText(
+                        l10n.analyticsPercentValue(
+                          '${vm.diaryRegularityPercent}',
                         ),
                       ),
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
-                      AppListTile(
-                        title: l10n.analyticsSkippedProcedures,
-                        trailing: AppText('${vm.skippedProcedures}'),
-                      ),
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
-                      AppListTile(
-                        title: l10n.analyticsNearestVaccination,
-                        trailing: AppText(
-                          nearestVaccination == null
-                              ? noData
-                              : formatter.format(nearestVaccination),
-                        ),
-                      ),
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
-                      AppListTile(
-                        title: l10n.analyticsNearestProcedure,
-                        subtitle: nearestProcedure == null
-                            ? null
-                            : '${nearestProcedure.title} · '
-                                  '${formatter.formatDateTime(nearestProcedure.scheduledAt)}',
-                        trailing: nearestProcedure == null
-                            ? AppText(noData)
-                            : null,
-                      ),
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
-                      AppListTile(
-                        title: l10n.analyticsDiaryRegularity,
-                        trailing: AppText(
-                          l10n.analyticsPercentValue(
-                            '${vm.diaryRegularityPercent}',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -445,6 +446,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
+
+  static IconData _kindIcon(DiaryEntryKind kind) => switch (kind) {
+    DiaryEntryKind.walk => shadcn.LucideIcons.footprints,
+    DiaryEntryKind.feeding => shadcn.LucideIcons.utensils,
+    DiaryEntryKind.medication => shadcn.LucideIcons.pill,
+    DiaryEntryKind.vet => shadcn.LucideIcons.stethoscope,
+    DiaryEntryKind.grooming => shadcn.LucideIcons.scissors,
+    DiaryEntryKind.play => shadcn.LucideIcons.gamepad2,
+    DiaryEntryKind.training => shadcn.LucideIcons.graduationCap,
+    DiaryEntryKind.symptom => shadcn.LucideIcons.heartPulse,
+    DiaryEntryKind.note => shadcn.LucideIcons.notebookPen,
+  };
 
   static String _weightGranularityLabel(
     AppLocalizations l10n,

@@ -34,21 +34,11 @@ class MissedProceduresSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < items.length; i++) ...[
-                        if (i > 0)
-                          const AppDivider(
-                            indent: AppSpacing.md,
-                            endIndent: AppSpacing.md,
-                          ),
-                        _itemTile(context, l10n, vm, items[i]),
-                      ],
-                    ],
-                  ),
+                AppListCard(
+                  children: [
+                    for (final item in items)
+                      _itemTile(context, l10n, vm, item),
+                  ],
                 ),
                 if (vm.hasMoreMissed) ...[
                   const SizedBox(height: AppSpacing.xs),

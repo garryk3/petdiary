@@ -2333,4 +2333,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get diaryFilterHealthProcedures => 'Процедуры здоровья';
+
+  @override
+  String get analyticsBreakdownEmpty => 'За выбранный период записей нет';
 }

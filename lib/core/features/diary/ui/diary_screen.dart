@@ -68,17 +68,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  AppSkeleton(width: double.infinity, height: 64),
-                  SizedBox(height: AppSpacing.xs),
-                  AppSkeleton(width: double.infinity, height: 64),
-                  SizedBox(height: AppSpacing.xs),
-                  AppSkeleton(width: double.infinity, height: 64),
-                ],
-              ),
+            return const AppSkeletonList(
+              itemCount: 3,
+              itemHeight: 64,
+              spacing: AppSpacing.xs,
             );
           }
           if (vm.failed.value) {

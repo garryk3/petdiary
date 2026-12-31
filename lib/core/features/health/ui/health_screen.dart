@@ -102,174 +102,161 @@ class _HealthScreenState extends State<HealthScreen> {
               const SizedBox(height: AppSpacing.sm),
               AppSection(
                 header: l10n.healthUpcomingSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (upcoming.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthUpcomingEmpty),
-                        )
-                      else
-                        for (var i = 0; i < upcoming.length; i++) ...[
-                          if (i > 0)
-                            const AppDivider(
-                              indent: AppSpacing.md,
-                              endIndent: AppSpacing.md,
-                            ),
-                          AppListTile(
-                            title: upcoming[i].procedure.title.isEmpty
-                                ? upcoming[i].category.name
-                                : upcoming[i].procedure.title,
-                            subtitle: [
-                              formatter.formatDateTime(
-                                upcoming[i].occurrence.scheduledAt,
-                              ),
-                              l10n.healthStatusUpcoming,
-                              upcoming[i].category.name,
-                            ].join(' · '),
-                            leading: AppIcon(
-                              ProcedureCategoryIcons.iconFor(
-                                upcoming[i].category.iconKey,
-                              ),
-                              color: AppTheme.of(context).colorScheme.primary,
-                            ),
-                            trailing: const AppIcon(
-                              shadcn.LucideIcons.chevronRight,
-                            ),
-                            onTap: () => context.push(
-                              AppRoutes.procedureEditPath(
-                                upcoming[i].procedure.id,
-                              ),
-                            ),
-                          ),
-                        ],
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
+                child: AppListCard(
+                  children: [
+                    if (upcoming.isEmpty)
                       Padding(
                         padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AppButton(
-                              label: l10n.healthAdd,
-                              variant: AppButtonVariant.tonal,
-                              icon: shadcn.LucideIcons.plus,
-                              onPressed: () => context.push(
-                                '${AppRoutes.procedureNew}?category=health'
-                                '&petId=${pet.id}',
-                              ),
+                        child: AppText(l10n.healthUpcomingEmpty),
+                      )
+                    else
+                      for (final item in upcoming)
+                        AppListTile(
+                          title: item.procedure.title.isEmpty
+                              ? item.category.name
+                              : item.procedure.title,
+                          subtitle: [
+                            formatter.formatDateTime(
+                              item.occurrence.scheduledAt,
                             ),
-                            const SizedBox(height: AppSpacing.xs),
-                            AppButton(
-                              label: l10n.healthProceduresHistory,
-                              variant: AppButtonVariant.text,
-                              icon: shadcn.LucideIcons.history,
-                              onPressed: () => context.go(
-                                '${AppRoutes.diary}?filter=health',
-                              ),
+                            l10n.healthStatusUpcoming,
+                            item.category.name,
+                          ].join(' · '),
+                          leading: AppIcon(
+                            ProcedureCategoryIcons.iconFor(
+                              item.category.iconKey,
                             ),
-                          ],
+                            color: AppTheme.of(context).colorScheme.primary,
+                          ),
+                          trailing: const AppIcon(
+                            shadcn.LucideIcons.chevronRight,
+                          ),
+                          onTap: () => context.push(
+                            AppRoutes.procedureEditPath(item.procedure.id),
+                          ),
                         ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppButton(
+                            label: l10n.healthAdd,
+                            variant: AppButtonVariant.tonal,
+                            icon: shadcn.LucideIcons.plus,
+                            onPressed: () => context.push(
+                              '${AppRoutes.procedureNew}?category=health'
+                              '&petId=${pet.id}',
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          AppButton(
+                            label: l10n.healthProceduresHistory,
+                            variant: AppButtonVariant.text,
+                            icon: shadcn.LucideIcons.history,
+                            onPressed: () =>
+                                context.go('${AppRoutes.diary}?filter=health'),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.healthAllergiesSection,
-                child: AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppText(
-                        l10n.petAllergiesLabel,
-                        style: AppTheme.of(context).textTheme.bodySmall,
+                child: AppInfoGrid(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            l10n.petAllergiesLabel,
+                            style: AppTheme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          AppText(
+                            pet.allergies.trim().isEmpty
+                                ? l10n.healthAllergiesEmpty
+                                : pet.allergies.trim(),
+                            style: AppTheme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      AppText(
-                        pet.allergies.trim().isEmpty
-                            ? l10n.healthAllergiesEmpty
-                            : pet.allergies.trim(),
-                        style: AppTheme.of(context).textTheme.bodyLarge,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            l10n.petChronicLabel,
+                            style: AppTheme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          AppText(
+                            pet.chronicDiseases.trim().isEmpty
+                                ? l10n.healthAllergiesEmpty
+                                : pet.chronicDiseases.trim(),
+                            style: AppTheme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppText(
-                        l10n.petChronicLabel,
-                        style: AppTheme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      AppText(
-                        pet.chronicDiseases.trim().isEmpty
-                            ? l10n.healthAllergiesEmpty
-                            : pet.chronicDiseases.trim(),
-                        style: AppTheme.of(context).textTheme.bodyLarge,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppButton(
-                        label: l10n.healthOpenPassport,
-                        variant: AppButtonVariant.text,
-                        onPressed: () =>
-                            context.push(AppRoutes.petEditPath(pet.id)),
-                      ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton(
+                    label: l10n.healthOpenPassport,
+                    variant: AppButtonVariant.text,
+                    onPressed: () =>
+                        context.push(AppRoutes.petEditPath(pet.id)),
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.healthSymptomsSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: symptoms.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthSymptomsEmpty),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < symptoms.length; i++) ...[
-                              if (i > 0)
-                                const AppDivider(
-                                  indent: AppSpacing.md,
-                                  endIndent: AppSpacing.md,
-                                ),
-                              AppListTile(
-                                title: symptoms[i].title.isEmpty
-                                    ? diaryKindLabel(l10n, symptoms[i].kind)
-                                    : symptoms[i].title,
-                                subtitle: [
-                                  diaryKindLabel(l10n, symptoms[i].kind),
-                                  formatter.formatDateTime(
-                                    symptoms[i].occurredAt,
-                                  ),
-                                  if (symptoms[i].notes.trim().isNotEmpty)
-                                    symptoms[i].notes.trim(),
-                                ].join(' · '),
-                                leading: AppIcon(
-                                  symptoms[i].kind == DiaryEntryKind.vet
-                                      ? shadcn.LucideIcons.stethoscope
-                                      : shadcn.LucideIcons.heartPulse,
-                                  color: AppTheme.of(context)
-                                      .colorScheme
-                                      .primary,
-                                ),
-                                trailing: const AppIcon(
-                                  shadcn.LucideIcons.chevronRight,
-                                ),
-                                onTap: () => context.push(
-                                  AppRoutes.entryEditPath(symptoms[i].id),
-                                ),
-                              ),
-                            ],
-                          ],
+                child: AppListCard(
+                  children: [
+                    if (symptoms.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: AppText(l10n.healthSymptomsEmpty),
+                      )
+                    else
+                      for (final symptom in symptoms)
+                        AppListTile(
+                          title: symptom.title.isEmpty
+                              ? diaryKindLabel(l10n, symptom.kind)
+                              : symptom.title,
+                          subtitle: [
+                            diaryKindLabel(l10n, symptom.kind),
+                            formatter.formatDateTime(symptom.occurredAt),
+                            if (symptom.notes.trim().isNotEmpty)
+                              symptom.notes.trim(),
+                          ].join(' · '),
+                          leading: AppIcon(
+                            symptom.kind == DiaryEntryKind.vet
+                                ? shadcn.LucideIcons.stethoscope
+                                : shadcn.LucideIcons.heartPulse,
+                            color: AppTheme.of(context).colorScheme.primary,
+                          ),
+                          trailing: const AppIcon(
+                            shadcn.LucideIcons.chevronRight,
+                          ),
+                          onTap: () =>
+                              context.push(AppRoutes.entryEditPath(symptom.id)),
                         ),
+                  ],
                 ),
               ),
             ],

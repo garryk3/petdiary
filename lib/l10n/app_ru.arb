@@ -3121,5 +3121,9 @@
   "diaryFilterHealthProcedures": "Процедуры здоровья",
   "@diaryFilterHealthProcedures": {
     "description": "diaryFilterHealthProcedures"
+  },
+  "analyticsBreakdownEmpty": "За выбранный период записей нет",
+  "@analyticsBreakdownEmpty": {
+    "description": "analyticsBreakdownEmpty"
   }
 }
