@@ -19,80 +19,47 @@ class MoreScreen extends StatelessWidget {
         children: [
           AppSection(
             header: l10n.moreCareSection,
-            child: AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppListTile(
-                    title: l10n.healthPageTitle,
-                    leading: const AppIcon(shadcn.LucideIcons.stethoscope),
-                    onTap: () => context.go(AppRoutes.health),
-                  ),
-                  const AppDivider(
-                    indent: AppSpacing.md,
-                    endIndent: AppSpacing.md,
-                  ),
-                  AppListTile(
-                    title: l10n.procedureCategoriesTitle,
-                    leading: const AppIcon(shadcn.LucideIcons.shapes),
-                    onTap: () => context.push(AppRoutes.procedureCategories),
-                  ),
-                  const AppDivider(
-                    indent: AppSpacing.md,
-                    endIndent: AppSpacing.md,
-                  ),
-                  AppListTile(
-                    title: l10n.petPassportTitle,
-                    subtitle: l10n.homePassportSubtitle,
-                    leading: const AppIcon(shadcn.LucideIcons.clipboardList),
-                    onTap: () => context.push(AppRoutes.pets),
-                  ),
-                  const AppDivider(
-                    indent: AppSpacing.md,
-                    endIndent: AppSpacing.md,
-                  ),
-                  AppListTile(
-                    title: l10n.homeFeedingTile,
-                    leading: const AppIcon(shadcn.LucideIcons.utensils),
-                    onTap: () => context.push(AppRoutes.feeding),
-                  ),
-                  const AppDivider(
-                    indent: AppSpacing.md,
-                    endIndent: AppSpacing.md,
-                  ),
-                  AppListTile(
-                    title: l10n.homeDocumentsTile,
-                    leading: const AppIcon(shadcn.LucideIcons.folderOpen),
-                    onTap: () => context.push(AppRoutes.documents),
-                  ),
-                ],
-              ),
+            child: AppListCard(
+              children: [
+                AppListTile(
+                  title: l10n.procedureCategoriesTitle,
+                  leading: const AppIcon(shadcn.LucideIcons.shapes),
+                  onTap: () => context.push(AppRoutes.procedureCategories),
+                ),
+                AppListTile(
+                  title: l10n.petPassportTitle,
+                  subtitle: l10n.homePassportSubtitle,
+                  leading: const AppIcon(shadcn.LucideIcons.clipboardList),
+                  onTap: () => context.push(AppRoutes.pets),
+                ),
+                AppListTile(
+                  title: l10n.homeFeedingTile,
+                  leading: const AppIcon(shadcn.LucideIcons.utensils),
+                  onTap: () => context.push(AppRoutes.feeding),
+                ),
+                AppListTile(
+                  title: l10n.homeDocumentsTile,
+                  leading: const AppIcon(shadcn.LucideIcons.folderOpen),
+                  onTap: () => context.push(AppRoutes.documents),
+                ),
+              ],
             ),
           ),
           AppSection(
             header: l10n.moreAppSection,
-            child: AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppListTile(
-                    title: l10n.moreSettings,
-                    leading: const AppIcon(shadcn.LucideIcons.settings),
-                    onTap: () => context.push(AppRoutes.settings),
-                  ),
-                  const AppDivider(
-                    indent: AppSpacing.md,
-                    endIndent: AppSpacing.md,
-                  ),
-                  AppListTile(
-                    title: l10n.moreAbout,
-                    leading: const AppIcon(shadcn.LucideIcons.info),
-                    onTap: () => context.push(AppRoutes.about),
-                  ),
-                ],
-              ),
+            child: AppListCard(
+              children: [
+                AppListTile(
+                  title: l10n.moreSettings,
+                  leading: const AppIcon(shadcn.LucideIcons.settings),
+                  onTap: () => context.push(AppRoutes.settings),
+                ),
+                AppListTile(
+                  title: l10n.moreAbout,
+                  leading: const AppIcon(shadcn.LucideIcons.info),
+                  onTap: () => context.push(AppRoutes.about),
+                ),
+              ],
             ),
           ),
         ],

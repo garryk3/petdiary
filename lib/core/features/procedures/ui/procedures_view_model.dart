@@ -2,24 +2,27 @@ import 'dart:async';
 
 import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_category.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_repositories.dart';
 import 'package:petdiary/core/features/procedures/logic/procedure_scheduler.dart';
 import 'package:signals/signals.dart';
 
-/// ViewModel списка процедур.
+/// ViewModel списка процедур активного питомца.
 class ProceduresViewModel {
   ProceduresViewModel({
     required this.repository,
     required this.categoryRepository,
     required this.petRepository,
+    required this.activePet,
     required this.scheduler,
   });
 
   final ProcedureRepository repository;
   final ProcedureCategoryRepository categoryRepository;
   final PetRepository petRepository;
+  final ActivePetController activePet;
   final ProcedureScheduler scheduler;
 
   final Signal<List<Procedure>> procedures = signal(const []);
@@ -31,6 +34,8 @@ class ProceduresViewModel {
   StreamSubscription<List<Procedure>>? _proceduresSub;
   StreamSubscription<List<ProcedureCategory>>? _categoriesSub;
   StreamSubscription<List<Pet>>? _petsSub;
+  void Function()? _activePetEffect;
+  List<Procedure> _allProcedures = const [];
   int _initialPending = 3;
   bool _disposed = false;
 
@@ -38,12 +43,19 @@ class ProceduresViewModel {
     _proceduresSub?.cancel();
     _categoriesSub?.cancel();
     _petsSub?.cancel();
+    _activePetEffect?.call();
+    activePet.init();
     _initialPending = 3;
     loading.value = true;
     failed.value = false;
+    _activePetEffect = effect(() {
+      activePet.activePetId.value;
+      _refreshFiltered();
+    });
     _proceduresSub = repository.watchAll().listen((list) {
       if (_disposed) return;
-      procedures.value = list;
+      _allProcedures = list;
+      _refreshFiltered();
       _markLoaded();
     }, onError: _onError);
     _categoriesSub = categoryRepository.watchAll().listen((list) {
@@ -56,6 +68,24 @@ class ProceduresViewModel {
       pets.value = {for (final p in list) p.id: p};
       _markLoaded();
     }, onError: _onError);
+  }
+
+  void _refreshFiltered() {
+    if (_disposed) return;
+    final id = activePet.activePetId.value;
+    if (id == null) {
+      procedures.value = const [];
+      return;
+    }
+    final filtered = [
+      for (final procedure in _allProcedures)
+        if (procedure.petId == id) procedure,
+    ];
+    filtered.sort((a, b) {
+      if (a.active != b.active) return a.active ? -1 : 1;
+      return a.id.compareTo(b.id);
+    });
+    procedures.value = filtered;
   }
 
   void _markLoaded() {
@@ -95,6 +125,8 @@ class ProceduresViewModel {
 
   void dispose() {
     _disposed = true;
+    _activePetEffect?.call();
+    _activePetEffect = null;
     unawaited(_proceduresSub?.cancel());
     unawaited(_categoriesSub?.cancel());
     unawaited(_petsSub?.cancel());

@@ -11,6 +11,10 @@ import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
 import 'package:petdiary/core/features/health/data/health_record_repository_impl.dart';
 import 'package:petdiary/core/features/health/domain/health_record.dart';
 import 'package:petdiary/core/features/pets/data/pet_repository_impl.dart';
+import 'package:petdiary/core/features/procedures/data/procedure_category_repository_impl.dart';
+import 'package:petdiary/core/features/procedures/data/procedure_repository_impl.dart';
+import 'package:petdiary/core/features/procedures/domain/procedure.dart';
+import 'package:petdiary/core/features/procedures/domain/procedure_repositories.dart';
 import 'package:petdiary/core/features/weight/data/weight_repository_impl.dart';
 
 void main() {
@@ -93,6 +97,36 @@ void main() {
       documentDate: const LocalDate(2026, 12, 29),
       notes: '',
     );
+    final categories = ProcedureCategoryRepositoryImpl(
+      categories: db.procedureCategoriesDao,
+      procedures: db.proceduresDao,
+      db: db,
+    );
+    final procedures = ProcedureRepositoryImpl(
+      dao: db.proceduresDao,
+      occurrences: db.procedureOccurrencesDao,
+      db: db,
+    );
+    final categoryId = (await categories.getAll()).first.id;
+    final procedureId = await procedures.create(
+      ProcedureDraft(
+        categoryId: categoryId,
+        petId: petId,
+        title: 'Прогулка',
+        scheduleType: ProcedureScheduleType.daily,
+        times: const [ClockTime(8, 0)],
+        startDate: const LocalDate(2026, 12, 29),
+      ),
+    );
+    await db.procedureOccurrencesDao.insertIfAbsent(
+      ProcedureOccurrencesCompanion.insert(
+        procedureId: procedureId,
+        scheduledAt: DateTime.utc(2026, 12, 29, 8),
+        dueDate: const LocalDate(2026, 12, 29),
+        slotIndex: 0,
+        createdAt: DateTime.utc(2026, 12, 29, 8),
+      ),
+    );
 
     await pets.delete(petId);
     expect(await pets.getAll(), isEmpty);
@@ -101,5 +135,10 @@ void main() {
     expect(await weights.getAll(), isEmpty);
     expect(await db.feedingDao.all(), isEmpty);
     expect(await documents.getAll(), isEmpty);
+    expect(await procedures.getAll(), isEmpty);
+    final occurrences = await db
+        .customSelect('SELECT COUNT(*) AS c FROM procedure_occurrences')
+        .getSingle();
+    expect(occurrences.read<int>('c'), 0);
   });
 }

@@ -58,7 +58,9 @@ final class MedicineRepositoryImpl implements MedicineRepository {
 
   @override
   Future<void> delete(int id) async {
-    final used = await diary.countByMedicine(id);
+    final used =
+        await diary.countByMedicine(id) +
+        await db.proceduresDao.countByMedicine(id);
     if (used > 0) throw MedicineInUseException(used);
     await medicines.deleteById(id);
   }

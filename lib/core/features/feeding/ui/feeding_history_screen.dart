@@ -53,15 +53,10 @@ class _FeedingHistoryScreenState extends State<FeedingHistoryScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  AppSkeleton(width: double.infinity, height: 96),
-                  SizedBox(height: AppSpacing.sm),
-                  AppSkeleton(width: double.infinity, height: 120),
-                ],
-              ),
+            return const AppSkeletonList(
+              itemCount: 2,
+              itemHeight: 96,
+              spacing: AppSpacing.sm,
             );
           }
           if (vm.failed.value) {
@@ -181,42 +176,29 @@ class _FeedingHistoryScreenState extends State<FeedingHistoryScreen> {
                       : () => vm.setPeriod(FeedingHistoryPeriod.all),
                 )
               else
-                AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < entries.length; i++) ...[
-                        if (i > 0)
-                          const AppDivider(
-                            indent: AppSpacing.md,
-                            endIndent: AppSpacing.md,
-                          ),
-                        AppListTile(
-                          title: entries[i].title.isEmpty
-                              ? l10n.entryKindFeeding
-                              : entries[i].title,
-                          subtitle: [
-                            formatter.formatDateTime(entries[i].occurredAt),
-                            if (entries[i].amountGrams != null)
-                              l10n.feedingGramsValue(
-                                '${entries[i].amountGrams}',
-                              ),
-                          ].join(' · '),
-                          leading: AppIcon(
-                            shadcn.LucideIcons.utensils,
-                            color: AppTheme.of(context).colorScheme.primary,
-                          ),
-                          trailing: const AppIcon(
-                            shadcn.LucideIcons.chevronRight,
-                          ),
-                          onTap: () => context.push(
-                            AppRoutes.entryEditPath(entries[i].id),
-                          ),
+                AppListCard(
+                  children: [
+                    for (final entry in entries)
+                      AppListTile(
+                        title: entry.title.isEmpty
+                            ? l10n.entryKindFeeding
+                            : entry.title,
+                        subtitle: [
+                          formatter.formatDateTime(entry.occurredAt),
+                          if (entry.amountGrams != null)
+                            l10n.feedingGramsValue('${entry.amountGrams}'),
+                        ].join(' · '),
+                        leading: AppIcon(
+                          shadcn.LucideIcons.utensils,
+                          color: AppTheme.of(context).colorScheme.primary,
                         ),
-                      ],
-                    ],
-                  ),
+                        trailing: const AppIcon(
+                          shadcn.LucideIcons.chevronRight,
+                        ),
+                        onTap: () =>
+                            context.push(AppRoutes.entryEditPath(entry.id)),
+                      ),
+                  ],
                 ),
               if (vm.hasMore) ...[
                 const SizedBox(height: AppSpacing.sm),

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:petdiary/core/database/converters/local_date_converter.dart';
 import 'package:petdiary/core/database/converters/utc_timestamp_converter.dart';
+import 'package:petdiary/core/database/tables/medicines.dart';
 import 'package:petdiary/core/database/tables/pets.dart';
 import 'package:petdiary/core/database/tables/procedure_categories.dart';
 
@@ -8,10 +9,15 @@ import 'package:petdiary/core/database/tables/procedure_categories.dart';
 @DataClassName('ProcedureRow')
 @TableIndex(name: 'procedures_category', columns: {#categoryId})
 @TableIndex(name: 'procedures_pet', columns: {#petId})
+@TableIndex(name: 'procedures_medicine', columns: {#medicineId})
 class Procedures extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get categoryId => integer().references(ProcedureCategories, #id)();
   IntColumn get petId => integer().nullable().references(Pets, #id)();
+  IntColumn get medicineId => integer().nullable().references(Medicines, #id)();
+
+  /// Подкатегория процедуры здоровья: `vaccination | deworming | parasite | checkup | other`.
+  TextColumn get healthKind => text().nullable()();
   TextColumn get title => text()();
   TextColumn get notes => text().withDefault(const Constant(''))();
 

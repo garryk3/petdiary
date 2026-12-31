@@ -65,7 +65,7 @@ void main() {
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
     expect(version.read<int>('user_version'), appDatabaseSchemaVersion);
-    expect(appDatabaseSchemaVersion, 6);
+    expect(appDatabaseSchemaVersion, 8);
 
     final pet = await db.petsDao.findById(1);
     expect(pet?.name, 'Рекс');

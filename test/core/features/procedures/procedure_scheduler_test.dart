@@ -2,6 +2,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/pets/data/pet_repository_impl.dart';
+import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
 import 'package:petdiary/core/features/procedures/data/procedure_category_repository_impl.dart';
 import 'package:petdiary/core/features/procedures/data/procedure_occurrence_repository_impl.dart';
 import 'package:petdiary/core/features/procedures/data/procedure_repository_impl.dart';
@@ -68,6 +70,8 @@ void main() {
   late ProcedureOccurrenceRepository occurrenceRepo;
   late _RecordingNotifications notifications;
   late ProcedureScheduler scheduler;
+  late PetRepository petRepository;
+  late int petId;
   const clock = LocalDate(2026, 12, 29);
 
   setUp(() {
@@ -86,6 +90,15 @@ void main() {
       dao: db.procedureOccurrencesDao,
       db: db,
     );
+    petRepository = PetRepositoryImpl(
+      pets: db.petsDao,
+      diary: db.diaryDao,
+      health: db.healthDao,
+      weights: db.weightDao,
+      feeding: db.feedingDao,
+      documents: db.documentsDao,
+      db: db,
+    );
     notifications = _RecordingNotifications();
     scheduler = ProcedureScheduler(
       occurrences: occurrenceRepo,
@@ -95,6 +108,16 @@ void main() {
   });
 
   tearDown(() => db.close());
+
+  Future<void> ensurePet() async {
+    petId = await petRepository.create(
+      name: 'Рекс',
+      breed: '',
+      weightGrams: 10000,
+      notes: '',
+      emoji: '🐶',
+    );
+  }
 
   Future<(int, int)> seed() async {
     final categoryId = await categoryRepo.create(
@@ -107,10 +130,12 @@ void main() {
   test(
     'daily 3 раза в день создаёт 3 вхождения и 3 ежедневных уведомления',
     () async {
+      await ensurePet();
       final (categoryId, _) = await seed();
       final id = await procedureRepo.create(
         ProcedureDraft(
           categoryId: categoryId,
+          petId: petId,
           title: 'Прогулка',
           scheduleType: ProcedureScheduleType.daily,
           times: const [ClockTime(8, 0), ClockTime(14, 0), ClockTime(20, 0)],
@@ -137,10 +162,12 @@ void main() {
   test(
     'weekly по дням недели планирует уведомления только для выбранных дней',
     () async {
+      await ensurePet();
       final (categoryId, _) = await seed();
       final id = await procedureRepo.create(
         ProcedureDraft(
           categoryId: categoryId,
+          petId: petId,
           title: 'Кормление',
           scheduleType: ProcedureScheduleType.weekly,
           weekdaysMask: Procedure.maskOf([1, 3, 5]),
@@ -159,10 +186,12 @@ void main() {
   );
 
   test('один тап: выполнено и пропущено меняют статус', () async {
+    await ensurePet();
     final (categoryId, _) = await seed();
     final id = await procedureRepo.create(
       ProcedureDraft(
         categoryId: categoryId,
+        petId: petId,
         title: 'Прогулка',
         scheduleType: ProcedureScheduleType.daily,
         times: const [ClockTime(8, 0), ClockTime(14, 0)],
@@ -201,10 +230,12 @@ void main() {
   });
 
   test('интервал от выполнения: следующая дата через 2 месяца', () async {
+    await ensurePet();
     final (categoryId, _) = await seed();
     final id = await procedureRepo.create(
       ProcedureDraft(
         categoryId: categoryId,
+        petId: petId,
         title: 'Мытьё',
         scheduleType: ProcedureScheduleType.interval,
         intervalValue: 2,
@@ -235,10 +266,12 @@ void main() {
   });
 
   test('интервал по календарю: следующая дата от плановой', () async {
+    await ensurePet();
     final (categoryId, _) = await seed();
     final id = await procedureRepo.create(
       ProcedureDraft(
         categoryId: categoryId,
+        petId: petId,
         title: 'Мытьё',
         scheduleType: ProcedureScheduleType.interval,
         intervalValue: 2,
@@ -268,10 +301,12 @@ void main() {
   });
 
   test('категория с процедурами не удаляется', () async {
+    await ensurePet();
     final (categoryId, _) = await seed();
     final id = await procedureRepo.create(
       ProcedureDraft(
         categoryId: categoryId,
+        petId: petId,
         title: 'Прогулка',
         scheduleType: ProcedureScheduleType.daily,
         times: const [ClockTime(9, 0)],

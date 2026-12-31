@@ -24,7 +24,7 @@ lib/
     │   ├── app_database.dart / .g.dart
     │   ├── app_database_path.dart
     │   ├── converters/{utc_timestamp_converter,local_date_converter}.dart
-    │   ├── tables/{pets,diary_entries,notifications,app_settings,health_records,weight_entries,feeding_plans,documents,attachments,procedure_categories,procedures,procedure_occurrences}.dart
+    │   ├── tables/{pets,diary_entries,notifications,app_settings,health_records,weight_entries,feeding_plans,documents,attachments,procedure_categories,procedures,procedure_occurrences,medicines}.dart
     │   └── daos/{pets,diary,notifications,settings,health,weight,feeding,documents,attachments,procedure_categories,procedures,procedure_occurrences}_dao.dart (+ .g.dart)
     ├── di/{service_locator,register_core_services}.dart
     ├── domain/local_date.dart
@@ -56,15 +56,15 @@ assets/
 test/
 ├── app/{test_app_locator,app_smoke_test,care_flow_test,settings_screen_test}.dart
 ├── core/database|media|notifications|features/...  # зеркало lib/core
-├── generated_migrations/               # schema_v1…v5 и helper миграционных тестов
+├── generated_migrations/               # schema_v1…v8 и helper миграционных тестов
 └── ...
 
 integration_test/                     # e2e (локально на Linux, не в CI)
 tool/                                 # служебные утилиты (пока README)
 vendor/restrict_raw_flutter/          # вендорный форк analyzer-плагина (Dart 3.14)
-drift_schemas/                        # JSON-дампы схемы (drift_schema_v1.json … drift_schema_v5.json)
+drift_schemas/                        # JSON-дампы схемы (drift_schema_v1.json … drift_schema_v8.json)
 docs/                                 # процессные и архитектурные документы
 .agents/                              # rules, skills, agents (opencode симлинки в .opencode/agents)
 ```
 
-Пакет темы/UI — внешний `glfuikit: ^0.3.0` (pub.dev). App-специфичные цвета — только `lib/app/theme/` (палитра выбирается из `glfuikit`, литералов hex в feature UI нет).
+Пакет темы/UI — внешний `glfuikit: ^0.4.1` (pub.dev). App-специфичные цвета — только `lib/app/theme/` (палитра выбирается из `glfuikit`, литералов hex в feature UI нет).

@@ -3,6 +3,7 @@ import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
 import 'package:petdiary/core/features/weight/domain/weight_entry.dart';
 import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
+import 'package:petdiary/core/features/weight/logic/weight_sync.dart';
 import 'package:signals/signals.dart';
 
 /// ViewModel формы взвешивания.
@@ -54,13 +55,14 @@ class WeightFormViewModel {
   }) async {
     if (_disposed || saving.value) return false;
     petInvalid.value = petId == null;
-    final grams = _parseKg(weightRaw);
+    final grams = parseWeightKgToGrams(weightRaw);
     weightInvalid.value = grams == null;
     if (petInvalid.value || weightInvalid.value) return false;
     saving.value = true;
     saveFailed.value = false;
     try {
       final current = existing.value;
+      final previousPetId = current?.petId;
       if (current == null) {
         await repository.create(
           petId: petId!,
@@ -79,6 +81,9 @@ class WeightFormViewModel {
         );
       }
       await _syncPetWeight(petId);
+      if (previousPetId != null && previousPetId != petId) {
+        await _syncPetWeight(previousPetId);
+      }
       return true;
     } catch (_) {
       saveFailed.value = true;
@@ -88,32 +93,18 @@ class WeightFormViewModel {
     }
   }
 
-  Future<void> _syncPetWeight(int petId) async {
-    final pet = await petRepository.findById(petId);
-    if (pet == null) return;
-    final all = await repository.getAll();
-    final list = all.where((e) => e.petId == petId).toList();
-    if (list.isEmpty) return;
-    list.sort((a, b) {
-      final byDate = a.measuredOn.compareTo(b.measuredOn);
-      return byDate != 0 ? byDate : a.id.compareTo(b.id);
-    });
-    final latest = list.last;
-    await petRepository.update(pet.copyWith(weightGrams: latest.weightGrams));
-  }
+  Future<void> _syncPetWeight(int petId) => syncLatestPetWeight(
+    petRepository: petRepository,
+    weightRepository: repository,
+    petId: petId,
+  );
 
   Future<void> delete() async {
     final id = entryId;
     if (id == null) return;
+    final entry = existing.value ?? await repository.findById(id);
     await repository.delete(id);
-  }
-
-  static int? _parseKg(String raw) {
-    final text = raw.trim().replaceAll(',', '.');
-    if (text.isEmpty) return null;
-    final value = double.tryParse(text);
-    if (value == null || value <= 0 || value > 500) return null;
-    return (value * 1000).round();
+    if (entry != null) await _syncPetWeight(entry.petId);
   }
 
   void dispose() {

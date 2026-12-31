@@ -156,8 +156,8 @@ class ProceduresTodayViewModel {
 
   bool _belongsToActivePet(Procedure procedure) {
     final id = activePetId;
-    if (id == null) return procedure.petId == null;
-    return procedure.petId == null || procedure.petId == id;
+    if (id == null) return false;
+    return procedure.petId == id;
   }
 
   List<TodayProcedureItem> _items([bool Function(Procedure)? filter]) =>
@@ -258,7 +258,7 @@ class ProceduresTodayViewModel {
 
   /// Предлагаемое количество грамм для кормления из плана/нормы.
   int? suggestedPortionGrams(TodayProcedureItem item) {
-    final petId = item.procedure.petId ?? activePetId;
+    final petId = item.procedure.petId;
     if (petId == null) return null;
     FeedingPlan? plan;
     for (final candidate in feedingPlans.value) {
@@ -319,13 +319,19 @@ class ProceduresTodayViewModel {
       durationMinutes: durationMinutes,
       amountGrams: amountGrams,
     );
+    final isHealth = item.category.isHealth;
     final kind = switch (item.category.kind) {
       ProcedureCategoryKind.walk => DiaryEntryKind.walk,
       ProcedureCategoryKind.feeding => DiaryEntryKind.feeding,
-      ProcedureCategoryKind.other => null,
+      ProcedureCategoryKind.other =>
+        isHealth
+            ? (item.procedure.medicineId != null
+                  ? DiaryEntryKind.medication
+                  : DiaryEntryKind.vet)
+            : null,
     };
     if (kind == null) return;
-    final petId = item.procedure.petId ?? activePetId;
+    final petId = item.procedure.petId;
     if (petId == null) return;
     try {
       await diaryRepository.create(
@@ -337,6 +343,8 @@ class ProceduresTodayViewModel {
         notes: note?.trim() ?? '',
         durationMinutes: durationMinutes,
         amountGrams: amountGrams,
+        medicineId: isHealth ? item.procedure.medicineId : null,
+        procedureId: isHealth ? item.procedure.id : null,
         occurredAt: _clock(),
       );
     } catch (error, stackTrace) {

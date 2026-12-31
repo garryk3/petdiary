@@ -34,4 +34,22 @@ void main() {
     expect(await repository.getSkipSplashVideo(), isFalse);
     await sub.cancel();
   });
+
+  test('беззвучные напоминания по умолчанию выключены и сохраняются', () async {
+    expect(await repository.getSilentReminders(), isFalse);
+    expect(await repository.watchSilentReminders().first, isFalse);
+
+    final emissions = <bool>[];
+    final sub = repository.watchSilentReminders().listen(emissions.add);
+    await Future<void>.delayed(Duration.zero);
+
+    await repository.setSilentReminders(true);
+    expect(await repository.getSilentReminders(), isTrue);
+    await Future<void>.delayed(Duration.zero);
+    expect(emissions.last, isTrue);
+
+    await repository.setSilentReminders(false);
+    expect(await repository.getSilentReminders(), isFalse);
+    await sub.cancel();
+  });
 }

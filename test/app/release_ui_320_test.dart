@@ -4,13 +4,15 @@ import 'package:glfuikit/glfuikit.dart';
 import 'package:petdiary/app/app.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/di/service_locator.dart';
+import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/health/domain/health_record.dart';
+import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
-import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
-import 'package:petdiary/core/presentation/app_period_field.dart';
+import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
 
 import 'test_app_locator.dart';
 
@@ -65,6 +67,8 @@ void main() {
       await tester.pumpWidget(PetDiaryApp(locator: locator));
       await _settle(tester);
       await tester.tap(find.bySemanticsLabel('Дневник').first);
+      await _settle(tester);
+      await tester.tap(find.textContaining('Фильтры').first);
       await _settle(tester);
       expect(find.byType(AppPeriodField), findsOneWidget);
       await tester.tap(find.byType(AppPeriodField));
@@ -157,7 +161,7 @@ void main() {
     await _dispose(tester, locator);
   });
 
-  testWidgets('история лекарств на 320dp/1.3: даты периода вертикально', (
+  testWidgets('история процедур здоровья открывает Дневник с фильтром', (
     tester,
   ) async {
     _useNarrowLargeText(tester);
@@ -169,46 +173,45 @@ void main() {
       notes: '',
       emoji: '🐶',
     );
-    final medicineId = await locator.get<MedicineRepository>().create(
-      name: 'Антигистамин',
-      description: '',
+    await locator.get<DiaryEntryRepository>().create(
+      petId: petId,
+      kind: DiaryEntryKind.vet,
+      title: 'Вакцинация',
+      notes: '',
+      procedureId: 1,
+      occurredAt: DateTime.now(),
     );
     await locator.get<DiaryEntryRepository>().create(
       petId: petId,
-      kind: DiaryEntryKind.medication,
-      title: 'Приём',
+      kind: DiaryEntryKind.walk,
+      title: 'Прогулка',
       notes: '',
-      medicineId: medicineId,
       occurredAt: DateTime.now(),
     );
 
     await tester.pumpWidget(PetDiaryApp(locator: locator));
     await _settle(tester);
-    await tester.tap(find.bySemanticsLabel('Здоровье').first);
+    await tester.tap(find.bySemanticsLabel('Здоровье').last);
     await _settle(tester);
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Вся история'),
+      find.text('История здоровья'),
       250,
       scrollable: scrollable,
     );
     await _settle(tester);
-    await tester.tap(find.text('Вся история'));
+    await tester.tap(find.text('История здоровья'));
     await _settle(tester);
-    await tester.ensureVisible(find.text('Период'));
-    await tester.pump();
-    await tester.tap(find.text('Период'));
+    expect(find.text('История процедур здоровья'), findsWidgets);
+    expect(find.text('Вакцинация'), findsOneWidget);
+    expect(find.text('Прогулка'), findsNothing);
+    await tester.tap(find.textContaining('Фильтры').first);
     await _settle(tester);
-
-    final pickers = find.byType(AppDatePickerField);
-    expect(pickers, findsNWidgets(2));
-    expect(
-      tester.getRect(pickers.at(0)).bottom,
-      lessThanOrEqualTo(tester.getRect(pickers.at(1)).top),
-    );
+    expect(find.byType(AppPeriodField), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _dispose(tester, locator);
   });
+
   testWidgets(
     'диалог периода на 411dp/1.3: пресеты не обрезаются, заголовок крупный',
     (tester) async {
@@ -240,6 +243,8 @@ void main() {
       await _settle(tester);
       await tester.tap(find.bySemanticsLabel('Дневник').first);
       await _settle(tester);
+      await tester.tap(find.textContaining('Фильтры').first);
+      await _settle(tester);
       await tester.tap(find.byType(AppPeriodField));
       await _settle(tester);
 
@@ -258,4 +263,55 @@ void main() {
       await _dispose(tester, locator);
     },
   );
+
+  testWidgets('Здоровье на 320dp/1.3: кнопка истории и записи не обрезаются', (
+    tester,
+  ) async {
+    _useNarrowLargeText(tester, height: 923);
+    final locator = await buildTestLocator();
+    final petId = await locator.get<PetRepository>().create(
+      name: 'Рекс',
+      breed: '',
+      weightGrams: 12000,
+      notes: '',
+      emoji: '🐶',
+    );
+    await locator.get<HealthRecordRepository>().create(
+      petId: petId,
+      kind: HealthRecordKind.vaccination,
+      title: 'Прививка от бешенства',
+      performedOn: const LocalDate(2026, 12, 1),
+      nextDate: const LocalDate(2027, 1, 15),
+    );
+    await locator.get<WeightRepository>().create(
+      petId: petId,
+      measuredOn: const LocalDate(2026, 12, 20),
+      weightGrams: 12500,
+      note: '',
+    );
+    await tester.pumpWidget(PetDiaryApp(locator: locator));
+    await _settle(tester);
+    await tester.tap(find.bySemanticsLabel('Здоровье').last);
+    await _settle(tester);
+    expect(find.text('История здоровья'), findsOneWidget);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Прививки и обработки'),
+      200,
+      scrollable: scrollable,
+    );
+    await _settle(tester);
+    expect(find.text('Прививка'), findsOneWidget);
+    expect(find.text('Прививка от бешенства'), findsOneWidget);
+    expect(find.textContaining('→'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('История веса'),
+      200,
+      scrollable: scrollable,
+    );
+    await _settle(tester);
+    expect(find.text('Добавить взвешивание'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await _dispose(tester, locator);
+  });
 }

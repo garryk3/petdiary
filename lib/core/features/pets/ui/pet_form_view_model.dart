@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/documents/domain/document_repository.dart';
-import 'package:petdiary/core/features/health/domain/health_record.dart';
 import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
 import 'package:petdiary/core/features/notifications/domain/notification.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
-import 'package:petdiary/core/features/weight/domain/weight_entry.dart';
-import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
+import 'package:petdiary/core/features/procedures/domain/procedure_repositories.dart';
+import 'package:petdiary/core/features/procedures/logic/procedure_scheduler.dart';
 import 'package:petdiary/core/media/attachment_service.dart';
 import 'package:signals/signals.dart';
 
@@ -19,7 +18,8 @@ class PetFormViewModel {
     required this.repository,
     required this.notifications,
     required this.attachments,
-    this.weightRepository,
+    this.procedureRepository,
+    this.procedureScheduler,
     this.healthRepository,
     this.documentRepository,
     this.petId,
@@ -28,7 +28,8 @@ class PetFormViewModel {
   final PetRepository repository;
   final NotificationRepository notifications;
   final AttachmentGateway attachments;
-  final WeightRepository? weightRepository;
+  final ProcedureRepository? procedureRepository;
+  final ProcedureScheduler? procedureScheduler;
   final HealthRecordRepository? healthRepository;
   final DocumentRepository? documentRepository;
   final int? petId;
@@ -45,12 +46,6 @@ class PetFormViewModel {
   final Signal<bool> neckInvalid = signal(false);
   final Signal<bool> backLengthInvalid = signal(false);
   final Signal<bool> saveFailed = signal(false);
-  final Signal<List<WeightEntry>> weights = signal(const []);
-  final Signal<List<HealthRecord>> healthRecords = signal(const []);
-  final Signal<bool> weightEntryInvalid = signal(false);
-
-  StreamSubscription<List<WeightEntry>>? _weightsSub;
-  StreamSubscription<List<HealthRecord>>? _healthSub;
   bool _disposed = false;
   bool get isEditing => petId != null;
 
@@ -60,50 +55,11 @@ class PetFormViewModel {
     try {
       final pet = await repository.findById(petId!);
       if (!_disposed) existing.value = pet;
-      final weightsRepo = weightRepository;
-      if (weightsRepo != null && !_disposed) {
-        _weightsSub?.cancel();
-        _weightsSub = weightsRepo.watchAll().listen((list) {
-          if (!_disposed) weights.value = list;
-        }, onError: (Object _) {});
-      }
-      final healthRepo = healthRepository;
-      if (healthRepo != null && !_disposed) {
-        _healthSub?.cancel();
-        _healthSub = healthRepo.watchAll().listen((list) {
-          if (!_disposed) healthRecords.value = list;
-        }, onError: (Object _) {});
-      }
     } catch (_) {
       if (!_disposed) saveFailed.value = true;
     } finally {
       if (!_disposed) loading.value = false;
     }
-  }
-
-  List<WeightEntry> get weightsForPet {
-    final id = petId;
-    if (id == null) return const [];
-    final list = [
-      for (final entry in weights.value)
-        if (entry.petId == id) entry,
-    ];
-    list.sort((a, b) {
-      final byDate = a.measuredOn.compareTo(b.measuredOn);
-      return byDate != 0 ? byDate : a.id.compareTo(b.id);
-    });
-    return list;
-  }
-
-  List<HealthRecord> get healthRecordsForPet {
-    final id = petId;
-    if (id == null) return const [];
-    final list = [
-      for (final record in healthRecords.value)
-        if (record.petId == id) record,
-    ];
-    list.sort((a, b) => b.performedOn.compareTo(a.performedOn));
-    return list;
   }
 
   Future<bool> save({
@@ -253,50 +209,6 @@ class PetFormViewModel {
     }
   }
 
-  Future<bool> addWeight({
-    required LocalDate measuredOn,
-    required String weightRaw,
-    required String note,
-  }) async {
-    final id = petId;
-    final repo = weightRepository;
-    if (_disposed || id == null || repo == null) return false;
-    final grams = _parseWeight(weightRaw);
-    weightEntryInvalid.value = grams == null;
-    if (grams == null) return false;
-    try {
-      await repo.create(
-        petId: id,
-        measuredOn: measuredOn,
-        weightGrams: grams,
-        note: note.trim(),
-      );
-      await syncLatestWeight();
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> syncLatestWeight() async {
-    final id = petId;
-    final repo = weightRepository;
-    final pet = await repository.findById(id ?? -1);
-    if (pet == null || repo == null) return;
-    final all = await repo.getAll();
-    final list = all.where((e) => e.petId == pet.id).toList();
-    if (list.isEmpty) return;
-    list.sort((a, b) {
-      final byDate = a.measuredOn.compareTo(b.measuredOn);
-      return byDate != 0 ? byDate : a.id.compareTo(b.id);
-    });
-    final latest = list.last;
-    if (pet.weightGrams == latest.weightGrams) return;
-    await repository.update(pet.copyWith(weightGrams: latest.weightGrams));
-    final updated = await repository.findById(pet.id);
-    if (!_disposed && updated != null) existing.value = updated;
-  }
-
   Future<void> delete() async {
     final id = petId;
     if (id == null) return;
@@ -323,6 +235,19 @@ class PetFormViewModel {
         }
       } catch (_) {
         // Сбор вложений каскада — best effort.
+      }
+    }
+    final proceduresRepo = procedureRepository;
+    final scheduler = procedureScheduler;
+    if (proceduresRepo != null && scheduler != null) {
+      try {
+        for (final procedure in await proceduresRepo.getAll()) {
+          if (procedure.petId == id) {
+            await scheduler.cancelProcedure(procedure);
+          }
+        }
+      } catch (_) {
+        // Отмена уведомлений — best effort; процедуры удалит репозиторий.
       }
     }
     await repository.delete(id);
@@ -353,9 +278,5 @@ class PetFormViewModel {
 
   void dispose() {
     _disposed = true;
-    unawaited(_weightsSub?.cancel());
-    unawaited(_healthSub?.cancel());
-    _weightsSub = null;
-    _healthSub = null;
   }
 }

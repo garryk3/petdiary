@@ -19,7 +19,8 @@
 
 - `initialize()` идемпотентна (конкурентные вызовы ждут одну инициализацию); на не-Android — no-op и `_initialized = true`.
 - Android: `tz_data.initializeTimeZones()` + `FlutterTimezone.getLocalTimezone()` → `tz.setLocalLocation` (ошибка только логируется; fallback UTC). `FlutterLocalNotificationsPlugin.initialize` с `AndroidInitializationSettings('ic_stat_launcher')` и `onDidReceiveNotificationResponse: handleNotificationResponse`.
-- Канал `pet_reminders` («Напоминания о питомце»), importance high, sound `RawResourceAndroidNotificationSound('notification')`, vibration.
+- Каналы: `pet_reminders` («Напоминания о питомце») со звуком `RawResourceAndroidNotificationSound('notification')` и `pet_reminders_silent` («Напоминания без звука», `playSound: false`, без `sound`) для режима «Беззвучные напоминания»; importance high, vibration.
+- Настройка `silentReminders` в `app_settings` (`DisplaySettingsRepository`, `SettingsViewModel`, тумблер в секции «Уведомления»): сервис выбирает silent-канал и `playSound: false` для всех напоминаний и мгновенных action-уведомлений; при переключении настройки `PetDiaryApp` перепланирует процедуры и ветзаписи.
 - Launch details читаются **не более одного раза за процесс** (`_launchDetailsRead`; сброс `resetLaunchDetailsForTests()`); на не-Android `getNotificationAppLaunchDetails` не вызывается. Payload до прихода обработчика запоминается.
 - `onNotificationTapped` — setter; если обработчик уже установлен, pending payload доставляется сразу. В `PetDiaryApp` обработчик: `reminder:*` → `/reminders`, `action:*` → `/more/settings`.
 - Диагностика — `logNotificationIssue` (`developer.log` + `debugPrint`).
@@ -64,5 +65,5 @@
 
 - Manifest permissions: `POST_NOTIFICATIONS`, `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `WAKE_LOCK`.
 - Receivers: `ScheduledNotificationReceiver`, `ScheduledNotificationBootReceiver` (BOOT_COMPLETED/MY_PACKAGE_REPLACED/QUICKBOOT_POWERON).
-- `res/drawable/ic_stat_launcher.xml`, `res/raw/notification.mp3`, `res/raw/keep.xml`; `manifestPlaceholders["default_notification_icon"]`.
+- `res/drawable/ic_stat_launcher.xml`, `res/raw/notification.mp3` (файл `glass_canopy.mp3`, ресурс по-прежнему называется `notification`), `res/raw/keep.xml`; `manifestPlaceholders["default_notification_icon"]`.
 - `coreLibraryDesugaringEnabled = true`, `desugar_jdk_libs:2.1.4` (требование плагина).

@@ -164,12 +164,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryEditTitle => 'Редактировать запись';
 
   @override
-  String get diaryFilterAll => 'Все питомцы';
-
-  @override
-  String get diaryFilterPet => 'Питомец';
-
-  @override
   String get diarySearchLabel => 'Поиск';
 
   @override
@@ -590,10 +584,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analyticsPeriodMonth => '30 дней';
 
   @override
-  String get analyticsPeriodAll => 'Всё время';
-
-  @override
-  String get analyticsTotalEntries => 'Всего записей';
+  String get analyticsPeriodAll => 'Всё';
 
   @override
   String get analyticsWalks => 'Прогулок';
@@ -605,22 +596,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analyticsMedications => 'Лекарств';
 
   @override
-  String get analyticsByKind => 'По типам';
-
-  @override
-  String get analyticsByPet => 'По питомцам';
-
-  @override
   String get analyticsEmptyTitle => 'Нет данных';
 
   @override
   String get analyticsEmptyMessage =>
       'Добавьте записи в дневник, чтобы увидеть статистику.';
-
-  @override
-  String analyticsCount(int count) {
-    return '$count';
-  }
 
   @override
   String get notificationsTitle => 'Уведомления';
@@ -727,24 +707,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get healthUpcomingEmpty => 'На ближайшее время процедур здоровья нет';
-
-  @override
-  String get healthMedicinesSection => 'Лекарства';
-
-  @override
-  String get healthAddMedicine => 'Добавить лекарство';
-
-  @override
-  String get healthMedicationsEmpty => 'Записей о приёме лекарств пока нет';
-
-  @override
-  String get healthMedicationHistoryOpen => 'Вся история';
-
-  @override
-  String get healthPassportSection => 'Прививки и ветпаспорт';
-
-  @override
-  String get healthPassportEmpty => 'Записей ветпаспорта пока нет';
 
   @override
   String get healthPassportAdd => 'Добавить запись';
@@ -1947,15 +1909,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get petWeightAddFailed => 'Не удалось добавить взвешивание';
 
   @override
-  String get petProceduresSection => 'Выполненные процедуры';
-
-  @override
-  String get petAddHealthRecord => 'Добавить процедуру';
-
-  @override
-  String get petNoHealthRecords => 'Процедур пока нет';
-
-  @override
   String get petManagePetsTitle => 'Питомцы';
 
   @override
@@ -2292,4 +2245,102 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get procedureCategoryKindSystemHint =>
       'Системный тип категории изменить нельзя';
+
+  @override
+  String get diaryFiltersShow => 'Фильтры';
+
+  @override
+  String get diaryFiltersHide => 'Скрыть фильтры';
+
+  @override
+  String diaryFiltersCount(Object count) {
+    return 'Фильтры ($count)';
+  }
+
+  @override
+  String get diaryLoadMore => 'Показать ещё';
+
+  @override
+  String get settingsSilentRemindersLabel => 'Беззвучные напоминания';
+
+  @override
+  String get settingsSilentRemindersHint => 'Только уведомления, без звука.';
+
+  @override
+  String get healthProceduresHistory => 'История процедур здоровья';
+
+  @override
+  String get procedureMedicineLabel => 'Лекарство';
+
+  @override
+  String get procedureMedicineNone => 'Без лекарства';
+
+  @override
+  String get procedureMedicineAdd => 'Добавить новое';
+
+  @override
+  String get procedureMedicineInvalid => 'Выберите лекарство из справочника';
+
+  @override
+  String get procedureCompletedOnCreateLabel => 'Уже выполнена';
+
+  @override
+  String get diaryFilterHealthProcedures => 'Процедуры здоровья';
+
+  @override
+  String get analyticsDynamicsSection => 'Динамика';
+
+  @override
+  String get analyticsWalkChartTitle => 'Время прогулок';
+
+  @override
+  String get analyticsWalkChartNeedTwo =>
+      'Нужно минимум 2 дня с прогулками, чтобы построить график';
+
+  @override
+  String get analyticsFoodChartTitle => 'Кормление';
+
+  @override
+  String get analyticsFoodChartNeedTwo =>
+      'Нужно минимум 2 дня с кормлением, чтобы построить график';
+
+  @override
+  String get procedureScheduleOnce => 'Один раз';
+
+  @override
+  String get procedureOnceDateLabel => 'Дата';
+
+  @override
+  String analyticsTrendSummary(
+    String title,
+    String granularity,
+    int count,
+    String last,
+  ) {
+    return 'График «$title» ($granularity): точек — $count, последнее $last';
+  }
+
+  @override
+  String scheduleOnceSummary(String times) {
+    return 'Один раз · $times';
+  }
+
+  @override
+  String get healthRecordsSection => 'Прививки и обработки';
+
+  @override
+  String get procedureHealthKindLabel => 'Подкатегория';
+
+  @override
+  String get procedureHealthKindNone => 'Не указано';
+
+  @override
+  String get healthHistoryAction => 'История здоровья';
+
+  @override
+  String get healthRecordsEmpty => 'Записей о прививках и обработках пока нет';
+
+  @override
+  String get procedureCategoryLockedHint =>
+      'Категория зафиксирована разделом «Здоровье»';
 }

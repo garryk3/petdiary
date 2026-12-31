@@ -68,13 +68,7 @@ class DiaryEntryFormViewModel {
     }
   }
 
-  Future<DiaryEntry?> _findEntry() async {
-    final all = await repository.watchAll().first;
-    for (final entry in all) {
-      if (entry.id == entryId) return entry;
-    }
-    return null;
-  }
+  Future<DiaryEntry?> _findEntry() => repository.findById(entryId!);
 
   Future<bool> save({
     required int? petId,

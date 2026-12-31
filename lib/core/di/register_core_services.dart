@@ -81,8 +81,12 @@ Future<ServiceLocator> registerCoreServices(
     AttachmentService(dao: db.attachmentsDao),
   );
 
+  final settingsRepository = SettingsRepositoryImpl(db.settingsDao);
   locator.register<SystemNotificationService>(
-    notificationService ?? SystemNotificationService(),
+    notificationService ??
+        SystemNotificationService(
+          silentReminders: settingsRepository.getSilentReminders,
+        ),
   );
   locator.register<HealthReminderScheduler>(
     HealthReminderScheduler(locator.get<SystemNotificationService>()),
@@ -158,7 +162,6 @@ Future<ServiceLocator> registerCoreServices(
     ProcedureOccurrenceRepositoryImpl(dao: db.procedureOccurrencesDao, db: db),
   );
 
-  final settingsRepository = SettingsRepositoryImpl(db.settingsDao);
   locator.register<DisplaySettingsRepository>(settingsRepository);
 
   locator.registerFactory<HomeViewModel>(
@@ -195,6 +198,7 @@ Future<ServiceLocator> registerCoreServices(
       repository: locator.get<ProcedureRepository>(),
       categoryRepository: locator.get<ProcedureCategoryRepository>(),
       petRepository: locator.get<PetRepository>(),
+      activePet: locator.get<ActivePetController>(),
       scheduler: locator.get<ProcedureScheduler>(),
     ),
   );
@@ -203,6 +207,7 @@ Future<ServiceLocator> registerCoreServices(
       repository: locator.get<DiaryEntryRepository>(),
       petRepository: locator.get<PetRepository>(),
       medicineRepository: locator.get<MedicineRepository>(),
+      activePet: locator.get<ActivePetController>(),
     ),
   );
   locator.registerFactory<PetsViewModel>(
@@ -237,6 +242,7 @@ Future<ServiceLocator> registerCoreServices(
       repository: locator.get<DocumentRepository>(),
       petRepository: locator.get<PetRepository>(),
       attachments: locator.get<AttachmentGateway>(),
+      activePet: locator.get<ActivePetController>(),
     ),
   );
   locator.registerFactory<MedicinesViewModel>(
@@ -247,9 +253,10 @@ Future<ServiceLocator> registerCoreServices(
       occurrenceRepository: locator.get<ProcedureOccurrenceRepository>(),
       procedureRepository: locator.get<ProcedureRepository>(),
       categoryRepository: locator.get<ProcedureCategoryRepository>(),
-      healthRepository: locator.get<HealthRecordRepository>(),
       diaryRepository: locator.get<DiaryEntryRepository>(),
-      medicineRepository: locator.get<MedicineRepository>(),
+      healthRepository: locator.get<HealthRecordRepository>(),
+      weightRepository: locator.get<WeightRepository>(),
+      petRepository: locator.get<PetRepository>(),
       activePet: locator.get<ActivePetController>(),
     ),
   );

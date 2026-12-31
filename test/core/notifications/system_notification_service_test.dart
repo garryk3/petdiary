@@ -249,4 +249,61 @@ void main() {
       expect(received, ['reminder:7', 'reminder:7']);
     },
   );
+
+  test(
+    'беззвучный режим: silent channel, playSound false, без sound',
+    () async {
+      final silentService = SystemNotificationService(
+        plugin: plugin,
+        localTimezoneName: () async => 'UTC',
+        now: () => now,
+        silentReminders: () async => true,
+      );
+      await silentService.scheduleDaily(
+        id: 21,
+        title: 'Кормление',
+        body: 'Пора кормить',
+        hour: 9,
+        minute: 0,
+        payload: 'procedure:1',
+      );
+      final captured =
+          verify(
+                () => plugin.zonedSchedule(
+                  id: 21,
+                  title: 'Кормление',
+                  body: 'Пора кормить',
+                  scheduledDate: any(named: 'scheduledDate'),
+                  notificationDetails: captureAny(named: 'notificationDetails'),
+                  androidScheduleMode: any(named: 'androidScheduleMode'),
+                  matchDateTimeComponents: any(
+                    named: 'matchDateTimeComponents',
+                  ),
+                  payload: 'procedure:1',
+                ),
+              ).captured.single
+              as NotificationDetails;
+      expect(captured.android?.channelId, 'pet_reminders_silent');
+      expect(captured.android?.playSound, isFalse);
+      expect(captured.android?.sound, isNull);
+    },
+  );
+
+  test('обычный режим использует звук notification', () async {
+    await service.showActionNotification(title: 'Готово', body: 'Сохранено');
+    final captured =
+        verify(
+              () => plugin.show(
+                id: any(named: 'id'),
+                title: 'Готово',
+                body: 'Сохранено',
+                notificationDetails: captureAny(named: 'notificationDetails'),
+                payload: '',
+              ),
+            ).captured.single
+            as NotificationDetails;
+    expect(captured.android?.channelId, 'pet_reminders');
+    expect(captured.android?.playSound, isTrue);
+    expect(captured.android?.sound?.sound, 'notification');
+  });
 }

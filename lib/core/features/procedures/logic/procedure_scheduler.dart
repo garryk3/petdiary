@@ -46,6 +46,9 @@ class ProcedureScheduler {
     required String notificationBody,
     bool regenerate = false,
   }) async {
+    // Процедура без питомца (legacy/осиротевшая) не должна планировать
+    // уведомления: экраны показывают только процедуры активного питомца.
+    if (procedure.petId == null) return;
     final oldOccurrences = await occurrences.forProcedure(procedure.id);
 
     if (!procedure.active) {
@@ -243,6 +246,7 @@ class ProcedureScheduler {
     final endDate = procedure.endDate;
     final repeatsAllowed =
         procedure.scheduleType != ProcedureScheduleType.interval &&
+        procedure.scheduleType != ProcedureScheduleType.once &&
         procedure.startDate.compareTo(today) <= 0 &&
         (endDate == null || endDate.compareTo(today) >= 0);
 

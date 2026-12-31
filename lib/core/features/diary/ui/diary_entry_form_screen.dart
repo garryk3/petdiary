@@ -207,9 +207,9 @@ class _DiaryEntryFormScreenState extends State<DiaryEntryFormScreen> {
                   ),
                   if (_kind == DiaryEntryKind.medication) ...[
                     if (vm.medicines.value.isEmpty) ...[
-                      AppText(
-                        l10n.diaryMedicineEmptyHint,
-                        style: AppTheme.of(context).textTheme.bodySmall,
+                      AppInlineMessage(
+                        message: l10n.diaryMedicineEmptyHint,
+                        tone: AppStatusTone.neutral,
                       ),
                       AppButton(
                         label: l10n.diaryMedicineAdd,

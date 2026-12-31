@@ -1,6 +1,8 @@
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:petdiary/core/database/app_database.dart';
+import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/data/diary_entry_repository_impl.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/health/data/medicine_repository_impl.dart';
@@ -83,6 +85,29 @@ void main() {
     await diary.delete(entryId);
     await medicines.delete(id);
     expect(await medicines.getAll(), isEmpty);
+
+    // Лекарство, указанное в процедуре, тоже нельзя удалить.
+    final usedId = await medicines.create(name: 'Вакцина', description: '');
+    final healthCategory = (await categories.getAll()).firstWhere(
+      (category) => category.isHealth,
+    );
+    await db.proceduresDao.insertOne(
+      ProceduresCompanion.insert(
+        categoryId: healthCategory.id,
+        petId: Value(petId),
+        medicineId: Value(usedId),
+        title: 'Вакцинация',
+        scheduleType: 'daily',
+        timesJson: const Value('["09:00"]'),
+        startDate: LocalDate.fromDateTime(DateTime(2026, 12, 30)),
+        createdAt: DateTime.utc(2026, 12, 30),
+        updatedAt: DateTime.utc(2026, 12, 30),
+      ),
+    );
+    await expectLater(
+      medicines.delete(usedId),
+      throwsA(isA<MedicineInUseException>()),
+    );
   });
 
   test(

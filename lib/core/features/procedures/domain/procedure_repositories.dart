@@ -42,6 +42,8 @@ final class ProcedureDraft {
   const ProcedureDraft({
     required this.categoryId,
     this.petId,
+    this.medicineId,
+    this.healthKind,
     required this.title,
     this.notes = '',
     required this.scheduleType,
@@ -59,6 +61,8 @@ final class ProcedureDraft {
 
   final int categoryId;
   final int? petId;
+  final int? medicineId;
+  final HealthProcedureKind? healthKind;
   final String title;
   final String notes;
   final ProcedureScheduleType scheduleType;
