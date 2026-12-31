@@ -27,7 +27,7 @@ Future<void> _dispose(WidgetTester tester, ServiceLocator locator) async {
 }
 
 void main() {
-  testWidgets('страница Здоровье открывает историю лекарств с фильтром дат', (
+  testWidgets('история процедур здоровья открывается из Здоровья в Дневнике', (
     tester,
   ) async {
     final locator = await buildTestLocator();
@@ -48,38 +48,45 @@ void main() {
       title: 'Приём',
       notes: 'утро',
       medicineId: medicineId,
+      procedureId: 1,
+      occurredAt: DateTime.now(),
+    );
+    await locator.get<DiaryEntryRepository>().create(
+      petId: petId,
+      kind: DiaryEntryKind.walk,
+      title: 'Прогулка',
+      notes: '',
       occurredAt: DateTime.now(),
     );
 
     await tester.pumpWidget(PetDiaryApp(locator: locator));
     await _settle(tester);
-    await tester.tap(find.bySemanticsLabel('Ещё').first);
-    await _settle(tester);
-    await tester.tap(find.text('Здоровье'));
+    await tester.tap(find.bySemanticsLabel('Здоровье').last);
     await _settle(tester);
 
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Вся история'),
+      find.text('История процедур здоровья'),
       250,
       scrollable: scrollable,
     );
     await _settle(tester);
-    await tester.tap(find.text('Вся история'));
+    await tester.tap(find.text('История процедур здоровья'));
     await _settle(tester);
 
-    expect(find.text('История лекарств'), findsOneWidget);
-    expect(find.text('Антигистамин'), findsOneWidget);
-    expect(find.textContaining('утро'), findsOneWidget);
+    expect(find.text('Дневник'), findsWidgets);
+    expect(find.text('Приём'), findsOneWidget);
+    expect(find.text('Прогулка'), findsNothing);
 
-    await tester.tap(find.text('Период'));
+    await tester.tap(find.textContaining('Фильтры').first);
     await _settle(tester);
-    expect(find.byType(AppDatePickerField), findsNWidgets(2));
-    expect(find.text('Всё время'), findsWidgets);
-
+    expect(find.byType(AppPeriodField), findsOneWidget);
+    await tester.tap(find.byType(AppPeriodField));
+    await _settle(tester);
+    expect(find.text('Всё время'), findsOneWidget);
     await tester.tap(find.text('Всё время').first);
     await _settle(tester);
-    expect(find.text('Антигистамин'), findsOneWidget);
+    expect(find.text('Приём'), findsOneWidget);
 
     await _dispose(tester, locator);
   });

@@ -137,7 +137,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final title = _title(l10n, notification);
     final icon = switch (notification.type) {
       AppNotificationType.petAdded => shadcn.LucideIcons.pawPrint,
-      AppNotificationType.entryAdded => shadcn.LucideIcons.bookHeart,
+      AppNotificationType.entryAdded => shadcn.LucideIcons.notebookPen,
       AppNotificationType.reminderCreated => shadcn.LucideIcons.alarmClock,
       AppNotificationType.procedureCreated => shadcn.LucideIcons.listChecks,
       AppNotificationType.healthAdded => shadcn.LucideIcons.syringe,

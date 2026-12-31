@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:petdiary/core/features/settings/ui/notification_settings_view_model.dart';
+import 'package:petdiary/core/features/settings/ui/settings_view_model.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
@@ -10,9 +11,14 @@ import 'package:signals_flutter/signals_flutter.dart';
 /// Секция «Уведомления» в настройках: разрешения, точные будильники,
 /// оптимизация батареи (адаптировано из FitnessAppAI).
 class NotificationSettingsSection extends StatelessWidget {
-  const NotificationSettingsSection({super.key, required this.viewModel});
+  const NotificationSettingsSection({
+    super.key,
+    required this.viewModel,
+    required this.settingsViewModel,
+  });
 
   final NotificationSettingsViewModel viewModel;
+  final SettingsViewModel settingsViewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +42,20 @@ class NotificationSettingsSection extends StatelessWidget {
                   l10n.settingsNotificationsHint,
                   style: theme.textTheme.bodySmall,
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                AppSwitch(
+                  label: l10n.settingsSilentRemindersLabel,
+                  value: settingsViewModel.silentReminders.value,
+                  onChanged: (value) =>
+                      unawaited(settingsViewModel.setSilentReminders(value)),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                AppText(
+                  l10n.settingsSilentRemindersHint,
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppDivider(),
                 const SizedBox(height: AppSpacing.sm),
                 _statusRow(
                   context,

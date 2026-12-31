@@ -26,4 +26,14 @@ final class SettingsRepositoryImpl implements DisplaySettingsRepository {
 
   @override
   Future<void> setSkipSplashVideo(bool skip) => _dao.setSkipSplashVideo(skip);
+
+  @override
+  Stream<bool> watchSilentReminders() => _dao.watchSilentReminders();
+
+  @override
+  Future<bool> getSilentReminders() => _dao.getSilentReminders();
+
+  @override
+  Future<void> setSilentReminders(bool silent) =>
+      _dao.setSilentReminders(silent);
 }

@@ -145,6 +145,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ),
               ),
           ];
+          double? chartMinY;
+          double? chartMaxY;
+          for (final point in chartPoints) {
+            chartMinY = chartMinY == null
+                ? point.y
+                : (point.y < chartMinY ? point.y : chartMinY);
+            chartMaxY = chartMaxY == null
+                ? point.y
+                : (point.y > chartMaxY ? point.y : chartMaxY);
+          }
           final granularityLabel = _weightGranularityLabel(
             l10n,
             chartData.granularity,
@@ -346,6 +356,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ),
                           ],
                           accessibleSummary: summary,
+                          minY: chartMinY,
+                          maxY: chartMaxY,
                         ),
                       )
                     else

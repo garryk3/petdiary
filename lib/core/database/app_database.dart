@@ -35,7 +35,7 @@ part 'app_database.g.dart';
 const appDatabaseApplicationId = 0x50445259;
 
 /// Текущая версия схемы БД; используется backup-валидацией.
-const appDatabaseSchemaVersion = 6;
+const appDatabaseSchemaVersion = 7;
 
 /// Локальная SQLite-база дневника питомца (Drift).
 @DriftDatabase(
@@ -183,6 +183,24 @@ class AppDatabase extends _$AppDatabase {
           'ON diary_entries (medicine_id)',
         );
         await _seedSystemCategories();
+      }
+      if (from < 7) {
+        // v7: лекарство в процедуре, привязка записи дневника к процедуре,
+        // привязка legacy-процедур без питомца к первому питомцу.
+        await _addColumnIfMissing(m, procedures, procedures.medicineId);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS procedures_medicine '
+          'ON procedures (medicine_id)',
+        );
+        await _addColumnIfMissing(m, diaryEntries, diaryEntries.procedureId);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS diary_entries_procedure '
+          'ON diary_entries (procedure_id)',
+        );
+        await customStatement(
+          'UPDATE procedures SET pet_id = (SELECT MIN(id) FROM pets) '
+          'WHERE pet_id IS NULL AND EXISTS (SELECT 1 FROM pets)',
+        );
       }
     },
     beforeOpen: (details) async {

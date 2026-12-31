@@ -159,7 +159,10 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
               ),
             ),
-            NotificationSettingsSection(viewModel: _notificationViewModel),
+            NotificationSettingsSection(
+              viewModel: _notificationViewModel,
+              settingsViewModel: _viewModel,
+            ),
             BackupSection(
               viewModel: widget.backupViewModel,
               onRestart: restartApp,

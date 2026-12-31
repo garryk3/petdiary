@@ -4,14 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/ui/diary_view_model.dart';
-import 'package:petdiary/core/presentation/app_period_field.dart';
+import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
 import 'package:petdiary/core/presentation/labels.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
-/// Журнал записей дневника ухода.
+/// Журнал записей дневника ухода активного питомца.
 class DiaryScreen extends StatefulWidget {
   const DiaryScreen({super.key, required this.viewModel});
 
@@ -24,6 +24,7 @@ class DiaryScreen extends StatefulWidget {
 class _DiaryScreenState extends State<DiaryScreen> {
   late DiaryViewModel _viewModel = widget.viewModel;
   final TextEditingController _search = TextEditingController();
+  bool _filtersExpanded = false;
 
   @override
   void initState() {
@@ -52,13 +53,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     _search.clear();
     _viewModel.resetFilters();
   }
-
-  static DiaryDatePreset _mapPreset(AppPeriodPreset preset) => switch (preset) {
-    AppPeriodPreset.month => DiaryDatePreset.month,
-    AppPeriodPreset.year => DiaryDatePreset.year,
-    AppPeriodPreset.all => DiaryDatePreset.all,
-    AppPeriodPreset.custom => DiaryDatePreset.custom,
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -96,12 +90,17 @@ class _DiaryScreenState extends State<DiaryScreen> {
             );
           }
           final pets = vm.pets.value;
+          final activePet = vm.activePetId == null
+              ? null
+              : pets[vm.activePetId];
           final entries = vm.visibleEntries;
-          final hasAnyEntries = pets.isNotEmpty && vm.entries.value.isNotEmpty;
-          // Пустой журнал без фильтров — один CTA, панель фильтров не нужна.
-          if (!hasAnyEntries) {
+          final hasAnyForActivePet =
+              vm.filteredEntries.isNotEmpty || vm.hasActiveFilters;
+          // Пустой журнал активного питомца без фильтров — один CTA, панель
+          // фильтров не нужна.
+          if (!hasAnyForActivePet) {
             return AppEmptyState(
-              icon: shadcn.LucideIcons.bookHeart,
+              icon: shadcn.LucideIcons.notebookPen,
               title: l10n.diaryEmptyTitle,
               message: pets.isEmpty
                   ? l10n.diaryNeedPet
@@ -112,87 +111,80 @@ class _DiaryScreenState extends State<DiaryScreen> {
               ),
             );
           }
-          final filters = Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.sm,
-              AppSpacing.md,
-              0,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (pets.length > 1) ...[
-                  AppSelect<int?>(
-                    label: l10n.diaryFilterPet,
-                    value: vm.filterPetId.value,
-                    items: [
-                      AppSelectItem<int?>(
-                        value: null,
-                        label: l10n.diaryFilterAll,
-                      ),
-                      for (final pet in pets.values)
-                        AppSelectItem<int?>(
-                          value: pet.id,
-                          label: '${pet.emoji} ${pet.name}',
-                        ),
-                    ],
-                    onChanged: vm.setFilter,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                AppSearchField(
-                  controller: _search,
-                  label: l10n.diarySearchLabel,
-                  hint: l10n.diarySearchHint,
-                  clearTooltip: l10n.diarySearchClear,
-                  onChanged: vm.setQuery,
-                  onClear: () => vm.setQuery(''),
+          final filters = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppSearchField(
+                controller: _search,
+                label: l10n.diarySearchLabel,
+                hint: l10n.diarySearchHint,
+                clearTooltip: l10n.diarySearchClear,
+                onChanged: vm.setQuery,
+                onClear: () => vm.setQuery(''),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: AppFilterChip(
+                  label: l10n.diaryFilterHealthProcedures,
+                  selected: vm.healthOnly.value,
+                  onSelected: vm.setHealthOnly,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                AppSelect<DiaryEntryKind?>(
-                  label: l10n.diaryKindFilterLabel,
-                  value: vm.filterKind.value,
-                  hint: l10n.diaryKindFilterAll,
-                  items: [
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppSelect<DiaryEntryKind?>(
+                label: l10n.diaryKindFilterLabel,
+                value: vm.filterKind.value,
+                hint: l10n.diaryKindFilterAll,
+                items: [
+                  AppSelectItem<DiaryEntryKind?>(
+                    value: null,
+                    label: l10n.diaryKindFilterAll,
+                  ),
+                  for (final kind in DiaryEntryKind.values)
                     AppSelectItem<DiaryEntryKind?>(
-                      value: null,
-                      label: l10n.diaryKindFilterAll,
+                      value: kind,
+                      label: diaryKindLabel(l10n, kind),
                     ),
-                    for (final kind in DiaryEntryKind.values)
-                      AppSelectItem<DiaryEntryKind?>(
-                        value: kind,
-                        label: diaryKindLabel(l10n, kind),
-                      ),
-                  ],
-                  onChanged: vm.setKind,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppPeriodField(
-                  label: l10n.periodDialogTitle,
-                  value: vm.displayedRange,
-                  today: vm.today,
-                  earliest: vm.earliestEntryDate,
-                  onChanged: (range) =>
-                      vm.setPeriod(DiaryDatePreset.custom, range: range),
-                  onSelected: (selection) => vm.setPeriod(
-                    _mapPreset(selection.preset),
-                    range: selection.range,
-                  ),
-                ),
-                if (vm.hasActiveFilters && entries.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: AppButton(
-                      label: l10n.diaryFiltersResetAction,
-                      variant: AppButtonVariant.text,
-                      onPressed: _resetFilters,
-                    ),
-                  ),
                 ],
+                onChanged: vm.setKind,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppPeriodField(
+                label: l10n.periodDialogTitle,
+                value: vm.displayedRange,
+                today: vm.today,
+                earliest: vm.earliestEntryDate,
+                formatDate: (date) =>
+                    const DateFormatter().format(LocalDate.fromDateTime(date)),
+                onChanged: (range) =>
+                    vm.setPeriod(AppPeriodPreset.custom, range: range),
+                onSelected: (selection) =>
+                    vm.setPeriod(selection.preset, range: selection.range),
+              ),
+              if (vm.hasActiveFilters && entries.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: AppButton(
+                    label: l10n.diaryFiltersResetAction,
+                    variant: AppButtonVariant.text,
+                    onPressed: _resetFilters,
+                  ),
+                ),
               ],
-            ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          );
+          final header = AppCollapsibleFilterPanel(
+            expanded: _filtersExpanded,
+            onExpandedChanged: (value) =>
+                setState(() => _filtersExpanded = value),
+            showLabel: l10n.diaryFiltersShow,
+            hideLabel: l10n.diaryFiltersHide,
+            activeCount: vm.activeFilterCount,
+            countLabelBuilder: l10n.diaryFiltersCount,
+            child: filters,
           );
           final emptyState = vm.hasActiveFilters
               ? AppEmptyState(
@@ -203,44 +195,59 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   onAction: _resetFilters,
                 )
               : AppEmptyState(
-                  icon: shadcn.LucideIcons.bookHeart,
+                  icon: shadcn.LucideIcons.notebookPen,
                   title: l10n.diaryEmptyTitle,
                   message: l10n.diaryEmptyMessage,
                   actionLabel: l10n.diaryAdd,
                   onAction: () => context.push(AppRoutes.entryNew),
                 );
-          // Фильтры всегда в одном родителе (Column): поиск сохраняет
-          // FocusNode при переходе «результаты ↔ пусто». Пустое состояние —
-          // внутри AppListView, чтобы CTA можно было прокрутить выше FAB.
-          return Column(
-            children: [
-              filters,
-              Expanded(
-                child: entries.isEmpty
-                    // Резервируем нижний inset бара и FAB в layout: CTA пустого
-                    // состояния не перекрывается FAB на любой высоте экрана.
-                    ? Padding(
-                        padding: EdgeInsets.only(
-                          bottom: AppScaffold.bottomContentInsetOf(context),
-                        ),
-                        child: AppListView(
-                          padding: const EdgeInsets.only(top: AppSpacing.sm),
-                          children: [emptyState],
-                        ),
-                      )
-                    : AppListView.builder(
-                        padding: const EdgeInsets.only(
-                          top: AppSpacing.sm,
-                          bottom: AppSpacing.xl,
-                        ),
-                        itemCount: entries.length,
-                        itemBuilder: (context, index) {
-                          final entry = entries[index];
-                          return _entryTile(context, l10n, vm, entry);
-                        },
+          final list = entries.isEmpty
+              ? AppListView(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(
+                        bottom: AppScaffold.bottomContentInsetOf(context),
                       ),
-              ),
-            ],
+                      child: emptyState,
+                    ),
+                  ],
+                )
+              : AppListView.builder(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.sm,
+                    bottom: AppSpacing.xl,
+                  ),
+                  itemCount: entries.length + (vm.hasMore ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index >= entries.length) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.xs,
+                          AppSpacing.md,
+                          AppSpacing.md,
+                        ),
+                        child: AppButton(
+                          label: l10n.diaryLoadMore,
+                          variant: AppButtonVariant.tonal,
+                          onPressed: vm.loadMore,
+                        ),
+                      );
+                    }
+                    return _entryTile(
+                      context,
+                      l10n,
+                      vm,
+                      entries[index],
+                      activePet?.id,
+                    );
+                  },
+                );
+          return AppScrollAwareSection(
+            forceVisible: _filtersExpanded,
+            header: header,
+            child: list,
           );
         },
       ),
@@ -252,6 +259,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     AppLocalizations l10n,
     DiaryViewModel vm,
     DiaryEntry entry,
+    int? activePetId,
   ) {
     final theme = AppTheme.of(context);
     final pet = vm.pets.value[entry.petId];
@@ -260,7 +268,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         ? null
         : vm.medicines.value[entry.medicineId];
     final meta = <String>[
-      if (pet != null) '${pet.emoji} ${pet.name}',
+      if (pet != null && activePetId == null) '${pet.emoji} ${pet.name}',
       diaryKindLabel(l10n, entry.kind),
       if (medicine != null) medicine.name,
       date.formatDateTime(entry.occurredAt),

@@ -3069,5 +3069,57 @@
   "procedureCategoryKindSystemHint": "Системный тип категории изменить нельзя",
   "@procedureCategoryKindSystemHint": {
     "description": "procedureCategoryKindSystemHint"
+  },
+  "diaryFiltersShow": "Фильтры",
+  "@diaryFiltersShow": {
+    "description": "diaryFiltersShow"
+  },
+  "diaryFiltersHide": "Скрыть фильтры",
+  "@diaryFiltersHide": {
+    "description": "diaryFiltersHide"
+  },
+  "diaryFiltersCount": "Фильтры ({count})",
+  "@diaryFiltersCount": {
+    "description": "diaryFiltersCount"
+  },
+  "diaryLoadMore": "Показать ещё",
+  "@diaryLoadMore": {
+    "description": "diaryLoadMore"
+  },
+  "settingsSilentRemindersLabel": "Беззвучные напоминания",
+  "@settingsSilentRemindersLabel": {
+    "description": "settingsSilentRemindersLabel"
+  },
+  "settingsSilentRemindersHint": "Только уведомления, без звука.",
+  "@settingsSilentRemindersHint": {
+    "description": "settingsSilentRemindersHint"
+  },
+  "healthProceduresHistory": "История процедур здоровья",
+  "@healthProceduresHistory": {
+    "description": "healthProceduresHistory"
+  },
+  "procedureMedicineLabel": "Лекарство",
+  "@procedureMedicineLabel": {
+    "description": "procedureMedicineLabel"
+  },
+  "procedureMedicineNone": "Без лекарства",
+  "@procedureMedicineNone": {
+    "description": "procedureMedicineNone"
+  },
+  "procedureMedicineAdd": "Добавить новое",
+  "@procedureMedicineAdd": {
+    "description": "procedureMedicineAdd"
+  },
+  "procedureMedicineInvalid": "Выберите лекарство из справочника",
+  "@procedureMedicineInvalid": {
+    "description": "procedureMedicineInvalid"
+  },
+  "procedureCompletedOnCreateLabel": "Уже выполнена",
+  "@procedureCompletedOnCreateLabel": {
+    "description": "procedureCompletedOnCreateLabel"
+  },
+  "diaryFilterHealthProcedures": "Процедуры здоровья",
+  "@diaryFilterHealthProcedures": {
+    "description": "diaryFilterHealthProcedures"
   }
 }

@@ -148,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           _metric(
                             context,
                             width: width,
-                            icon: shadcn.LucideIcons.bookHeart,
+                            icon: shadcn.LucideIcons.notebookPen,
                             label: l10n.homeEntriesToday,
                             value: '${vm.todayEntries.length}',
                           ),
@@ -199,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       AppListTile(
                         title: l10n.healthPageTitle,
-                        leading: const AppIcon(shadcn.LucideIcons.stethoscope),
+                        leading: const AppIcon(shadcn.LucideIcons.heartPulse),
                         trailing: const AppIcon(
                           shadcn.LucideIcons.chevronRight,
                         ),
@@ -485,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen> {
         diaryKindLabel(l10n, entry.kind),
         date,
       ].join(' · '),
-      leading: const AppIcon(shadcn.LucideIcons.bookHeart),
+      leading: const AppIcon(shadcn.LucideIcons.notebookPen),
       trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
       onTap: () => context.push(AppRoutes.entryEditPath(entry.id)),
     );

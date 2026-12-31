@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
-import 'package:petdiary/core/features/health/domain/health_record.dart';
 import 'package:petdiary/core/features/health/ui/health_view_model.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
 import 'package:petdiary/core/presentation/labels.dart';
@@ -77,7 +76,7 @@ class _HealthScreenState extends State<HealthScreen> {
           final pet = vm.activePetValue;
           if (pet == null) {
             return AppEmptyState(
-              icon: shadcn.LucideIcons.stethoscope,
+              icon: shadcn.LucideIcons.heartPulse,
               title: vm.hasPets ? l10n.healthNoPetTitle : l10n.petsEmptyTitle,
               message: l10n.healthNoPetMessage,
               actionLabel: l10n.homeAddPet,
@@ -86,8 +85,6 @@ class _HealthScreenState extends State<HealthScreen> {
           }
           final formatter = const DateFormatter();
           final upcoming = vm.upcomingHealthProcedures;
-          final records = vm.healthRecordsForActivePet;
-          final medications = vm.recentMedicationEntries;
           final symptoms = vm.recentSymptomVetEntries;
           return AppListView(
             padding: const EdgeInsets.only(
@@ -107,78 +104,46 @@ class _HealthScreenState extends State<HealthScreen> {
                 header: l10n.healthUpcomingSection,
                 child: AppCard(
                   padding: EdgeInsets.zero,
-                  child: upcoming.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthUpcomingEmpty),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < upcoming.length; i++) ...[
-                              if (i > 0)
-                                const AppDivider(
-                                  indent: AppSpacing.md,
-                                  endIndent: AppSpacing.md,
-                                ),
-                              AppListTile(
-                                title: upcoming[i].procedure.title.isEmpty
-                                    ? upcoming[i].category.name
-                                    : upcoming[i].procedure.title,
-                                subtitle: [
-                                  formatter.formatDateTime(
-                                    upcoming[i].occurrence.scheduledAt,
-                                  ),
-                                  upcoming[i].category.name,
-                                ].join(' · '),
-                                leading: AppIcon(
-                                  ProcedureCategoryIcons.iconFor(
-                                    upcoming[i].category.iconKey,
-                                  ),
-                                  color: AppTheme.of(context)
-                                      .colorScheme
-                                      .primary,
-                                ),
-                                trailing: const AppIcon(
-                                  shadcn.LucideIcons.chevronRight,
-                                ),
-                                onTap: () => context.push(
-                                  AppRoutes.procedureEditPath(
-                                    upcoming[i].procedure.id,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppSection(
-                header: l10n.healthMedicinesSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (medications.isEmpty)
+                      if (upcoming.isEmpty)
                         Padding(
                           padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthMedicationsEmpty),
+                          child: AppText(l10n.healthUpcomingEmpty),
                         )
                       else
-                        for (var i = 0; i < medications.length; i++) ...[
+                        for (var i = 0; i < upcoming.length; i++) ...[
                           if (i > 0)
                             const AppDivider(
                               indent: AppSpacing.md,
                               endIndent: AppSpacing.md,
                             ),
-                          _medicationTile(
-                            context,
-                            l10n,
-                            vm,
-                            medications[i],
-                            formatter,
+                          AppListTile(
+                            title: upcoming[i].procedure.title.isEmpty
+                                ? upcoming[i].category.name
+                                : upcoming[i].procedure.title,
+                            subtitle: [
+                              formatter.formatDateTime(
+                                upcoming[i].occurrence.scheduledAt,
+                              ),
+                              l10n.healthStatusUpcoming,
+                              upcoming[i].category.name,
+                            ].join(' · '),
+                            leading: AppIcon(
+                              ProcedureCategoryIcons.iconFor(
+                                upcoming[i].category.iconKey,
+                              ),
+                              color: AppTheme.of(context).colorScheme.primary,
+                            ),
+                            trailing: const AppIcon(
+                              shadcn.LucideIcons.chevronRight,
+                            ),
+                            onTap: () => context.push(
+                              AppRoutes.procedureEditPath(
+                                upcoming[i].procedure.id,
+                              ),
+                            ),
                           ),
                         ],
                       const AppDivider(
@@ -191,66 +156,24 @@ class _HealthScreenState extends State<HealthScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             AppButton(
-                              label: l10n.healthAddMedicine,
+                              label: l10n.healthAdd,
                               variant: AppButtonVariant.tonal,
-                              icon: shadcn.LucideIcons.pill,
-                              onPressed: () =>
-                                  context.push(AppRoutes.medicineNew),
+                              icon: shadcn.LucideIcons.plus,
+                              onPressed: () => context.push(
+                                '${AppRoutes.procedureNew}?category=health'
+                                '&petId=${pet.id}',
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             AppButton(
-                              label: l10n.healthMedicationHistoryOpen,
+                              label: l10n.healthProceduresHistory,
                               variant: AppButtonVariant.text,
-                              onPressed: () =>
-                                  context.push(AppRoutes.medicationHistory),
+                              icon: shadcn.LucideIcons.history,
+                              onPressed: () => context.go(
+                                '${AppRoutes.diary}?filter=health',
+                              ),
                             ),
                           ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppSection(
-                header: l10n.healthPassportSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (records.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthPassportEmpty),
-                        )
-                      else
-                        for (var i = 0; i < records.length; i++) ...[
-                          if (i > 0)
-                            const AppDivider(
-                              indent: AppSpacing.md,
-                              endIndent: AppSpacing.md,
-                            ),
-                          _healthRecordTile(
-                            context,
-                            l10n,
-                            vm,
-                            records[i],
-                            formatter,
-                          ),
-                        ],
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: AppButton(
-                          label: l10n.healthPassportAdd,
-                          variant: AppButtonVariant.tonal,
-                          icon: shadcn.LucideIcons.plus,
-                          onPressed: () =>
-                              context.push(AppRoutes.healthNewPath(pet.id)),
                         ),
                       ),
                     ],
@@ -353,59 +276,6 @@ class _HealthScreenState extends State<HealthScreen> {
           );
         },
       ),
-    );
-  }
-
-  Widget _medicationTile(
-    BuildContext context,
-    AppLocalizations l10n,
-    HealthViewModel vm,
-    DiaryEntry entry,
-    DateFormatter formatter,
-  ) {
-    final name = vm.medicineNameFor(entry) ?? entry.title;
-    return AppListTile(
-      title: name.isEmpty ? l10n.entryKindMedication : name,
-      subtitle: [
-        formatter.formatDateTime(entry.occurredAt),
-        if (entry.notes.trim().isNotEmpty) entry.notes.trim(),
-      ].join(' · '),
-      leading: AppIcon(
-        shadcn.LucideIcons.pill,
-        color: AppTheme.of(context).colorScheme.primary,
-      ),
-      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
-      onTap: () => context.push(AppRoutes.entryEditPath(entry.id)),
-    );
-  }
-
-  Widget _healthRecordTile(
-    BuildContext context,
-    AppLocalizations l10n,
-    HealthViewModel vm,
-    HealthRecord record,
-    DateFormatter formatter,
-  ) {
-    final status = record.statusOn(vm.today);
-    final statusLabel = switch (status) {
-      HealthStatus.done => l10n.healthStatusDone,
-      HealthStatus.upcoming => l10n.healthStatusUpcoming,
-      HealthStatus.dueSoon => l10n.healthStatusDueSoon,
-      HealthStatus.overdue => l10n.healthStatusOverdue,
-    };
-    final next = record.nextDate;
-    final dateText = next == null
-        ? formatter.format(record.performedOn)
-        : formatter.format(next);
-    return AppListTile(
-      title: record.title.isEmpty ? l10n.healthTitle : record.title,
-      subtitle: '$statusLabel · $dateText',
-      leading: AppIcon(
-        shadcn.LucideIcons.syringe,
-        color: AppTheme.of(context).colorScheme.primary,
-      ),
-      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
-      onTap: () => context.push(AppRoutes.healthEditPath(record.id)),
     );
   }
 }

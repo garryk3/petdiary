@@ -76,7 +76,7 @@ class _MedicationHistoryScreenState extends State<MedicationHistoryScreen> {
           }
           if (!vm.hasPets) {
             return AppEmptyState(
-              icon: shadcn.LucideIcons.stethoscope,
+              icon: shadcn.LucideIcons.heartPulse,
               title: l10n.petsEmptyTitle,
               message: l10n.healthNoPetMessage,
               actionLabel: l10n.homeAddPet,

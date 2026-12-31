@@ -2292,4 +2292,45 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get procedureCategoryKindSystemHint =>
       'Системный тип категории изменить нельзя';
+
+  @override
+  String get diaryFiltersShow => 'Фильтры';
+
+  @override
+  String get diaryFiltersHide => 'Скрыть фильтры';
+
+  @override
+  String diaryFiltersCount(Object count) {
+    return 'Фильтры ($count)';
+  }
+
+  @override
+  String get diaryLoadMore => 'Показать ещё';
+
+  @override
+  String get settingsSilentRemindersLabel => 'Беззвучные напоминания';
+
+  @override
+  String get settingsSilentRemindersHint => 'Только уведомления, без звука.';
+
+  @override
+  String get healthProceduresHistory => 'История процедур здоровья';
+
+  @override
+  String get procedureMedicineLabel => 'Лекарство';
+
+  @override
+  String get procedureMedicineNone => 'Без лекарства';
+
+  @override
+  String get procedureMedicineAdd => 'Добавить новое';
+
+  @override
+  String get procedureMedicineInvalid => 'Выберите лекарство из справочника';
+
+  @override
+  String get procedureCompletedOnCreateLabel => 'Уже выполнена';
+
+  @override
+  String get diaryFilterHealthProcedures => 'Процедуры здоровья';
 }

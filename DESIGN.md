@@ -2,7 +2,7 @@
 
 Единый визуальный контракт Android/Linux Flutter-приложения на дизайн-системе
 `shadcn_flutter` (ядро `ShadcnApp`), русская локаль. Реализация компонентов и темы —
-в пакете `glfuikit` 0.3.0 (pub.dev, исходный `garryk3/flutter-uikit`,
+в пакете `glfuikit` 0.4.0 (pub.dev, исходный `garryk3/flutter-uikit`,
 контракты — `docs/design/`). Приложение использует **только `glfuikit`** и не вводит
 других дизайн-систем.
 

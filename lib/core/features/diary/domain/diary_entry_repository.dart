@@ -14,6 +14,7 @@ abstract interface class DiaryEntryRepository {
     int? durationMinutes,
     int? amountGrams,
     int? medicineId,
+    int? procedureId,
     required DateTime occurredAt,
   });
 

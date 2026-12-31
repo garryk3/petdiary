@@ -28,6 +28,7 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
     int? durationMinutes,
     int? amountGrams,
     int? medicineId,
+    int? procedureId,
     required DateTime occurredAt,
   }) {
     final now = db.clock();
@@ -40,6 +41,7 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
         durationMinutes: Value(durationMinutes),
         amountGrams: Value(amountGrams),
         medicineId: Value(medicineId),
+        procedureId: Value(procedureId),
         occurredAt: occurredAt.toUtc(),
         createdAt: now,
         updatedAt: now,
@@ -58,6 +60,7 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
       durationMinutes: entry.durationMinutes,
       amountGrams: entry.amountGrams,
       medicineId: entry.medicineId,
+      procedureId: entry.procedureId,
       occurredAt: entry.occurredAt,
       createdAt: entry.createdAt,
       updatedAt: db.clock(),
@@ -79,6 +82,7 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
     durationMinutes: row.durationMinutes,
     amountGrams: row.amountGrams,
     medicineId: row.medicineId,
+    procedureId: row.procedureId,
     occurredAt: row.occurredAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

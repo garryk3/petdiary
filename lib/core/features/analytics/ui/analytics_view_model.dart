@@ -380,7 +380,7 @@ class AnalyticsViewModel {
   bool _procedureBelongsToActive(Procedure procedure) {
     final id = activePetId;
     if (id == null) return false;
-    return procedure.petId == null || procedure.petId == id;
+    return procedure.petId == id;
   }
 
   int get skippedProcedures {

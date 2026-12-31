@@ -49,6 +49,7 @@ final class Procedure {
     required this.id,
     required this.categoryId,
     required this.petId,
+    this.medicineId,
     required this.title,
     required this.notes,
     required this.scheduleType,
@@ -72,6 +73,7 @@ final class Procedure {
   final int id;
   final int categoryId;
   final int? petId;
+  final int? medicineId;
   final String title;
   final String notes;
   final ProcedureScheduleType scheduleType;
@@ -102,6 +104,8 @@ final class Procedure {
     int? categoryId,
     int? petId,
     bool clearPet = false,
+    int? medicineId,
+    bool clearMedicine = false,
     String? title,
     String? notes,
     ProcedureScheduleType? scheduleType,
@@ -124,6 +128,7 @@ final class Procedure {
     id: id,
     categoryId: categoryId ?? this.categoryId,
     petId: clearPet ? null : petId ?? this.petId,
+    medicineId: clearMedicine ? null : medicineId ?? this.medicineId,
     title: title ?? this.title,
     notes: notes ?? this.notes,
     scheduleType: scheduleType ?? this.scheduleType,

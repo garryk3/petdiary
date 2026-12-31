@@ -41,6 +41,7 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
       ProceduresCompanion.insert(
         categoryId: draft.categoryId,
         petId: Value(draft.petId),
+        medicineId: Value(draft.medicineId),
         title: draft.title,
         notes: Value(draft.notes),
         scheduleType: draft.scheduleType.name,
@@ -69,6 +70,7 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
         id: id,
         categoryId: draft.categoryId,
         petId: draft.petId,
+        medicineId: draft.medicineId,
         title: draft.title,
         notes: draft.notes,
         scheduleType: draft.scheduleType.name,
@@ -97,6 +99,7 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
         id: existing.id,
         categoryId: existing.categoryId,
         petId: existing.petId,
+        medicineId: existing.medicineId,
         title: existing.title,
         notes: existing.notes,
         scheduleType: existing.scheduleType,
@@ -119,6 +122,8 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
   @override
   Future<void> delete(int id) => db.transaction(() async {
     await occurrences.deleteForProcedure(id);
+    await (db.update(db.diaryEntries)..where((e) => e.procedureId.equals(id)))
+        .write(const DiaryEntriesCompanion(procedureId: Value(null)));
     await dao.deleteById(id);
   });
 
@@ -129,6 +134,7 @@ final class ProcedureRepositoryImpl implements ProcedureRepository {
     id: row.id,
     categoryId: row.categoryId,
     petId: row.petId,
+    medicineId: row.medicineId,
     title: row.title,
     notes: row.notes,
     scheduleType: ProcedureScheduleType.values.firstWhere(

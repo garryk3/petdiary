@@ -50,6 +50,15 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
   Future<void> setSkipSplashVideo(bool skip) =>
       setValue(skipSplashVideoSettingKey, skip ? 'true' : 'false');
 
+  Stream<bool> watchSilentReminders() =>
+      watchValue(silentRemindersSettingKey).map(_parseBool);
+
+  Future<bool> getSilentReminders() async =>
+      _parseBool(await getValue(silentRemindersSettingKey));
+
+  Future<void> setSilentReminders(bool silent) =>
+      setValue(silentRemindersSettingKey, silent ? 'true' : 'false');
+
   static AppThemePreference _parseThemePreference(String? value) =>
       switch (value) {
         'light' => AppThemePreference.light,
@@ -58,4 +67,6 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
       };
 
   static bool _parseSkipSplashVideo(String? value) => value == 'true';
+
+  static bool _parseBool(String? value) => value == 'true';
 }

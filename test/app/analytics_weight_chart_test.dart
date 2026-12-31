@@ -62,6 +62,10 @@ void main() {
     );
     expect(find.byType(AppChartFrame), findsOneWidget);
     expect(find.byType(AppLineChart), findsOneWidget);
+    final chart = tester.widget<AppLineChart>(find.byType(AppLineChart));
+    expect(chart.minY, 12.0);
+    expect(chart.maxY, 12.2);
+    expect(chart.minY! > 0, isTrue);
     expect(
       find.text('За выбранный период мало взвешиваний — показана вся история'),
       findsOneWidget,

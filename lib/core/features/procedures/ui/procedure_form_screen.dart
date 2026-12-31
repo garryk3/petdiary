@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure.dart';
 import 'package:petdiary/core/features/procedures/ui/procedure_form_view_model.dart';
 import 'package:petdiary/core/presentation/app_time_picker_field.dart';
@@ -27,12 +28,15 @@ class ProcedureFormScreen extends StatefulWidget {
 }
 
 class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
+  static const int _addMedicineId = -1;
   late ProcedureFormViewModel _viewModel = widget.viewModel;
   final TextEditingController _title = TextEditingController();
   final TextEditingController _notes = TextEditingController();
   final TextEditingController _intervalValue = TextEditingController(text: '1');
   int? _categoryId;
   int? _petId;
+  int? _medicineId;
+  bool _completedOnCreate = false;
   ProcedureScheduleType _scheduleType = ProcedureScheduleType.daily;
   ProcedureIntervalUnit? _intervalUnit = ProcedureIntervalUnit.days;
   ProcedureIntervalAnchor? _intervalAnchor = ProcedureIntervalAnchor.fixed;
@@ -60,6 +64,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
     if (existing != null) {
       _categoryId = existing.categoryId;
       _petId = existing.petId;
+      _medicineId = existing.medicineId;
       _showOnHome = existing.showOnHome;
       _title.text = existing.title;
       _notes.text = existing.notes;
@@ -96,14 +101,22 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
             .firstOrNull;
         _categoryId ??= categories.first.id;
       }
-      final initialPet = _viewModel.initialPetId;
-      if (_petId == null && pets.isNotEmpty) {
-        _petId = pets.any((pet) => pet.id == initialPet)
-            ? initialPet
-            : pets.first.id;
-      }
+      _petId = _defaultPetId(pets);
     }
+    _petId ??= _defaultPetId(pets);
     if (mounted) setState(() {});
+  }
+
+  int? _defaultPetId(List<Pet> pets) {
+    if (pets.isEmpty) return null;
+    final initial = _viewModel.initialPetId;
+    return pets.any((pet) => pet.id == initial) ? initial : pets.first.id;
+  }
+
+  Future<void> _openMedicines() async {
+    await context.push(AppRoutes.medicines);
+    if (!mounted) return;
+    setState(() {});
   }
 
   @override
@@ -151,6 +164,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
     final ok = await _viewModel.save(
       categoryId: _categoryId,
       petId: _petId,
+      medicineId: _medicineId,
       title: _title.text,
       notes: _notes.text,
       scheduleType: _scheduleType,
@@ -167,6 +181,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
       requiresData: _requiresData,
       showOnHome: _showOnHome,
       notificationBody: l10n.procedureNotificationBody,
+      markDoneOnCreate: _completedOnCreate && !_viewModel.isEditing,
     );
     if (!mounted) return;
     if (!ok) {
@@ -226,7 +241,16 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
             );
           }
           final categories = vm.categories.value;
-          final pets = vm.pets.value;
+          final selectedCategory = categories
+              .where((category) => category.id == _categoryId)
+              .firstOrNull;
+          final isHealth = selectedCategory?.isHealth ?? false;
+          final medicines = vm.medicines.value;
+          if (isHealth &&
+              _medicineId != null &&
+              !medicines.any((medicine) => medicine.id == _medicineId)) {
+            _medicineId = null;
+          }
           return AppListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -269,23 +293,50 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                       ],
                       onChanged: (value) => setState(() => _categoryId = value),
                     ),
-                  if (pets.isNotEmpty)
+                  if (isHealth) ...[
                     AppSelect<int?>(
-                      label: l10n.diaryPetLabel,
-                      value: _petId,
+                      label: l10n.procedureMedicineLabel,
+                      value: _medicineId,
+                      hint: l10n.procedureMedicineNone,
+                      errorText: vm.medicineInvalid.value
+                          ? l10n.procedureMedicineInvalid
+                          : null,
                       items: [
                         AppSelectItem<int?>(
                           value: null,
-                          label: l10n.reminderNoPet,
+                          label: l10n.procedureMedicineNone,
                         ),
-                        for (final pet in pets)
+                        for (final medicine in medicines)
                           AppSelectItem<int?>(
-                            value: pet.id,
-                            label: '${pet.emoji} ${pet.name}',
+                            value: medicine.id,
+                            label: medicine.name,
+                            subtitle: medicine.description.trim().isEmpty
+                                ? null
+                                : medicine.description.trim(),
+                            icon: shadcn.LucideIcons.pill,
                           ),
+                        AppSelectItem<int?>(
+                          value: _addMedicineId,
+                          label: l10n.procedureMedicineAdd,
+                          icon: shadcn.LucideIcons.plus,
+                        ),
                       ],
-                      onChanged: (value) => setState(() => _petId = value),
+                      onChanged: (value) {
+                        if (value == _addMedicineId) {
+                          unawaited(_openMedicines());
+                          return;
+                        }
+                        setState(() => _medicineId = value);
+                      },
                     ),
+                    if (!vm.isEditing)
+                      AppSwitch(
+                        label: l10n.procedureCompletedOnCreateLabel,
+                        value: _completedOnCreate,
+                        onChanged: (value) =>
+                            setState(() => _completedOnCreate = value),
+                      ),
+                  ],
                   AppTextField(
                     label: l10n.procedureTitleLabel,
                     controller: _title,
