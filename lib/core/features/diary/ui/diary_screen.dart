@@ -13,9 +13,10 @@ import 'package:signals_flutter/signals_flutter.dart';
 
 /// Журнал записей дневника ухода активного питомца.
 class DiaryScreen extends StatefulWidget {
-  const DiaryScreen({super.key, required this.viewModel});
+  const DiaryScreen({super.key, required this.viewModel, this.title});
 
   final DiaryViewModel viewModel;
+  final String? title;
 
   @override
   State<DiaryScreen> createState() => _DiaryScreenState();
@@ -58,7 +59,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
-      title: l10n.diaryTitle,
+      title: widget.title ?? l10n.diaryTitle,
       floatingActionButton: AppFloatingActionButton(
         icon: shadcn.LucideIcons.plus,
         tooltip: l10n.diaryAdd,
@@ -116,15 +117,12 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 onClear: () => vm.setQuery(''),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: AppFilterChip(
-                  label: l10n.diaryFilterHealthProcedures,
-                  selected: vm.healthOnly.value,
-                  onSelected: vm.setHealthOnly,
-                ),
+              AppCheckbox(
+                label: l10n.diaryFilterHealthProcedures,
+                value: vm.healthOnly.value,
+                onChanged: (value) => vm.setHealthOnly(value ?? false),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.xs),
               AppSelect<DiaryEntryKind?>(
                 label: l10n.diaryKindFilterLabel,
                 value: vm.filterKind.value,

@@ -93,6 +93,9 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
       _active = existing.active;
       _requiresData = existing.requiresData;
     } else {
+      _scheduleType = _viewModel.initialCategoryKey == 'health'
+          ? ProcedureScheduleType.once
+          : ProcedureScheduleType.daily;
       final key = _viewModel.initialCategoryKey;
       if (_categoryId == null && categories.isNotEmpty) {
         _categoryId = categories
@@ -278,6 +281,9 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                     AppSelect<int>(
                       label: l10n.procedureCategoryLabel,
                       value: _categoryId,
+                      enabled:
+                          !(!vm.isEditing &&
+                              _viewModel.initialCategoryKey == 'health'),
                       errorText: vm.categoryInvalid.value
                           ? l10n.procedureCategoryRequired
                           : null,
@@ -365,7 +371,15 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                           label: _scheduleTypeLabel(l10n, type),
                         ),
                     ],
-                    onChanged: (value) => setState(() => _scheduleType = value),
+                    onChanged: (value) => setState(() {
+                      _scheduleType = value;
+                      if (value == ProcedureScheduleType.once) {
+                        _times = _times.isEmpty
+                            ? const [ClockTime(9, 0)]
+                            : [_times.first];
+                        _hasEndDate = false;
+                      }
+                    }),
                   ),
                   if (_scheduleType == ProcedureScheduleType.weekly) ...[
                     AppText(
@@ -446,11 +460,13 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                       ),
                       placeholder: l10n.timePickerPlaceholder,
                       onChanged: (value) => _updateTime(i, value),
-                      trailing: AppIconButton(
-                        icon: shadcn.LucideIcons.trash2,
-                        tooltip: l10n.procedureTimesRemoveTooltip,
-                        onPressed: () => _removeTime(i),
-                      ),
+                      trailing: _scheduleType == ProcedureScheduleType.once
+                          ? null
+                          : AppIconButton(
+                              icon: shadcn.LucideIcons.trash2,
+                              tooltip: l10n.procedureTimesRemoveTooltip,
+                              onPressed: () => _removeTime(i),
+                            ),
                     ),
                   if (vm.timesInvalid.value)
                     AppInlineMessage(
@@ -459,66 +475,87 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                           : l10n.procedureTimesRequired,
                       tone: AppStatusTone.error,
                     ),
-                  AppButton(
-                    label: l10n.procedureTimesAdd,
-                    variant: AppButtonVariant.tonal,
-                    icon: shadcn.LucideIcons.plus,
-                    onPressed: _times.length >= Procedure.maxTimesPerDay
-                        ? null
-                        : _addTime,
-                  ),
+                  if (_scheduleType != ProcedureScheduleType.once)
+                    AppButton(
+                      label: l10n.procedureTimesAdd,
+                      variant: AppButtonVariant.tonal,
+                      icon: shadcn.LucideIcons.plus,
+                      onPressed: _times.length >= Procedure.maxTimesPerDay
+                          ? null
+                          : _addTime,
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
               AppFormSection(
-                title: l10n.procedureStartDateLabel,
+                title: _scheduleType == ProcedureScheduleType.once
+                    ? l10n.procedureOnceDateLabel
+                    : l10n.procedureStartDateLabel,
                 children: [
                   AppDatePickerField(
-                    label: l10n.procedureStartDateLabel,
+                    label: _scheduleType == ProcedureScheduleType.once
+                        ? l10n.procedureOnceDateLabel
+                        : l10n.procedureStartDateLabel,
                     valueText: formatter.format(
                       LocalDate.fromDateTime(_startDate),
                     ),
                     firstDate: DateTime(2000),
                     lastDate: DateTime.now().add(const Duration(days: 3650)),
-                    onChanged: (value) => setState(() => _startDate = value),
-                  ),
-                  AppSwitch(
-                    value: _hasEndDate,
-                    label: l10n.procedureEndDateEnabled,
                     onChanged: (value) => setState(() {
-                      _hasEndDate = value;
-                      _endDate ??= _startDate.add(const Duration(days: 30));
+                      _startDate = value;
+                      if (_scheduleType == ProcedureScheduleType.once &&
+                          isHealth &&
+                          !vm.isEditing) {
+                        final now = DateTime.now();
+                        final today = DateTime(now.year, now.month, now.day);
+                        _completedOnCreate = value.isBefore(today);
+                      }
                     }),
                   ),
-                  if (_hasEndDate)
-                    AppDatePickerField(
-                      label: l10n.procedureEndDateLabel,
-                      valueText: _endDate == null
-                          ? l10n.petBirthDateNotSet
-                          : formatter.format(LocalDate.fromDateTime(_endDate!)),
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime.now().add(const Duration(days: 3650)),
-                      errorText: vm.endBeforeStart.value
-                          ? l10n.procedureEndBeforeStart
-                          : null,
-                      onChanged: (value) => setState(() => _endDate = value),
+                  if (_scheduleType != ProcedureScheduleType.once) ...[
+                    AppSwitch(
+                      value: _hasEndDate,
+                      label: l10n.procedureEndDateEnabled,
+                      onChanged: (value) => setState(() {
+                        _hasEndDate = value;
+                        _endDate ??= _startDate.add(const Duration(days: 30));
+                      }),
                     ),
-                  AppSwitch(
-                    value: _active,
-                    label: l10n.procedureActiveLabel,
-                    onChanged: (value) => setState(() => _active = value),
-                  ),
-                  AppSwitch(
-                    value: _requiresData,
-                    label: l10n.procedureRequiresDataLabel,
-                    onChanged: (value) => setState(() => _requiresData = value),
-                  ),
-                  AppCheckbox(
-                    value: _showOnHome,
-                    label: l10n.procedureShowOnHomeLabel,
-                    onChanged: (value) =>
-                        setState(() => _showOnHome = value ?? false),
-                  ),
+                    if (_hasEndDate)
+                      AppDatePickerField(
+                        label: l10n.procedureEndDateLabel,
+                        valueText: _endDate == null
+                            ? l10n.petBirthDateNotSet
+                            : formatter.format(
+                                LocalDate.fromDateTime(_endDate!),
+                              ),
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime.now().add(
+                          const Duration(days: 3650),
+                        ),
+                        errorText: vm.endBeforeStart.value
+                            ? l10n.procedureEndBeforeStart
+                            : null,
+                        onChanged: (value) => setState(() => _endDate = value),
+                      ),
+                    AppSwitch(
+                      value: _active,
+                      label: l10n.procedureActiveLabel,
+                      onChanged: (value) => setState(() => _active = value),
+                    ),
+                    AppSwitch(
+                      value: _requiresData,
+                      label: l10n.procedureRequiresDataLabel,
+                      onChanged: (value) =>
+                          setState(() => _requiresData = value),
+                    ),
+                    AppCheckbox(
+                      value: _showOnHome,
+                      label: l10n.procedureShowOnHomeLabel,
+                      onChanged: (value) =>
+                          setState(() => _showOnHome = value ?? false),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
@@ -550,6 +587,7 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
     ProcedureScheduleType.daily => l10n.procedureScheduleDaily,
     ProcedureScheduleType.weekly => l10n.procedureScheduleWeekly,
     ProcedureScheduleType.interval => l10n.procedureScheduleInterval,
+    ProcedureScheduleType.once => l10n.procedureScheduleOnce,
   };
 
   static String _intervalUnitLabel(

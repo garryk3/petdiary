@@ -36,6 +36,10 @@ abstract final class ProcedureScheduleCalculator {
         ? procedure.endDate!
         : windowEnd;
     if (procedure.startDate.compareTo(end) > 0) return const [];
+    if (procedure.scheduleType == ProcedureScheduleType.once) {
+      if (procedure.startDate.compareTo(windowStart) < 0) return const [];
+      return [procedure.startDate];
+    }
     final from = procedure.startDate.compareTo(windowStart) > 0
         ? procedure.startDate
         : windowStart;
@@ -54,6 +58,8 @@ abstract final class ProcedureScheduleCalculator {
         final unit = procedure.intervalUnit;
         if (value == null || value <= 0 || unit == null) return const [];
         return _fixedInterval(procedure.startDate, end, value, unit, from);
+      case ProcedureScheduleType.once:
+        return [procedure.startDate];
     }
   }
 

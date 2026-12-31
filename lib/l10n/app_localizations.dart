@@ -4397,11 +4397,64 @@ abstract class AppLocalizations {
   /// **'Процедуры здоровья'**
   String get diaryFilterHealthProcedures;
 
-  /// analyticsBreakdownEmpty
+  /// analyticsDynamicsSection
   ///
   /// In ru, this message translates to:
-  /// **'За выбранный период записей нет'**
-  String get analyticsBreakdownEmpty;
+  /// **'Динамика'**
+  String get analyticsDynamicsSection;
+
+  /// analyticsWalkChartTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Время прогулок'**
+  String get analyticsWalkChartTitle;
+
+  /// analyticsWalkChartNeedTwo
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно минимум 2 дня с прогулками, чтобы построить график'**
+  String get analyticsWalkChartNeedTwo;
+
+  /// analyticsFoodChartTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Кормление'**
+  String get analyticsFoodChartTitle;
+
+  /// analyticsFoodChartNeedTwo
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно минимум 2 дня с кормлением, чтобы построить график'**
+  String get analyticsFoodChartNeedTwo;
+
+  /// procedureScheduleOnce
+  ///
+  /// In ru, this message translates to:
+  /// **'Один раз'**
+  String get procedureScheduleOnce;
+
+  /// procedureOnceDateLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get procedureOnceDateLabel;
+
+  /// analyticsTrendSummary
+  ///
+  /// In ru, this message translates to:
+  /// **'График «{title}» ({granularity}): {count} точек, последнее {last}'**
+  String analyticsTrendSummary(
+    String title,
+    String granularity,
+    int count,
+    String last,
+  );
+
+  /// scheduleOnceSummary
+  ///
+  /// In ru, this message translates to:
+  /// **'Один раз · {times}'**
+  String scheduleOnceSummary(String times);
 }
 
 class _AppLocalizationsDelegate

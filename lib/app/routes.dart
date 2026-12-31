@@ -30,6 +30,7 @@ abstract final class AppRoutes {
   static const about = '/more/about';
 
   static const health = '/health';
+  static const healthHistory = '/health/history';
   static const healthNew = '/health/new';
   static const healthEdit = '/health/:id/edit';
   static const medicationHistory = '/health/medications';

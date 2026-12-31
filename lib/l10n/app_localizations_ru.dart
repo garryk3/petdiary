@@ -2335,5 +2335,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get diaryFilterHealthProcedures => 'Процедуры здоровья';
 
   @override
-  String get analyticsBreakdownEmpty => 'За выбранный период записей нет';
+  String get analyticsDynamicsSection => 'Динамика';
+
+  @override
+  String get analyticsWalkChartTitle => 'Время прогулок';
+
+  @override
+  String get analyticsWalkChartNeedTwo =>
+      'Нужно минимум 2 дня с прогулками, чтобы построить график';
+
+  @override
+  String get analyticsFoodChartTitle => 'Кормление';
+
+  @override
+  String get analyticsFoodChartNeedTwo =>
+      'Нужно минимум 2 дня с кормлением, чтобы построить график';
+
+  @override
+  String get procedureScheduleOnce => 'Один раз';
+
+  @override
+  String get procedureOnceDateLabel => 'Дата';
+
+  @override
+  String analyticsTrendSummary(
+    String title,
+    String granularity,
+    int count,
+    String last,
+  ) {
+    return 'График «$title» ($granularity): $count точек, последнее $last';
+  }
+
+  @override
+  String scheduleOnceSummary(String times) {
+    return 'Один раз · $times';
+  }
 }

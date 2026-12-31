@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/analytics/domain/analytics_trends.dart';
 import 'package:petdiary/core/features/analytics/domain/weight_chart_buckets.dart';
 import 'package:petdiary/core/features/analytics/ui/analytics_view_model.dart';
-import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/presentation/date_formatter.dart';
 import 'package:petdiary/core/presentation/labels.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
@@ -137,47 +137,54 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   point.bucketStart.day,
                 ),
                 y: point.entry.weightGrams / 1000,
-                label: _weightPointLabel(
-                  point.bucketStart,
-                  chartData.granularity,
-                ),
+                label: _pointLabel(point.bucketStart, chartData.granularity),
                 valueText: l10n.weightKgValue(
                   (point.entry.weightGrams / 1000).toStringAsFixed(1),
                 ),
               ),
           ];
-          double? chartMinY;
-          double? chartMaxY;
-          for (final point in chartPoints) {
-            chartMinY = chartMinY == null
-                ? point.y
-                : (point.y < chartMinY ? point.y : chartMinY);
-            chartMaxY = chartMaxY == null
-                ? point.y
-                : (point.y > chartMaxY ? point.y : chartMaxY);
-          }
-          final byKind = vm.byKind;
-          final totalEntries = vm.filteredEntries.length;
-          final kindCounts = <(DiaryEntryKind, int)>[
-            for (final kind in DiaryEntryKind.values)
-              if ((byKind[kind] ?? 0) > 0) (kind, byKind[kind]!),
-          ]..sort((a, b) => b.$2.compareTo(a.$2));
-          final breakdownItems = <AppBreakdownItem>[
-            for (final (kind, count) in kindCounts)
-              AppBreakdownItem(
-                id: kind.name,
-                label: diaryKindLabel(l10n, kind),
-                amountText: l10n.analyticsCount(count),
-                share: count.toDouble(),
-                percentText: l10n.analyticsPercentValue(
-                  totalEntries == 0
-                      ? '0'
-                      : '${(count * 100 / totalEntries).round()}',
-                ),
-                icon: _kindIcon(kind),
-              ),
-          ];
-          final granularityLabel = _weightGranularityLabel(
+          final chartRange = _chartRange(chartPoints);
+          final walkTrend = vm.walkDurationTrend;
+          final foodTrend = vm.foodAmountTrend;
+          final walkPoints = _trendPoints(
+            walkTrend,
+            (value) => l10n.analyticsMinutesValue(formatDecimal(value)),
+          );
+          final foodPoints = _trendPoints(
+            foodTrend,
+            (value) => l10n.feedingGramsValue(formatDecimal(value)),
+          );
+          final walkRange = _chartRange(walkPoints);
+          final foodRange = _chartRange(foodPoints);
+          final walkGranularity = _granularityLabel(
+            l10n,
+            walkTrend.granularity,
+          );
+          final foodGranularity = _granularityLabel(
+            l10n,
+            foodTrend.granularity,
+          );
+          final walkSummary = l10n.analyticsTrendSummary(
+            l10n.analyticsWalkChartTitle,
+            walkGranularity,
+            walkTrend.points.length,
+            walkTrend.points.isEmpty
+                ? noData
+                : l10n.analyticsMinutesValue(
+                    formatDecimal(walkTrend.points.last.value),
+                  ),
+          );
+          final foodSummary = l10n.analyticsTrendSummary(
+            l10n.analyticsFoodChartTitle,
+            foodGranularity,
+            foodTrend.points.length,
+            foodTrend.points.isEmpty
+                ? noData
+                : l10n.feedingGramsValue(
+                    formatDecimal(foodTrend.points.last.value),
+                  ),
+          );
+          final granularityLabel = _granularityLabel(
             l10n,
             chartData.granularity,
           );
@@ -296,16 +303,58 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              AppBreakdownSection(
-                title: l10n.analyticsByKind,
-                groups: [
-                  AppBreakdownGroup(
-                    id: 'byKind',
-                    title: l10n.analyticsTotalEntries,
-                    items: breakdownItems,
-                    emptyText: l10n.analyticsBreakdownEmpty,
-                  ),
-                ],
+              AppSection(
+                header: l10n.analyticsDynamicsSection,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (walkTrend.hasEnoughData)
+                      AppChartFrame(
+                        title: l10n.analyticsWalkChartTitle,
+                        subtitle: walkGranularity,
+                        accessibleSummary: walkSummary,
+                        height: 200,
+                        child: AppLineChart(
+                          series: [
+                            AppLineChartSeries(
+                              id: 'walk-duration',
+                              label: l10n.analyticsWalkChartTitle,
+                              colorKey: AppChartSeriesKey.netWorth,
+                              points: walkPoints,
+                            ),
+                          ],
+                          accessibleSummary: walkSummary,
+                          minY: walkRange.$1,
+                          maxY: walkRange.$2,
+                        ),
+                      )
+                    else
+                      AppCard(child: AppText(l10n.analyticsWalkChartNeedTwo)),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (foodTrend.hasEnoughData)
+                      AppChartFrame(
+                        title: l10n.analyticsFoodChartTitle,
+                        subtitle: foodGranularity,
+                        accessibleSummary: foodSummary,
+                        height: 200,
+                        child: AppLineChart(
+                          series: [
+                            AppLineChartSeries(
+                              id: 'food-amount',
+                              label: l10n.analyticsFoodChartTitle,
+                              colorKey: AppChartSeriesKey.assets,
+                              points: foodPoints,
+                            ),
+                          ],
+                          accessibleSummary: foodSummary,
+                          minY: foodRange.$1,
+                          maxY: foodRange.$2,
+                        ),
+                      )
+                    else
+                      AppCard(child: AppText(l10n.analyticsFoodChartNeedTwo)),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
@@ -377,8 +426,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ),
                           ],
                           accessibleSummary: summary,
-                          minY: chartMinY,
-                          maxY: chartMaxY,
+                          minY: chartRange.$1,
+                          maxY: chartRange.$2,
                         ),
                       )
                     else
@@ -447,19 +496,34 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
   }
 
-  static IconData _kindIcon(DiaryEntryKind kind) => switch (kind) {
-    DiaryEntryKind.walk => shadcn.LucideIcons.footprints,
-    DiaryEntryKind.feeding => shadcn.LucideIcons.utensils,
-    DiaryEntryKind.medication => shadcn.LucideIcons.pill,
-    DiaryEntryKind.vet => shadcn.LucideIcons.stethoscope,
-    DiaryEntryKind.grooming => shadcn.LucideIcons.scissors,
-    DiaryEntryKind.play => shadcn.LucideIcons.gamepad2,
-    DiaryEntryKind.training => shadcn.LucideIcons.graduationCap,
-    DiaryEntryKind.symptom => shadcn.LucideIcons.heartPulse,
-    DiaryEntryKind.note => shadcn.LucideIcons.notebookPen,
-  };
+  static List<AppChartPoint> _trendPoints(
+    AnalyticsTrendData trend,
+    String Function(double value) valueText,
+  ) => [
+    for (final point in trend.points)
+      AppChartPoint(
+        x: DateTime(
+          point.bucketStart.year,
+          point.bucketStart.month,
+          point.bucketStart.day,
+        ),
+        y: point.value,
+        label: _pointLabel(point.bucketStart, trend.granularity),
+        valueText: valueText(point.value),
+      ),
+  ];
 
-  static String _weightGranularityLabel(
+  static (double?, double?) _chartRange(List<AppChartPoint> points) {
+    double? minY;
+    double? maxY;
+    for (final point in points) {
+      minY = minY == null ? point.y : (point.y < minY ? point.y : minY);
+      maxY = maxY == null ? point.y : (point.y > maxY ? point.y : maxY);
+    }
+    return (minY, maxY);
+  }
+
+  static String _granularityLabel(
     AppLocalizations l10n,
     WeightChartGranularity granularity,
   ) => switch (granularity) {
@@ -468,7 +532,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     WeightChartGranularity.year => l10n.weightChartGranularityYear,
   };
 
-  static String _weightPointLabel(
+  static String _pointLabel(
     LocalDate bucketStart,
     WeightChartGranularity granularity,
   ) {

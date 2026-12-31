@@ -71,7 +71,7 @@
 
 ## `procedures` (v3)
 
-`id, category_id` FK→`procedure_categories.id`, `pet_id` nullable FK→`pets.id`, `title`, `notes`, `schedule_type` (`daily|weekly|interval`), `interval_value` nullable, `interval_unit` (`days|weeks|months`), `interval_anchor` (`fixed|completion`), `weekdays_mask` (бит 0 — пн … бит 6 — вс), `times_json` (JSON-массив `HH:mm`, 1…8 времён), `start_date`, `end_date` nullable, `active`, `requires_data`, `medicine_id` nullable (v7 — лекарство из справочника для процедуры здоровья), `show_on_home` default true (v5 — выводить ли в «Ближайших процедурах» на Главной), `created_at`, `updated_at`. Индексы: `procedures_category(category_id)`, `procedures_pet(pet_id)`, `procedures_medicine(medicine_id)`. Новые процедуры всегда привязаны к активному питомцу; legacy-процедуры без питомца при миграции v7 привязываются к первому питомцу.
+`id, category_id` FK→`procedure_categories.id`, `pet_id` nullable FK→`pets.id`, `title`, `notes`, `schedule_type` (`daily|weekly|interval|once`; `once` — одиночная запись/событие, v7), `interval_value` nullable, `interval_unit` (`days|weeks|months`), `interval_anchor` (`fixed|completion`), `weekdays_mask` (бит 0 — пн … бит 6 — вс), `times_json` (JSON-массив `HH:mm`, 1…8 времён), `start_date`, `end_date` nullable, `active`, `requires_data`, `medicine_id` nullable (v7 — лекарство из справочника для процедуры здоровья), `show_on_home` default true (v5 — выводить ли в «Ближайших процедурах» на Главной), `created_at`, `updated_at`. Индексы: `procedures_category(category_id)`, `procedures_pet(pet_id)`, `procedures_medicine(medicine_id)`. Новые процедуры всегда привязаны к активному питомцу; legacy-процедуры без питомца при миграции v7 привязываются к первому питомцу.
 
 ## `procedure_occurrences` (v3)
 

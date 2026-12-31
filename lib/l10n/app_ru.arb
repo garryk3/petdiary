@@ -3122,8 +3122,59 @@
   "@diaryFilterHealthProcedures": {
     "description": "diaryFilterHealthProcedures"
   },
-  "analyticsBreakdownEmpty": "За выбранный период записей нет",
-  "@analyticsBreakdownEmpty": {
-    "description": "analyticsBreakdownEmpty"
+  "analyticsDynamicsSection": "Динамика",
+  "@analyticsDynamicsSection": {
+    "description": "analyticsDynamicsSection"
+  },
+  "analyticsWalkChartTitle": "Время прогулок",
+  "@analyticsWalkChartTitle": {
+    "description": "analyticsWalkChartTitle"
+  },
+  "analyticsWalkChartNeedTwo": "Нужно минимум 2 дня с прогулками, чтобы построить график",
+  "@analyticsWalkChartNeedTwo": {
+    "description": "analyticsWalkChartNeedTwo"
+  },
+  "analyticsFoodChartTitle": "Кормление",
+  "@analyticsFoodChartTitle": {
+    "description": "analyticsFoodChartTitle"
+  },
+  "analyticsFoodChartNeedTwo": "Нужно минимум 2 дня с кормлением, чтобы построить график",
+  "@analyticsFoodChartNeedTwo": {
+    "description": "analyticsFoodChartNeedTwo"
+  },
+  "procedureScheduleOnce": "Один раз",
+  "@procedureScheduleOnce": {
+    "description": "procedureScheduleOnce"
+  },
+  "procedureOnceDateLabel": "Дата",
+  "@procedureOnceDateLabel": {
+    "description": "procedureOnceDateLabel"
+  },
+  "analyticsTrendSummary": "График «{title}» ({granularity}): {count} точек, последнее {last}",
+  "@analyticsTrendSummary": {
+    "description": "analyticsTrendSummary",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "granularity": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleOnceSummary": "Один раз · {times}",
+  "@scheduleOnceSummary": {
+    "description": "scheduleOnceSummary",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
   }
 }

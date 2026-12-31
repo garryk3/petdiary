@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/analytics/domain/analytics_trends.dart';
 import 'package:petdiary/core/features/analytics/domain/weight_chart_buckets.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
@@ -320,6 +321,18 @@ class AnalyticsViewModel {
   }
 
   bool get weightChartHasEnoughData => weightChartData.measurementCount >= 2;
+
+  /// Динамика суммарного времени прогулок за выбранный период.
+  AnalyticsTrendData get walkDurationTrend => buildWalkDurationTrend(
+    entries: filteredEntries,
+    allTime: period.value == AnalyticsPeriod.all,
+  );
+
+  /// Динамика суммарного количества корма за выбранный период.
+  AnalyticsTrendData get foodAmountTrend => buildFoodAmountTrend(
+    entries: filteredEntries,
+    allTime: period.value == AnalyticsPeriod.all,
+  );
 
   int? get latestWeightGrams {
     final active = _activeWeights;

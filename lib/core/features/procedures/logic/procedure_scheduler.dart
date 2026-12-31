@@ -243,6 +243,7 @@ class ProcedureScheduler {
     final endDate = procedure.endDate;
     final repeatsAllowed =
         procedure.scheduleType != ProcedureScheduleType.interval &&
+        procedure.scheduleType != ProcedureScheduleType.once &&
         procedure.startDate.compareTo(today) <= 0 &&
         (endDate == null || endDate.compareTo(today) >= 0);
 

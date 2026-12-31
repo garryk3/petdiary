@@ -198,6 +198,7 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('История процедур здоровья'));
     await _settle(tester);
+    expect(find.text('История процедур здоровья'), findsWidgets);
     expect(find.text('Вакцинация'), findsOneWidget);
     expect(find.text('Прогулка'), findsNothing);
     await tester.tap(find.textContaining('Фильтры').first);

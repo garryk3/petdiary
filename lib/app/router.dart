@@ -357,6 +357,20 @@ GoRouter buildRouter({required ServiceLocator locator}) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.healthHistory,
+        name: 'health-history',
+        builder: (context, state) => DiaryScreen(
+          title: AppLocalizations.of(context).healthProceduresHistory,
+          viewModel: DiaryViewModel(
+            repository: locator.get<DiaryEntryRepository>(),
+            petRepository: locator.get<PetRepository>(),
+            medicineRepository: locator.get<MedicineRepository>(),
+            activePet: locator.get<ActivePetController>(),
+            initialHealthOnly: true,
+          ),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.healthNew,
         name: 'health-new',
         builder: (context, state) => HealthFormScreen(

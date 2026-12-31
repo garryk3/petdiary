@@ -155,7 +155,7 @@ class _HealthScreenState extends State<HealthScreen> {
                             variant: AppButtonVariant.text,
                             icon: shadcn.LucideIcons.history,
                             onPressed: () =>
-                                context.go('${AppRoutes.diary}?filter=health'),
+                                context.push(AppRoutes.healthHistory),
                           ),
                         ],
                       ),

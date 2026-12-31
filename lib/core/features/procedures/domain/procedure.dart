@@ -35,7 +35,7 @@ final class ClockTime implements Comparable<ClockTime> {
 }
 
 /// Тип расписания процедуры.
-enum ProcedureScheduleType { daily, weekly, interval }
+enum ProcedureScheduleType { daily, weekly, interval, once }
 
 /// Единица интервала.
 enum ProcedureIntervalUnit { days, weeks, months }

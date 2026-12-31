@@ -230,4 +230,109 @@ void main() {
       vm.dispose();
     },
   );
+
+  test(
+    'одиночная прошедшая запись здоровья сохраняется в истории с датой записи',
+    () async {
+      final petId = await petRepository.create(
+        name: 'Рекс',
+        breed: '',
+        weightGrams: 10000,
+        notes: '',
+        emoji: '🐶',
+      );
+      final healthCategory = (await categoryRepository.getAll()).firstWhere(
+        (category) => category.isHealth,
+      );
+      final medicineId = await medicineRepository.create(
+        name: 'Вакцина',
+        description: '',
+      );
+      final vm = buildVm(initialPetId: petId);
+      await vm.init();
+      final ok = await vm.save(
+        categoryId: healthCategory.id,
+        petId: petId,
+        medicineId: medicineId,
+        title: 'Прививка от бешенства',
+        notes: 'клиника',
+        scheduleType: ProcedureScheduleType.once,
+        intervalValueRaw: '1',
+        intervalUnit: null,
+        intervalAnchor: null,
+        weekdaysMask: 0,
+        times: const [ClockTime(10, 30)],
+        startDate: const LocalDate(2026, 12, 20),
+        endDate: null,
+        active: true,
+        requiresData: false,
+        showOnHome: true,
+        notificationBody: 'Пора привить',
+        markDoneOnCreate: true,
+      );
+      expect(ok, isTrue);
+      final procedure = (await procedureRepository.getAll()).single;
+      expect(procedure.scheduleType, ProcedureScheduleType.once);
+      expect(procedure.startDate, const LocalDate(2026, 12, 20));
+      expect(await occurrenceRepository.forProcedure(procedure.id), isEmpty);
+      final entry = (await diaryRepository.watchAll().first).single;
+      expect(entry.procedureId, procedure.id);
+      expect(entry.medicineId, medicineId);
+      expect(entry.kind, DiaryEntryKind.medication);
+      final local = entry.occurredAt.toLocal();
+      expect(
+        DateTime(local.year, local.month, local.day, local.hour, local.minute),
+        DateTime(2026, 12, 20, 10, 30),
+      );
+      vm.dispose();
+    },
+  );
+
+  test(
+    'одиночная будущая запись здоровья создаёт запланированное вхождение',
+    () async {
+      final petId = await petRepository.create(
+        name: 'Рекс',
+        breed: '',
+        weightGrams: 10000,
+        notes: '',
+        emoji: '🐶',
+      );
+      final healthCategory = (await categoryRepository.getAll()).firstWhere(
+        (category) => category.isHealth,
+      );
+      final vm = buildVm(initialPetId: petId);
+      await vm.init();
+      final ok = await vm.save(
+        categoryId: healthCategory.id,
+        petId: petId,
+        medicineId: null,
+        title: 'Операция',
+        notes: '',
+        scheduleType: ProcedureScheduleType.once,
+        intervalValueRaw: '1',
+        intervalUnit: null,
+        intervalAnchor: null,
+        weekdaysMask: 0,
+        times: const [ClockTime(11, 0)],
+        startDate: const LocalDate(2027, 1, 5),
+        endDate: null,
+        active: true,
+        requiresData: false,
+        showOnHome: true,
+        notificationBody: 'Пора на операцию',
+      );
+      expect(ok, isTrue);
+      final procedure = (await procedureRepository.getAll()).single;
+      final occurrences = await occurrenceRepository.forProcedure(procedure.id);
+      expect(occurrences, hasLength(1));
+      expect(occurrences.single.status, ProcedureOccurrenceStatus.planned);
+      expect(
+        occurrences.single.scheduledAt.toLocal(),
+        DateTime(2027, 1, 5, 11),
+      );
+      expect(await diaryRepository.watchAll().first, isEmpty);
+      vm.dispose();
+    },
+  );
 }

@@ -148,7 +148,11 @@ class ProcedureFormViewModel {
     } else {
       intervalInvalid.value = false;
     }
-    endBeforeStart.value = endDate != null && endDate.compareTo(startDate) < 0;
+    final resolvedEndDate = scheduleType == ProcedureScheduleType.once
+        ? null
+        : endDate;
+    endBeforeStart.value =
+        resolvedEndDate != null && resolvedEndDate.compareTo(startDate) < 0;
 
     if (categoryInvalid.value ||
         medicineInvalid.value ||
@@ -181,7 +185,7 @@ class ProcedureFormViewModel {
           : 0,
       times: uniqueTimes,
       startDate: startDate,
-      endDate: endDate,
+      endDate: resolvedEndDate,
       active: active,
       requiresData: requiresData,
       showOnHome: showOnHome,
@@ -214,6 +218,8 @@ class ProcedureFormViewModel {
             title: resolvedTitle,
             notes: notes.trim(),
             medicineId: resolvedMedicineId,
+            startDate: startDate,
+            times: uniqueTimes,
             notificationBody: notificationBody,
           );
         }
@@ -244,6 +250,8 @@ class ProcedureFormViewModel {
     required String title,
     required String notes,
     required int? medicineId,
+    required LocalDate startDate,
+    required List<ClockTime> times,
     required String notificationBody,
   }) async {
     final now = _clock();
@@ -280,6 +288,14 @@ class ProcedureFormViewModel {
     }
     final petId = procedure.petId;
     if (petId == null) return;
+    final firstTime = times.isEmpty ? const ClockTime(9, 0) : times.first;
+    final occurredAt = DateTime(
+      startDate.year,
+      startDate.month,
+      startDate.day,
+      firstTime.hour,
+      firstTime.minute,
+    );
     await diaryRepository.create(
       petId: petId,
       kind: medicineId != null ? DiaryEntryKind.medication : DiaryEntryKind.vet,
@@ -287,7 +303,7 @@ class ProcedureFormViewModel {
       notes: notes,
       medicineId: medicineId,
       procedureId: procedure.id,
-      occurredAt: _clock(),
+      occurredAt: occurredAt,
     );
   }
 

@@ -62,6 +62,13 @@ void main() {
       await _settle(tester);
       expect(find.text('Новая процедура'), findsWidgets);
       expect(find.text('Здоровье'), findsWidgets);
+      final categorySelect = tester.widget<AppSelect<int>>(
+        find.byWidgetPredicate(
+          (widget) => widget is AppSelect<int> && widget.label == 'Категория',
+        ),
+      );
+      expect(categorySelect.enabled, isFalse);
+      expect(find.text('Один раз'), findsWidgets);
 
       // Пункт «Добавить новое» ведёт в список лекарств и возвращает назад.
       await tester.ensureVisible(find.text('Без лекарства'));

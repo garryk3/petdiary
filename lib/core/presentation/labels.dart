@@ -74,6 +74,8 @@ String procedureScheduleLabel(AppLocalizations l10n, Procedure procedure) {
           ? l10n.scheduleCompletionSuffix
           : l10n.scheduleFixedSuffix;
       return '$base$suffix';
+    case ProcedureScheduleType.once:
+      return l10n.scheduleOnceSummary(timesText);
   }
 }
 
