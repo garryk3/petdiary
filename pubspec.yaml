@@ -1,7 +1,7 @@
 name: petdiary
 description: "Дневник питомца — личный дневник по уходу за собакой (offline-first, Android 12+, glfuikit, RU)."
 publish_to: 'none'
-version: 0.3.0+4
+version: 0.4.0+5
 
 environment:
   sdk: ^3.14.0
