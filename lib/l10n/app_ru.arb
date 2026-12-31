@@ -205,14 +205,6 @@
   "@diaryEditTitle": {
     "description": "diaryEditTitle"
   },
-  "diaryFilterAll": "Все питомцы",
-  "@diaryFilterAll": {
-    "description": "diaryFilterAll"
-  },
-  "diaryFilterPet": "Питомец",
-  "@diaryFilterPet": {
-    "description": "diaryFilterPet"
-  },
   "diarySearchLabel": "Поиск",
   "@diarySearchLabel": {
     "description": "diarySearchLabel"
@@ -790,13 +782,9 @@
   "@analyticsPeriodMonth": {
     "description": "analyticsPeriodMonth"
   },
-  "analyticsPeriodAll": "Всё время",
+  "analyticsPeriodAll": "Всё",
   "@analyticsPeriodAll": {
     "description": "analyticsPeriodAll"
-  },
-  "analyticsTotalEntries": "Всего записей",
-  "@analyticsTotalEntries": {
-    "description": "analyticsTotalEntries"
   },
   "analyticsWalks": "Прогулок",
   "@analyticsWalks": {
@@ -810,14 +798,6 @@
   "@analyticsMedications": {
     "description": "analyticsMedications"
   },
-  "analyticsByKind": "По типам",
-  "@analyticsByKind": {
-    "description": "analyticsByKind"
-  },
-  "analyticsByPet": "По питомцам",
-  "@analyticsByPet": {
-    "description": "analyticsByPet"
-  },
   "analyticsEmptyTitle": "Нет данных",
   "@analyticsEmptyTitle": {
     "description": "analyticsEmptyTitle"
@@ -825,15 +805,6 @@
   "analyticsEmptyMessage": "Добавьте записи в дневник, чтобы увидеть статистику.",
   "@analyticsEmptyMessage": {
     "description": "analyticsEmptyMessage"
-  },
-  "analyticsCount": "{count}",
-  "@analyticsCount": {
-    "description": "analyticsCount",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "notificationsTitle": "Уведомления",
   "@notificationsTitle": {
@@ -979,30 +950,6 @@
   "healthUpcomingEmpty": "На ближайшее время процедур здоровья нет",
   "@healthUpcomingEmpty": {
     "description": "healthUpcomingEmpty"
-  },
-  "healthMedicinesSection": "Лекарства",
-  "@healthMedicinesSection": {
-    "description": "healthMedicinesSection"
-  },
-  "healthAddMedicine": "Добавить лекарство",
-  "@healthAddMedicine": {
-    "description": "healthAddMedicine"
-  },
-  "healthMedicationsEmpty": "Записей о приёме лекарств пока нет",
-  "@healthMedicationsEmpty": {
-    "description": "healthMedicationsEmpty"
-  },
-  "healthMedicationHistoryOpen": "Вся история",
-  "@healthMedicationHistoryOpen": {
-    "description": "healthMedicationHistoryOpen"
-  },
-  "healthPassportSection": "Прививки и ветпаспорт",
-  "@healthPassportSection": {
-    "description": "healthPassportSection"
-  },
-  "healthPassportEmpty": "Записей ветпаспорта пока нет",
-  "@healthPassportEmpty": {
-    "description": "healthPassportEmpty"
   },
   "healthPassportAdd": "Добавить запись",
   "@healthPassportAdd": {
@@ -2639,18 +2586,6 @@
   "@petWeightAddFailed": {
     "description": "petWeightAddFailed"
   },
-  "petProceduresSection": "Выполненные процедуры",
-  "@petProceduresSection": {
-    "description": "petProceduresSection"
-  },
-  "petAddHealthRecord": "Добавить процедуру",
-  "@petAddHealthRecord": {
-    "description": "petAddHealthRecord"
-  },
-  "petNoHealthRecords": "Процедур пока нет",
-  "@petNoHealthRecords": {
-    "description": "petNoHealthRecords"
-  },
   "petManagePetsTitle": "Питомцы",
   "@petManagePetsTitle": {
     "description": "petManagePetsTitle"
@@ -3150,7 +3085,7 @@
   "@procedureOnceDateLabel": {
     "description": "procedureOnceDateLabel"
   },
-  "analyticsTrendSummary": "График «{title}» ({granularity}): {count} точек, последнее {last}",
+  "analyticsTrendSummary": "График «{title}» ({granularity}): точек — {count}, последнее {last}",
   "@analyticsTrendSummary": {
     "description": "analyticsTrendSummary",
     "placeholders": {
@@ -3181,14 +3116,6 @@
   "@healthRecordsSection": {
     "description": "healthRecordsSection"
   },
-  "healthRecordsEmpty": "Записей о прививках и обработках пока нет",
-  "@healthRecordsEmpty": {
-    "description": "healthRecordsEmpty"
-  },
-  "healthKindEmpty": "Записей нет",
-  "@healthKindEmpty": {
-    "description": "healthKindEmpty"
-  },
   "procedureHealthKindLabel": "Подкатегория",
   "@procedureHealthKindLabel": {
     "description": "procedureHealthKindLabel"
@@ -3196,5 +3123,17 @@
   "procedureHealthKindNone": "Не указано",
   "@procedureHealthKindNone": {
     "description": "procedureHealthKindNone"
+  },
+  "healthHistoryAction": "История здоровья",
+  "@healthHistoryAction": {
+    "description": "healthHistoryAction"
+  },
+  "healthRecordsEmpty": "Записей о прививках и обработках пока нет",
+  "@healthRecordsEmpty": {
+    "description": "healthRecordsEmpty"
+  },
+  "procedureCategoryLockedHint": "Категория зафиксирована разделом «Здоровье»",
+  "@procedureCategoryLockedHint": {
+    "description": "procedureCategoryLockedHint"
   }
 }

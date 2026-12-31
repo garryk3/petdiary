@@ -203,8 +203,19 @@ class AppDatabase extends _$AppDatabase {
         );
       }
       if (from < 8) {
-        // v8: подкатегория процедуры здоровья (прививка, обработка и т.п.).
+        // v8: подкатегория процедуры здоровья (прививка, обработка и т.п.) и
+        // очистка процедур без питомца (после перехода экранов на строгий
+        // фильтр по активному питомцу они не должны оставаться сиротами).
         await _addColumnIfMissing(m, procedures, procedures.healthKind);
+        await customStatement(
+          'UPDATE procedures SET pet_id = (SELECT MIN(id) FROM pets) '
+          'WHERE pet_id IS NULL AND EXISTS (SELECT 1 FROM pets)',
+        );
+        await customStatement(
+          'DELETE FROM procedure_occurrences WHERE procedure_id IN '
+          '(SELECT id FROM procedures WHERE pet_id IS NULL)',
+        );
+        await customStatement('DELETE FROM procedures WHERE pet_id IS NULL');
       }
     },
     beforeOpen: (details) async {

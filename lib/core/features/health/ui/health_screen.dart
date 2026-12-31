@@ -118,21 +118,22 @@ class _HealthScreenState extends State<HealthScreen> {
                     else
                       for (final item in upcoming)
                         AppListTile(
-                          title: item.procedure.title.isEmpty
-                              ? item.category.name
-                              : item.procedure.title,
-                          subtitle: [
-                            formatter.formatDateTime(
-                              item.occurrence.scheduledAt,
-                            ),
-                            l10n.healthStatusUpcoming,
+                          title: [
                             if (item.procedure.healthKind != null)
                               healthProcedureKindLabel(
                                 l10n,
                                 item.procedure.healthKind!,
                               ),
-                            item.category.name,
+                            item.procedure.title.isEmpty
+                                ? item.category.name
+                                : item.procedure.title,
                           ].join(' · '),
+                          subtitle: [
+                            formatter.formatDateTime(
+                              item.occurrence.scheduledAt,
+                            ),
+                            l10n.healthStatusUpcoming,
+                          ].join('\n'),
                           leading: AppIcon(
                             ProcedureCategoryIcons.iconFor(
                               item.category.iconKey,
@@ -162,7 +163,7 @@ class _HealthScreenState extends State<HealthScreen> {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           AppButton(
-                            label: l10n.healthProceduresHistory,
+                            label: l10n.healthHistoryAction,
                             variant: AppButtonVariant.text,
                             icon: shadcn.LucideIcons.history,
                             onPressed: () =>
@@ -180,17 +181,16 @@ class _HealthScreenState extends State<HealthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final kind in HealthRecordKind.values)
-                      if (kind != HealthRecordKind.other ||
-                          records.any((record) => record.kind == kind)) ...[
-                        AppText(
-                          healthRecordKindLabel(l10n, kind),
-                          style: AppTheme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        if (records.where((r) => r.kind == kind).isEmpty)
-                          AppCard(child: AppText(l10n.healthKindEmpty))
-                        else
+                    if (records.isEmpty)
+                      AppCard(child: AppText(l10n.healthRecordsEmpty))
+                    else
+                      for (final kind in HealthRecordKind.values)
+                        if (records.any((record) => record.kind == kind)) ...[
+                          AppText(
+                            healthRecordKindLabel(l10n, kind),
+                            style: AppTheme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
                           AppListCard(
                             children: [
                               for (final record in records)
@@ -204,8 +204,8 @@ class _HealthScreenState extends State<HealthScreen> {
                                   ),
                             ],
                           ),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                     AppButton(
                       label: l10n.healthPassportAdd,
                       variant: AppButtonVariant.tonal,
@@ -396,41 +396,15 @@ class _HealthScreenState extends State<HealthScreen> {
       HealthStatus.dueSoon => l10n.healthStatusDueSoon,
       HealthStatus.overdue => l10n.healthStatusOverdue,
     };
-    final tone = switch (status) {
-      HealthStatus.done => AppStatusTone.success,
-      HealthStatus.upcoming => AppStatusTone.neutral,
-      HealthStatus.dueSoon => AppStatusTone.warning,
-      HealthStatus.overdue => AppStatusTone.error,
-    };
-    final meta = <String>[
-      healthRecordKindLabel(l10n, record.kind),
-      date.format(record.performedOn),
-      if (record.nextDate != null)
-        l10n.healthNextDateValue(date.format(record.nextDate!)),
-    ].join(' · ');
+    final dates = record.nextDate == null
+        ? date.format(record.performedOn)
+        : '${date.format(record.performedOn)} → ${date.format(record.nextDate!)}';
     return AppListTile(
       title: record.title,
-      subtitle: meta,
-      leading: AppIcon(
-        _recordIcon(record.kind),
-        color: AppTheme.of(context).colorScheme.primary,
-      ),
-      trailing: AppText(
-        statusLabel,
-        style: AppTheme.of(context).textTheme.labelMedium
-            .copyWith(color: resolveStatusToneColor(context, tone)),
-      ),
+      subtitle: '$statusLabel\n$dates',
       onTap: () => context.push(AppRoutes.healthEditPath(record.id)),
     );
   }
-
-  static IconData _recordIcon(HealthRecordKind kind) => switch (kind) {
-    HealthRecordKind.vaccination => shadcn.LucideIcons.syringe,
-    HealthRecordKind.deworming => shadcn.LucideIcons.pill,
-    HealthRecordKind.parasite => shadcn.LucideIcons.shieldCheck,
-    HealthRecordKind.checkup => shadcn.LucideIcons.stethoscope,
-    HealthRecordKind.other => shadcn.LucideIcons.heartPulse,
-  };
 
   Future<void> _showAddWeightDialog(
     AppLocalizations l10n,
@@ -439,6 +413,7 @@ class _HealthScreenState extends State<HealthScreen> {
     final weightController = TextEditingController();
     final noteController = TextEditingController();
     var date = DateTime.now();
+    var saving = false;
     final added = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -461,7 +436,24 @@ class _HealthScreenState extends State<HealthScreen> {
                 errorText: vm.weightEntryInvalid.value
                     ? l10n.weightValueInvalid
                     : null,
+                onChanged: (_) {
+                  if (vm.weightEntryInvalid.value ||
+                      vm.weightSaveFailed.value) {
+                    setDialogState(() {
+                      vm.weightEntryInvalid.value = false;
+                      vm.weightSaveFailed.value = false;
+                    });
+                  }
+                },
               ),
+              if (vm.weightSaveFailed.value) ...[
+                const SizedBox(height: AppSpacing.xs),
+                AppInlineMessage(
+                  message: l10n.petWeightAddFailed,
+                  tone: AppStatusTone.error,
+                  liveRegion: true,
+                ),
+              ],
               const SizedBox(height: AppSpacing.sm),
               AppDatePickerField(
                 label: l10n.weightDateLabel,
@@ -488,19 +480,23 @@ class _HealthScreenState extends State<HealthScreen> {
             ),
             AppButton(
               label: l10n.save,
-              onPressed: () async {
-                final ok = await vm.addWeight(
-                  measuredOn: LocalDate.fromDateTime(date),
-                  weightRaw: weightController.text,
-                  note: noteController.text,
-                );
-                if (!dialogContext.mounted) return;
-                if (ok) {
-                  Navigator.of(dialogContext).pop(true);
-                } else {
-                  setDialogState(() {});
-                }
-              },
+              pending: saving,
+              onPressed: saving
+                  ? null
+                  : () async {
+                      setDialogState(() => saving = true);
+                      final ok = await vm.addWeight(
+                        measuredOn: LocalDate.fromDateTime(date),
+                        weightRaw: weightController.text,
+                        note: noteController.text,
+                      );
+                      if (!dialogContext.mounted) return;
+                      if (ok) {
+                        Navigator.of(dialogContext).pop(true);
+                      } else {
+                        setDialogState(() => saving = false);
+                      }
+                    },
             ),
           ],
         ),

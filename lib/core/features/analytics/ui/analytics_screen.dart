@@ -85,14 +85,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             );
           }
           final noData = l10n.analyticsNoDataValue;
-          final avgWalks = formatDecimal(vm.avgWalksPerDay);
+          final avgWalks = vm.filteredEntries.isEmpty
+              ? noData
+              : formatDecimal(vm.avgWalksPerDay);
           final avgDuration = vm.avgWalkDuration == null
               ? noData
               : l10n.analyticsMinutesValue(formatDecimal(vm.avgWalkDuration!));
           final avgFood = vm.avgFoodPerDay == null
               ? noData
               : l10n.feedingGramsValue(formatDecimal(vm.avgFoodPerDay!));
-          final avgFeedings = formatDecimal(vm.avgFeedingsPerDay);
+          final avgFeedings = vm.filteredEntries.isEmpty
+              ? noData
+              : formatDecimal(vm.avgFeedingsPerDay);
           final weights = vm.filteredWeights;
           final chartData = vm.weightChartData;
           final latest = vm.latestWeightGrams;

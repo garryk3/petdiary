@@ -68,8 +68,11 @@ void main() {
         ),
       );
       expect(categorySelect.enabled, isFalse);
-      expect(find.text('Один раз'), findsWidgets);
       expect(find.text('Подкатегория'), findsOneWidget);
+      expect(
+        find.text('Категория зафиксирована разделом «Здоровье»'),
+        findsOneWidget,
+      );
 
       // Пункт «Добавить новое» ведёт в список лекарств и возвращает назад.
       await tester.ensureVisible(find.text('Без лекарства'));
@@ -104,6 +107,13 @@ void main() {
         'Вакцинация',
       );
       await _settle(tester);
+      await tester.scrollUntilVisible(
+        find.text('Тип расписания'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _settle(tester);
+      expect(find.text('Один раз'), findsWidgets);
       await _tapScrolled(tester, find.widgetWithText(AppButton, 'Сохранить'));
 
       final procedures = await locator.get<AppDatabase>().proceduresDao.all();

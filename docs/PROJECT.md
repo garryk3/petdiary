@@ -9,7 +9,7 @@
 - SQLite через Drift (`drift_flutter`); generated Drift и l10n коммитятся.
 - `go_router`, `flutter_localizations` + `intl`, русская локаль.
 - Manual DI через конструкторы, feature-first внутри `lib/core/features/`.
-- UI-ядро `shadcn_flutter` (`ShadcnApp.router`); дизайн-система — пакет `glfuikit ^0.4.0` (`package:glfuikit/glfuikit.dart`): `AppPeriodField`, `AppCollapsibleFilterPanel`, `AppScrollAwareArea/Header/Section` и др.
+- UI-ядро `shadcn_flutter` (`ShadcnApp.router`); дизайн-система — пакет `glfuikit ^0.4.1` (`package:glfuikit/glfuikit.dart`): `AppPeriodField`, `AppCollapsibleFilterPanel`, `AppScrollAwareArea/Header/Section` и др.
 - Тема — «весёлая» палитра `AppThemePalette.cheerful` (тёплые кремовые поверхности + коралловый/бирюзовый/ягодный акценты; WCAG AA в светлой и тёмной темах), задана в `glfuikit` и подключена через `AppBrandTheme.palette`. Никаких других дизайн-систем.
 - Системные уведомления — `flutter_local_notifications` + `timezone` + `flutter_timezone`; разрешения/точные будильники/оптимизация батареи адаптированы из FitnessAppAI. In-app лента уведомлений — Drift-таблица `notifications`, колокольчик с бейджем.
 - Backup — полный SQLite snapshot (`VACUUM INTO`), импорт с candidate-валидацией, rollback и перезапуском приложения.
@@ -41,4 +41,4 @@
 
 - Android-эмулятор: любой доступный AVD (x86_64, Android 16); SDK `~/Android/Sdk`; JDK 21. Детали — `docs/AGENTS_DETAILS.md`.
 - Integration: `flutter test integration_test -d linux`, только после вопроса владельцу перед PR; в CI не запускается.
-- Зависимость `glfuikit: ^0.4.0` (pub.dev, исходный `garryk3/flutter-uikit`) с палитрой `AppThemePalette.cheerful`.
+- Зависимость `glfuikit: ^0.4.1` (pub.dev, исходный `garryk3/flutter-uikit`) с палитрой `AppThemePalette.cheerful`.

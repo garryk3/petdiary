@@ -143,9 +143,11 @@ final class PetRepositoryImpl implements PetRepository {
     await feeding.deleteForPet(id);
     await documents.deleteForPet(id);
     await db.customStatement(
-      'UPDATE procedures SET pet_id = NULL WHERE pet_id = ?',
+      'DELETE FROM procedure_occurrences WHERE procedure_id IN '
+      '(SELECT id FROM procedures WHERE pet_id = ?)',
       [id],
     );
+    await db.customStatement('DELETE FROM procedures WHERE pet_id = ?', [id]);
     await pets.deleteById(id);
   });
 

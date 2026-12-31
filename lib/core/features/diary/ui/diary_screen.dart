@@ -100,9 +100,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
             );
           }
           final pets = vm.pets.value;
-          final activePet = vm.activePetId == null
-              ? null
-              : pets[vm.activePetId];
           final entries = vm.visibleEntries;
           final hasAnyForActivePet =
               vm.filteredEntries.isNotEmpty || vm.hasActiveFilters;
@@ -243,13 +240,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         ),
                       );
                     }
-                    return _entryTile(
-                      context,
-                      l10n,
-                      vm,
-                      entries[index],
-                      activePet?.id,
-                    );
+                    return _entryTile(context, l10n, vm, entries[index]);
                   },
                 );
           return AppScrollAwareSection(
@@ -267,19 +258,15 @@ class _DiaryScreenState extends State<DiaryScreen> {
     AppLocalizations l10n,
     DiaryViewModel vm,
     DiaryEntry entry,
-    int? activePetId,
   ) {
     final theme = AppTheme.of(context);
-    final pet = vm.pets.value[entry.petId];
     final date = const DateFormatter();
     final medicine = entry.medicineId == null
         ? null
         : vm.medicines.value[entry.medicineId];
     final meta = <String>[
-      if (pet != null && activePetId == null) '${pet.emoji} ${pet.name}',
-      diaryKindLabel(l10n, entry.kind),
-      if (medicine != null) medicine.name,
       date.formatDateTime(entry.occurredAt),
+      if (medicine != null) medicine.name,
       if (entry.durationMinutes != null)
         l10n.diaryDuration(entry.durationMinutes!),
     ];

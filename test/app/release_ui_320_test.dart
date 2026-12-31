@@ -4,11 +4,15 @@ import 'package:glfuikit/glfuikit.dart';
 import 'package:petdiary/app/app.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/di/service_locator.dart';
+import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/health/domain/health_record.dart';
+import 'package:petdiary/core/features/health/domain/health_record_repository.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
 
 import 'test_app_locator.dart';
 
@@ -191,12 +195,12 @@ void main() {
     await _settle(tester);
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('История процедур здоровья'),
+      find.text('История здоровья'),
       250,
       scrollable: scrollable,
     );
     await _settle(tester);
-    await tester.tap(find.text('История процедур здоровья'));
+    await tester.tap(find.text('История здоровья'));
     await _settle(tester);
     expect(find.text('История процедур здоровья'), findsWidgets);
     expect(find.text('Вакцинация'), findsOneWidget);
@@ -259,4 +263,55 @@ void main() {
       await _dispose(tester, locator);
     },
   );
+
+  testWidgets('Здоровье на 320dp/1.3: кнопка истории и записи не обрезаются', (
+    tester,
+  ) async {
+    _useNarrowLargeText(tester, height: 923);
+    final locator = await buildTestLocator();
+    final petId = await locator.get<PetRepository>().create(
+      name: 'Рекс',
+      breed: '',
+      weightGrams: 12000,
+      notes: '',
+      emoji: '🐶',
+    );
+    await locator.get<HealthRecordRepository>().create(
+      petId: petId,
+      kind: HealthRecordKind.vaccination,
+      title: 'Прививка от бешенства',
+      performedOn: const LocalDate(2026, 12, 1),
+      nextDate: const LocalDate(2027, 1, 15),
+    );
+    await locator.get<WeightRepository>().create(
+      petId: petId,
+      measuredOn: const LocalDate(2026, 12, 20),
+      weightGrams: 12500,
+      note: '',
+    );
+    await tester.pumpWidget(PetDiaryApp(locator: locator));
+    await _settle(tester);
+    await tester.tap(find.bySemanticsLabel('Здоровье').last);
+    await _settle(tester);
+    expect(find.text('История здоровья'), findsOneWidget);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Прививки и обработки'),
+      200,
+      scrollable: scrollable,
+    );
+    await _settle(tester);
+    expect(find.text('Прививка'), findsOneWidget);
+    expect(find.text('Прививка от бешенства'), findsOneWidget);
+    expect(find.textContaining('→'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('История веса'),
+      200,
+      scrollable: scrollable,
+    );
+    await _settle(tester);
+    expect(find.text('Добавить взвешивание'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await _dispose(tester, locator);
+  });
 }

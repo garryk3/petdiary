@@ -61,12 +61,12 @@ void main() {
       Future<void> openHistory() async {
         final scrollable = find.byType(Scrollable).first;
         await tester.scrollUntilVisible(
-          find.text('История процедур здоровья'),
+          find.text('История здоровья'),
           250,
           scrollable: scrollable,
         );
         await _settle(tester);
-        await tester.tap(find.text('История процедур здоровья'));
+        await tester.tap(find.text('История здоровья'));
         await _settle(tester);
       }
 

@@ -62,13 +62,20 @@ void main() {
         notes: '',
         occurredAt: DateTime.now(),
       );
-      await locator.get<HealthRecordRepository>().create(
-        petId: petId,
-        kind: HealthRecordKind.vaccination,
-        title: 'Прививка от бешенства',
-        performedOn: const LocalDate(2026, 12, 1),
-        nextDate: const LocalDate(2027, 1, 15),
-      );
+      for (final record in [
+        (HealthRecordKind.vaccination, 'Прививка от бешенства', true),
+        (HealthRecordKind.deworming, 'Глистогонка', false),
+        (HealthRecordKind.parasite, 'Капли от клещей', false),
+        (HealthRecordKind.checkup, 'Осмотр врача', false),
+      ]) {
+        await locator.get<HealthRecordRepository>().create(
+          petId: petId,
+          kind: record.$1,
+          title: record.$2,
+          performedOn: const LocalDate(2026, 12, 1),
+          nextDate: record.$3 ? const LocalDate(2027, 1, 15) : null,
+        );
+      }
       await locator.get<WeightRepository>().create(
         petId: petId,
         measuredOn: const LocalDate(2026, 12, 20),
@@ -87,7 +94,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Добавить процедуру'), findsOneWidget);
-      expect(find.text('История процедур здоровья'), findsOneWidget);
+      expect(find.text('История здоровья'), findsOneWidget);
       expect(find.text('Лекарства'), findsNothing);
       expect(find.text('Прививки и ветпаспорт'), findsNothing);
       expect(find.text('Антигистамин'), findsNothing);
@@ -105,6 +112,10 @@ void main() {
       expect(find.text('Обработка от блох и клещей'), findsOneWidget);
       expect(find.text('Осмотр'), findsOneWidget);
       expect(find.text('Прививка от бешенства'), findsOneWidget);
+      expect(find.text('Дегельминтизация'), findsOneWidget);
+      expect(find.text('Глистогонка'), findsOneWidget);
+      expect(find.text('Капли от клещей'), findsOneWidget);
+      expect(find.text('Осмотр врача'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('История веса'),
         250,

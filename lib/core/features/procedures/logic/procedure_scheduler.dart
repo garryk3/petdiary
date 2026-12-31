@@ -46,6 +46,9 @@ class ProcedureScheduler {
     required String notificationBody,
     bool regenerate = false,
   }) async {
+    // Процедура без питомца (legacy/осиротевшая) не должна планировать
+    // уведомления: экраны показывают только процедуры активного питомца.
+    if (procedure.petId == null) return;
     final oldOccurrences = await occurrences.forProcedure(procedure.id);
 
     if (!procedure.active) {

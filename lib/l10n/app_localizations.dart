@@ -391,18 +391,6 @@ abstract class AppLocalizations {
   /// **'Редактировать запись'**
   String get diaryEditTitle;
 
-  /// diaryFilterAll
-  ///
-  /// In ru, this message translates to:
-  /// **'Все питомцы'**
-  String get diaryFilterAll;
-
-  /// diaryFilterPet
-  ///
-  /// In ru, this message translates to:
-  /// **'Питомец'**
-  String get diaryFilterPet;
-
   /// diarySearchLabel
   ///
   /// In ru, this message translates to:
@@ -1204,14 +1192,8 @@ abstract class AppLocalizations {
   /// analyticsPeriodAll
   ///
   /// In ru, this message translates to:
-  /// **'Всё время'**
+  /// **'Всё'**
   String get analyticsPeriodAll;
-
-  /// analyticsTotalEntries
-  ///
-  /// In ru, this message translates to:
-  /// **'Всего записей'**
-  String get analyticsTotalEntries;
 
   /// analyticsWalks
   ///
@@ -1231,18 +1213,6 @@ abstract class AppLocalizations {
   /// **'Лекарств'**
   String get analyticsMedications;
 
-  /// analyticsByKind
-  ///
-  /// In ru, this message translates to:
-  /// **'По типам'**
-  String get analyticsByKind;
-
-  /// analyticsByPet
-  ///
-  /// In ru, this message translates to:
-  /// **'По питомцам'**
-  String get analyticsByPet;
-
   /// analyticsEmptyTitle
   ///
   /// In ru, this message translates to:
@@ -1254,12 +1224,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавьте записи в дневник, чтобы увидеть статистику.'**
   String get analyticsEmptyMessage;
-
-  /// analyticsCount
-  ///
-  /// In ru, this message translates to:
-  /// **'{count}'**
-  String analyticsCount(int count);
 
   /// notificationsTitle
   ///
@@ -1440,42 +1404,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'На ближайшее время процедур здоровья нет'**
   String get healthUpcomingEmpty;
-
-  /// healthMedicinesSection
-  ///
-  /// In ru, this message translates to:
-  /// **'Лекарства'**
-  String get healthMedicinesSection;
-
-  /// healthAddMedicine
-  ///
-  /// In ru, this message translates to:
-  /// **'Добавить лекарство'**
-  String get healthAddMedicine;
-
-  /// healthMedicationsEmpty
-  ///
-  /// In ru, this message translates to:
-  /// **'Записей о приёме лекарств пока нет'**
-  String get healthMedicationsEmpty;
-
-  /// healthMedicationHistoryOpen
-  ///
-  /// In ru, this message translates to:
-  /// **'Вся история'**
-  String get healthMedicationHistoryOpen;
-
-  /// healthPassportSection
-  ///
-  /// In ru, this message translates to:
-  /// **'Прививки и ветпаспорт'**
-  String get healthPassportSection;
-
-  /// healthPassportEmpty
-  ///
-  /// In ru, this message translates to:
-  /// **'Записей ветпаспорта пока нет'**
-  String get healthPassportEmpty;
 
   /// healthPassportAdd
   ///
@@ -3695,24 +3623,6 @@ abstract class AppLocalizations {
   /// **'Не удалось добавить взвешивание'**
   String get petWeightAddFailed;
 
-  /// petProceduresSection
-  ///
-  /// In ru, this message translates to:
-  /// **'Выполненные процедуры'**
-  String get petProceduresSection;
-
-  /// petAddHealthRecord
-  ///
-  /// In ru, this message translates to:
-  /// **'Добавить процедуру'**
-  String get petAddHealthRecord;
-
-  /// petNoHealthRecords
-  ///
-  /// In ru, this message translates to:
-  /// **'Процедур пока нет'**
-  String get petNoHealthRecords;
-
   /// petManagePetsTitle
   ///
   /// In ru, this message translates to:
@@ -4442,7 +4352,7 @@ abstract class AppLocalizations {
   /// analyticsTrendSummary
   ///
   /// In ru, this message translates to:
-  /// **'График «{title}» ({granularity}): {count} точек, последнее {last}'**
+  /// **'График «{title}» ({granularity}): точек — {count}, последнее {last}'**
   String analyticsTrendSummary(
     String title,
     String granularity,
@@ -4462,18 +4372,6 @@ abstract class AppLocalizations {
   /// **'Прививки и обработки'**
   String get healthRecordsSection;
 
-  /// healthRecordsEmpty
-  ///
-  /// In ru, this message translates to:
-  /// **'Записей о прививках и обработках пока нет'**
-  String get healthRecordsEmpty;
-
-  /// healthKindEmpty
-  ///
-  /// In ru, this message translates to:
-  /// **'Записей нет'**
-  String get healthKindEmpty;
-
   /// procedureHealthKindLabel
   ///
   /// In ru, this message translates to:
@@ -4485,6 +4383,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не указано'**
   String get procedureHealthKindNone;
+
+  /// healthHistoryAction
+  ///
+  /// In ru, this message translates to:
+  /// **'История здоровья'**
+  String get healthHistoryAction;
+
+  /// healthRecordsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о прививках и обработках пока нет'**
+  String get healthRecordsEmpty;
+
+  /// procedureCategoryLockedHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория зафиксирована разделом «Здоровье»'**
+  String get procedureCategoryLockedHint;
 }
 
 class _AppLocalizationsDelegate

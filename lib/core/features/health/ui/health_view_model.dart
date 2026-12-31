@@ -14,6 +14,7 @@ import 'package:petdiary/core/features/procedures/domain/procedure_occurrence.da
 import 'package:petdiary/core/features/procedures/domain/procedure_repositories.dart';
 import 'package:petdiary/core/features/weight/domain/weight_entry.dart';
 import 'package:petdiary/core/features/weight/domain/weight_repository.dart';
+import 'package:petdiary/core/features/weight/logic/weight_sync.dart';
 import 'package:signals/signals.dart';
 
 /// Ближайшее вхождение процедуры категории «Здоровье».
@@ -62,6 +63,7 @@ class HealthViewModel {
   final Signal<bool> loading = signal(true);
   final Signal<bool> failed = signal(false);
   final Signal<bool> weightEntryInvalid = signal(false);
+  final Signal<bool> weightSaveFailed = signal(false);
 
   StreamSubscription<List<ProcedureOccurrence>>? _occurrencesSub;
   StreamSubscription<List<Procedure>>? _proceduresSub;
@@ -227,8 +229,9 @@ class HealthViewModel {
   }) async {
     final id = activePetId;
     if (_disposed || id == null) return false;
-    final grams = _parseWeight(weightRaw);
+    final grams = parseWeightKgToGrams(weightRaw);
     weightEntryInvalid.value = grams == null;
+    weightSaveFailed.value = false;
     if (grams == null) return false;
     try {
       await weightRepository.create(
@@ -237,34 +240,16 @@ class HealthViewModel {
         weightGrams: grams,
         note: note.trim(),
       );
-      await _syncLatestWeight(id);
+      await syncLatestPetWeight(
+        petRepository: petRepository,
+        weightRepository: weightRepository,
+        petId: id,
+      );
       return true;
     } catch (_) {
+      weightSaveFailed.value = true;
       return false;
     }
-  }
-
-  Future<void> _syncLatestWeight(int petId) async {
-    final pet = await petRepository.findById(petId);
-    if (pet == null) return;
-    final all = await weightRepository.getAll();
-    final list = all.where((entry) => entry.petId == petId).toList();
-    if (list.isEmpty) return;
-    list.sort((a, b) {
-      final byDate = a.measuredOn.compareTo(b.measuredOn);
-      return byDate != 0 ? byDate : a.id.compareTo(b.id);
-    });
-    final latest = list.last;
-    if (pet.weightGrams == latest.weightGrams) return;
-    await petRepository.update(pet.copyWith(weightGrams: latest.weightGrams));
-  }
-
-  static int? _parseWeight(String raw) {
-    final text = raw.trim().replaceAll(',', '.');
-    if (text.isEmpty) return null;
-    final value = double.tryParse(text);
-    if (value == null || value <= 0 || value > 500) return null;
-    return (value * 1000).round();
   }
 
   List<DiaryEntry> get _activeEntries {

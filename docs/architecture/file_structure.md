@@ -56,15 +56,15 @@ assets/
 test/
 ├── app/{test_app_locator,app_smoke_test,care_flow_test,settings_screen_test}.dart
 ├── core/database|media|notifications|features/...  # зеркало lib/core
-├── generated_migrations/               # schema_v1…v7 и helper миграционных тестов
+├── generated_migrations/               # schema_v1…v8 и helper миграционных тестов
 └── ...
 
 integration_test/                     # e2e (локально на Linux, не в CI)
 tool/                                 # служебные утилиты (пока README)
 vendor/restrict_raw_flutter/          # вендорный форк analyzer-плагина (Dart 3.14)
-drift_schemas/                        # JSON-дампы схемы (drift_schema_v1.json … drift_schema_v7.json)
+drift_schemas/                        # JSON-дампы схемы (drift_schema_v1.json … drift_schema_v8.json)
 docs/                                 # процессные и архитектурные документы
 .agents/                              # rules, skills, agents (opencode симлинки в .opencode/agents)
 ```
 
-Пакет темы/UI — внешний `glfuikit: ^0.4.0` (pub.dev). App-специфичные цвета — только `lib/app/theme/` (палитра выбирается из `glfuikit`, литералов hex в feature UI нет).
+Пакет темы/UI — внешний `glfuikit: ^0.4.1` (pub.dev). App-специфичные цвета — только `lib/app/theme/` (палитра выбирается из `glfuikit`, литералов hex в feature UI нет).

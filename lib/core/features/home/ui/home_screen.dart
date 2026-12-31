@@ -81,11 +81,6 @@ class _HomeScreenState extends State<HomeScreen> {
             NotificationBell(repository: repository),
         ],
       ),
-      floatingActionButton: AppFloatingActionButton(
-        icon: shadcn.LucideIcons.plus,
-        tooltip: l10n.homeQuickAdd,
-        onPressed: () => context.push(AppRoutes.entryNew),
-      ),
       body: SignalBuilder(
         builder: (context) {
           final vm = _viewModel;
@@ -340,6 +335,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 AppText(subtitle, style: theme.textTheme.bodyMedium),
               ],
             ),
+          ),
+          AppIconButton(
+            icon: shadcn.LucideIcons.plus,
+            tooltip: l10n.homeQuickAdd,
+            onPressed: () => context.push(AppRoutes.entryNew),
           ),
           if (pets.length > 1)
             AppIconButton(

@@ -302,6 +302,15 @@ class _ProcedureFormScreenState extends State<ProcedureFormScreen> {
                       ],
                       onChanged: (value) => setState(() => _categoryId = value),
                     ),
+                  if (!vm.isEditing &&
+                      _viewModel.initialCategoryKey == 'health')
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: AppInlineMessage(
+                        message: l10n.procedureCategoryLockedHint,
+                        tone: AppStatusTone.neutral,
+                      ),
+                    ),
                   if (isHealth) ...[
                     AppSelect<HealthProcedureKind?>(
                       label: l10n.procedureHealthKindLabel,
