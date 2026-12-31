@@ -55,15 +55,10 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  AppSkeleton(width: double.infinity, height: 64),
-                  SizedBox(height: AppSpacing.xs),
-                  AppSkeleton(width: double.infinity, height: 64),
-                ],
-              ),
+            return const AppSkeletonList(
+              itemCount: 2,
+              itemHeight: 64,
+              spacing: AppSpacing.xs,
             );
           }
           if (vm.failed.value) {
@@ -92,25 +87,24 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
               AppSpacing.xl,
             ),
             children: [
-              for (final medicine in medicines) ...[
-                AppCard(
-                  padding: EdgeInsets.zero,
-                  child: AppListTile(
-                    title: medicine.name,
-                    subtitle: medicine.description.trim().isEmpty
-                        ? null
-                        : medicine.description.trim(),
-                    leading: AppIcon(
-                      shadcn.LucideIcons.pill,
-                      color: AppTheme.of(context).colorScheme.primary,
+              AppListCard(
+                children: [
+                  for (final medicine in medicines)
+                    AppListTile(
+                      title: medicine.name,
+                      subtitle: medicine.description.trim().isEmpty
+                          ? null
+                          : medicine.description.trim(),
+                      leading: AppIcon(
+                        shadcn.LucideIcons.pill,
+                        color: AppTheme.of(context).colorScheme.primary,
+                      ),
+                      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+                      onTap: () =>
+                          context.push(AppRoutes.medicineEditPath(medicine.id)),
                     ),
-                    trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
-                    onTap: () =>
-                        context.push(AppRoutes.medicineEditPath(medicine.id)),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
+                ],
+              ),
             ],
           );
         },

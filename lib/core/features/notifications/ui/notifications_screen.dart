@@ -54,18 +54,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  AppSkeleton(width: double.infinity, height: 56),
-                  SizedBox(height: AppSpacing.sm),
-                  AppSkeleton(width: double.infinity, height: 56),
-                  SizedBox(height: AppSpacing.sm),
-                  AppSkeleton(width: double.infinity, height: 56),
-                ],
-              ),
-            );
+            return const AppSkeletonList(itemCount: 3, itemHeight: 56);
           }
           if (vm.failed.value) {
             return AppErrorState(
@@ -102,19 +91,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                 ),
               Expanded(
-                child: AppListView.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _tile(context, l10n, vm, items[index]),
-                      if (index < items.length - 1)
-                        const AppDivider(
-                          indent: AppSpacing.md,
-                          endIndent: AppSpacing.md,
-                        ),
-                    ],
+                child: AppListView(
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.md,
+                    right: AppSpacing.md,
+                    bottom: AppSpacing.xl,
                   ),
+                  children: [
+                    AppListCard(
+                      children: [
+                        for (final item in items)
+                          _tile(context, l10n, vm, item),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -137,7 +127,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final title = _title(l10n, notification);
     final icon = switch (notification.type) {
       AppNotificationType.petAdded => shadcn.LucideIcons.pawPrint,
-      AppNotificationType.entryAdded => shadcn.LucideIcons.bookHeart,
+      AppNotificationType.entryAdded => shadcn.LucideIcons.notebookPen,
       AppNotificationType.reminderCreated => shadcn.LucideIcons.alarmClock,
       AppNotificationType.procedureCreated => shadcn.LucideIcons.listChecks,
       AppNotificationType.healthAdded => shadcn.LucideIcons.syringe,

@@ -1,4 +1,5 @@
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
+import 'package:petdiary/core/features/health/domain/health_record.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
 
@@ -14,6 +15,28 @@ String diaryKindLabel(AppLocalizations l10n, DiaryEntryKind kind) =>
       DiaryEntryKind.training => l10n.entryKindTraining,
       DiaryEntryKind.symptom => l10n.entryKindSymptom,
       DiaryEntryKind.note => l10n.entryKindNote,
+    };
+
+/// Локализованное название подкатегории процедуры здоровья.
+String healthProcedureKindLabel(
+  AppLocalizations l10n,
+  HealthProcedureKind kind,
+) => switch (kind) {
+  HealthProcedureKind.vaccination => l10n.healthKindVaccination,
+  HealthProcedureKind.deworming => l10n.healthKindDeworming,
+  HealthProcedureKind.parasite => l10n.healthKindParasite,
+  HealthProcedureKind.checkup => l10n.healthKindCheckup,
+  HealthProcedureKind.other => l10n.healthKindOther,
+};
+
+/// Локализованное название вида записи о прививке/обработке.
+String healthRecordKindLabel(AppLocalizations l10n, HealthRecordKind kind) =>
+    switch (kind) {
+      HealthRecordKind.vaccination => l10n.healthKindVaccination,
+      HealthRecordKind.deworming => l10n.healthKindDeworming,
+      HealthRecordKind.parasite => l10n.healthKindParasite,
+      HealthRecordKind.checkup => l10n.healthKindCheckup,
+      HealthRecordKind.other => l10n.healthKindOther,
     };
 
 /// Короткое название дня недели (1 = пн … 7 = вс).
@@ -74,6 +97,8 @@ String procedureScheduleLabel(AppLocalizations l10n, Procedure procedure) {
           ? l10n.scheduleCompletionSuffix
           : l10n.scheduleFixedSuffix;
       return '$base$suffix';
+    case ProcedureScheduleType.once:
+      return l10n.scheduleOnceSummary(timesText);
   }
 }
 

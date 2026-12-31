@@ -1,10 +1,17 @@
+import 'dart:async';
+
 import 'package:petdiary/core/domain/local_date.dart';
+import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
+import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
+import 'package:petdiary/core/features/health/domain/medicine.dart';
+import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/notifications/domain/notification.dart';
 import 'package:petdiary/core/features/notifications/domain/notification_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_category.dart';
+import 'package:petdiary/core/features/procedures/domain/procedure_occurrence.dart';
 import 'package:petdiary/core/features/procedures/domain/procedure_repositories.dart';
 import 'package:petdiary/core/features/procedures/logic/procedure_scheduler.dart';
 import 'package:signals/signals.dart';
@@ -17,42 +24,61 @@ class ProcedureFormViewModel {
     required this.petRepository,
     required this.notifications,
     required this.scheduler,
+    required this.medicineRepository,
+    required this.occurrenceRepository,
+    required this.diaryRepository,
     this.procedureId,
     this.initialCategoryKey,
     this.initialPetId,
-  });
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final ProcedureRepository repository;
   final ProcedureCategoryRepository categoryRepository;
   final PetRepository petRepository;
   final NotificationRepository notifications;
   final ProcedureScheduler scheduler;
+  final MedicineRepository medicineRepository;
+  final ProcedureOccurrenceRepository occurrenceRepository;
+  final DiaryEntryRepository diaryRepository;
   final int? procedureId;
   final String? initialCategoryKey;
   final int? initialPetId;
+  final DateTime Function() _clock;
 
   final Signal<Procedure?> existing = signal(null);
   final Signal<List<ProcedureCategory>> categories = signal(const []);
   final Signal<List<Pet>> pets = signal(const []);
+  final Signal<List<Medicine>> medicines = signal(const []);
   final Signal<bool> loading = signal(false);
   final Signal<bool> saving = signal(false);
   final Signal<bool> categoryInvalid = signal(false);
+  final Signal<bool> medicineInvalid = signal(false);
   final Signal<bool> timesInvalid = signal(false);
   final Signal<bool> weekdaysInvalid = signal(false);
   final Signal<bool> intervalInvalid = signal(false);
   final Signal<bool> endBeforeStart = signal(false);
   final Signal<bool> saveFailed = signal(false);
 
+  StreamSubscription<List<Medicine>>? _medicinesSub;
   bool _disposed = false;
   bool get isEditing => procedureId != null;
 
   Future<void> init() async {
     loading.value = true;
+    saveFailed.value = false;
+    _medicinesSub?.cancel();
+    _medicinesSub = medicineRepository.watchAll().listen((list) {
+      if (_disposed) return;
+      medicines.value = list;
+    }, onError: (Object _) {});
     try {
       final loadedCategories = await categoryRepository.getAll();
       if (!_disposed) categories.value = loadedCategories;
       final loadedPets = await petRepository.getAll();
       if (!_disposed) pets.value = loadedPets;
+      final loadedMedicines = await medicineRepository.getAll();
+      if (!_disposed) medicines.value = loadedMedicines;
       if (procedureId != null) {
         final procedure = await repository.findById(procedureId!);
         if (!_disposed) existing.value = procedure;
@@ -67,6 +93,8 @@ class ProcedureFormViewModel {
   Future<bool> save({
     required int? categoryId,
     required int? petId,
+    required int? medicineId,
+    HealthProcedureKind? healthKind,
     required String title,
     required String notes,
     required ProcedureScheduleType scheduleType,
@@ -81,6 +109,7 @@ class ProcedureFormViewModel {
     required bool requiresData,
     required bool showOnHome,
     required String notificationBody,
+    bool markDoneOnCreate = false,
   }) async {
     if (_disposed || saving.value) return false;
     ProcedureCategory? category;
@@ -93,6 +122,12 @@ class ProcedureFormViewModel {
       }
     }
     categoryInvalid.value = category == null;
+    final isHealth = category?.isHealth ?? false;
+    final resolvedMedicineId = isHealth ? medicineId : null;
+    final resolvedHealthKind = isHealth ? healthKind : null;
+    medicineInvalid.value =
+        resolvedMedicineId != null &&
+        !medicines.value.any((medicine) => medicine.id == resolvedMedicineId);
     final sortedTimes = [...times]..sort();
     final uniqueTimes = <ClockTime>[];
     for (final time in sortedTimes) {
@@ -115,9 +150,14 @@ class ProcedureFormViewModel {
     } else {
       intervalInvalid.value = false;
     }
-    endBeforeStart.value = endDate != null && endDate.compareTo(startDate) < 0;
+    final resolvedEndDate = scheduleType == ProcedureScheduleType.once
+        ? null
+        : endDate;
+    endBeforeStart.value =
+        resolvedEndDate != null && resolvedEndDate.compareTo(startDate) < 0;
 
     if (categoryInvalid.value ||
+        medicineInvalid.value ||
         timesInvalid.value ||
         weekdaysInvalid.value ||
         intervalInvalid.value ||
@@ -131,6 +171,8 @@ class ProcedureFormViewModel {
     final draft = ProcedureDraft(
       categoryId: categoryId!,
       petId: petId,
+      medicineId: resolvedMedicineId,
+      healthKind: resolvedHealthKind,
       title: resolvedTitle,
       notes: notes.trim(),
       scheduleType: scheduleType,
@@ -146,7 +188,7 @@ class ProcedureFormViewModel {
           : 0,
       times: uniqueTimes,
       startDate: startDate,
-      endDate: endDate,
+      endDate: resolvedEndDate,
       active: active,
       requiresData: requiresData,
       showOnHome: showOnHome,
@@ -163,7 +205,7 @@ class ProcedureFormViewModel {
         }
         await notifications.addIfAbsent(
           type: AppNotificationType.procedureCreated,
-          occurredOn: LocalDate.fromDateTime(DateTime.now()),
+          occurredOn: LocalDate.fromDateTime(_clock()),
           dedupeKey: 'procedure_created_$id',
           payload: {'title': resolvedTitle},
         );
@@ -172,6 +214,18 @@ class ProcedureFormViewModel {
           notificationBody: notificationBody,
           regenerate: true,
         );
+        if (markDoneOnCreate && isHealth) {
+          await _markDoneOnCreate(
+            created,
+            category: category!,
+            title: resolvedTitle,
+            notes: notes.trim(),
+            medicineId: resolvedMedicineId,
+            startDate: startDate,
+            times: uniqueTimes,
+            notificationBody: notificationBody,
+          );
+        }
       } else {
         await repository.update(draft, procedureId!);
         final updated = await repository.findById(procedureId!);
@@ -193,6 +247,69 @@ class ProcedureFormViewModel {
     }
   }
 
+  Future<void> _markDoneOnCreate(
+    Procedure procedure, {
+    required ProcedureCategory category,
+    required String title,
+    required String notes,
+    required int? medicineId,
+    required LocalDate startDate,
+    required List<ClockTime> times,
+    required String notificationBody,
+  }) async {
+    final now = _clock();
+    final today = LocalDate.fromDateTime(now);
+    final list = await occurrenceRepository.forProcedure(procedure.id);
+    final planned = [
+      for (final occurrence in list)
+        if (occurrence.isPlanned) occurrence,
+    ]..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+    ProcedureOccurrence? target;
+    for (final occurrence in planned) {
+      if (occurrence.dueDate == today) {
+        target = occurrence;
+        break;
+      }
+    }
+    if (target == null) {
+      for (final occurrence in planned) {
+        if (occurrence.dueDate.compareTo(today) > 0) {
+          target = occurrence;
+          break;
+        }
+      }
+    }
+    target ??= planned.isNotEmpty ? planned.last : null;
+    if (target != null) {
+      await scheduler.resolveOccurrence(
+        procedure: procedure,
+        occurrence: target,
+        status: ProcedureOccurrenceStatus.done,
+        notificationBody: notificationBody,
+        note: notes,
+      );
+    }
+    final petId = procedure.petId;
+    if (petId == null) return;
+    final firstTime = times.isEmpty ? const ClockTime(9, 0) : times.first;
+    final occurredAt = DateTime(
+      startDate.year,
+      startDate.month,
+      startDate.day,
+      firstTime.hour,
+      firstTime.minute,
+    );
+    await diaryRepository.create(
+      petId: petId,
+      kind: medicineId != null ? DiaryEntryKind.medication : DiaryEntryKind.vet,
+      title: title,
+      notes: notes,
+      medicineId: medicineId,
+      procedureId: procedure.id,
+      occurredAt: occurredAt,
+    );
+  }
+
   Future<void> delete({required String notificationBody}) async {
     final id = procedureId;
     if (id == null) return;
@@ -203,5 +320,7 @@ class ProcedureFormViewModel {
 
   void dispose() {
     _disposed = true;
+    unawaited(_medicinesSub?.cancel());
+    _medicinesSub = null;
   }
 }

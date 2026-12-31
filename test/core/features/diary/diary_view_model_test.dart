@@ -1,8 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glfuikit/glfuikit.dart';
 import 'package:petdiary/core/database/app_database.dart';
-import 'package:petdiary/core/domain/date_range.dart';
-import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/data/diary_entry_repository_impl.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
@@ -10,6 +9,7 @@ import 'package:petdiary/core/features/diary/ui/diary_view_model.dart';
 import 'package:petdiary/core/features/health/data/medicine_repository_impl.dart';
 import 'package:petdiary/core/features/pets/data/pet_repository_impl.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
+import 'package:petdiary/core/features/pets/logic/active_pet_controller.dart';
 
 Future<void> _waitFor(bool Function() predicate) async {
   final deadline = DateTime.now().add(const Duration(seconds: 2));
@@ -25,6 +25,7 @@ void main() {
   late AppDatabase db;
   late PetRepository petRepository;
   late DiaryEntryRepository diaryRepository;
+  late ActivePetController activePet;
   late DiaryViewModel vm;
   final now = DateTime(2026, 12, 30, 12);
 
@@ -40,6 +41,7 @@ void main() {
       db: db,
     );
     diaryRepository = DiaryEntryRepositoryImpl(dao: db.diaryDao, db: db);
+    activePet = ActivePetController(repository: petRepository);
     vm = DiaryViewModel(
       repository: diaryRepository,
       petRepository: petRepository,
@@ -48,12 +50,14 @@ void main() {
         diary: db.diaryDao,
         db: db,
       ),
+      activePet: activePet,
       clock: () => now,
     );
   });
 
   tearDown(() async {
     vm.dispose();
+    activePet.dispose();
     await db.close();
   });
 
@@ -71,15 +75,17 @@ void main() {
     required String title,
     required String notes,
     required DateTime occurredAt,
+    int? procedureId,
   }) => diaryRepository.create(
     petId: petId,
     kind: kind,
     title: title,
     notes: notes,
+    procedureId: procedureId,
     occurredAt: occurredAt,
   );
 
-  test('поиск и фильтры дневника комбинируются по AND', () async {
+  test('поиск, фильтры и пагинация дневника активного питомца', () async {
     final petA = await createPet('Рекс');
     final petB = await createPet('Бим');
     await addEntry(
@@ -124,7 +130,7 @@ void main() {
           !vm.loading.value &&
           vm.entries.value.length == 5 &&
           vm.pets.value.length == 2 &&
-          vm.filterPetId.value == petA,
+          vm.activePetId == petA,
     );
 
     expect(vm.visibleEntries, hasLength(4));
@@ -144,36 +150,36 @@ void main() {
     expect(vm.visibleEntries.map((entry) => entry.title), ['Таблетка']);
 
     vm.setKind(null);
-    vm.setPeriod(DiaryDatePreset.month);
+    vm.setPeriod(AppPeriodPreset.month);
     expect(vm.visibleEntries, hasLength(4));
     expect(
       vm.displayedRange,
-      const DateRange(
-        start: LocalDate(2026, 12, 1),
-        end: LocalDate(2026, 12, 30),
-      ),
+      AppDateRange(start: DateTime(2026, 12, 1), end: DateTime(2026, 12, 30)),
     );
 
-    vm.setPeriod(DiaryDatePreset.year);
+    vm.setPeriod(AppPeriodPreset.year);
     expect(vm.visibleEntries, hasLength(4));
-    expect(vm.displayedRange.start, const LocalDate(2026, 1, 1));
+    expect(vm.displayedRange.start, DateTime(2026, 1, 1));
 
     vm.setPeriod(
-      DiaryDatePreset.custom,
-      range: const DateRange(
-        start: LocalDate(2026, 12, 20),
-        end: LocalDate(2026, 12, 29),
+      AppPeriodPreset.custom,
+      range: AppDateRange(
+        start: DateTime(2026, 12, 20),
+        end: DateTime(2026, 12, 29),
       ),
     );
-    expect(vm.datePreset.value, DiaryDatePreset.custom);
+    expect(vm.datePreset.value, AppPeriodPreset.custom);
     expect(vm.visibleEntries.map((entry) => entry.title), ['Корм', 'Таблетка']);
 
-    vm.setFilter(null);
     vm.resetFilters();
-    expect(vm.datePreset.value, DiaryDatePreset.all);
-    expect(vm.visibleEntries, hasLength(5));
+    expect(vm.datePreset.value, AppPeriodPreset.all);
+    expect(vm.visibleEntries, hasLength(4));
     expect(vm.activeFilterCount, 0);
     expect(vm.hasActiveFilters, isFalse);
+
+    activePet.select(petB);
+    await _waitFor(() => vm.activePetId == petB);
+    expect(vm.visibleEntries.map((entry) => entry.title), ['Утренняя B']);
   });
 
   test(
@@ -195,4 +201,32 @@ void main() {
       expect(vm.hasActiveFilters, isTrue);
     },
   );
+
+  test('пагинация по 20 и фильтр «Процедуры здоровья»', () async {
+    final petId = await createPet('Рекс');
+    for (var i = 0; i < 25; i++) {
+      await addEntry(
+        petId: petId,
+        kind: DiaryEntryKind.vet,
+        title: 'Запись $i',
+        notes: '',
+        procedureId: i.isEven ? i + 1 : null,
+        occurredAt: DateTime(2026, 12, 1, 0, i),
+      );
+    }
+    vm.init();
+    await _waitFor(() => !vm.loading.value && vm.visibleEntries.length == 20);
+    expect(vm.hasMore, isTrue);
+    vm.loadMore();
+    expect(vm.visibleEntries, hasLength(25));
+    expect(vm.hasMore, isFalse);
+
+    vm.setHealthOnly(true);
+    expect(vm.activeFilterCount, 1);
+    expect(vm.visibleEntries, hasLength(13));
+    expect(vm.visibleEntries.every((e) => e.procedureId != null), isTrue);
+
+    vm.resetFilters();
+    expect(vm.visibleEntries, hasLength(20));
+  });
 }

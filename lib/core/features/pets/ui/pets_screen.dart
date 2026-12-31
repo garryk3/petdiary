@@ -63,16 +63,7 @@ class _PetsScreenState extends State<PetsScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  AppSkeleton(width: double.infinity, height: 72),
-                  SizedBox(height: AppSpacing.sm),
-                  AppSkeleton(width: double.infinity, height: 72),
-                ],
-              ),
-            );
+            return const AppSkeletonList(itemCount: 2, itemHeight: 72);
           }
           if (vm.failed.value) {
             return AppErrorState(

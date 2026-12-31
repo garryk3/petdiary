@@ -20,6 +20,12 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
       dao.watchForPet(petId).map((rows) => [for (final row in rows) _map(row)]);
 
   @override
+  Future<DiaryEntry?> findById(int id) async {
+    final row = await dao.findById(id);
+    return row == null ? null : _map(row);
+  }
+
+  @override
   Future<int> create({
     required int petId,
     required DiaryEntryKind kind,
@@ -28,6 +34,7 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
     int? durationMinutes,
     int? amountGrams,
     int? medicineId,
+    int? procedureId,
     required DateTime occurredAt,
   }) {
     final now = db.clock();
@@ -40,6 +47,7 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
         durationMinutes: Value(durationMinutes),
         amountGrams: Value(amountGrams),
         medicineId: Value(medicineId),
+        procedureId: Value(procedureId),
         occurredAt: occurredAt.toUtc(),
         createdAt: now,
         updatedAt: now,
@@ -58,6 +66,7 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
       durationMinutes: entry.durationMinutes,
       amountGrams: entry.amountGrams,
       medicineId: entry.medicineId,
+      procedureId: entry.procedureId,
       occurredAt: entry.occurredAt,
       createdAt: entry.createdAt,
       updatedAt: db.clock(),
@@ -79,6 +88,7 @@ final class DiaryEntryRepositoryImpl implements DiaryEntryRepository {
     durationMinutes: row.durationMinutes,
     amountGrams: row.amountGrams,
     medicineId: row.medicineId,
+    procedureId: row.procedureId,
     occurredAt: row.occurredAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

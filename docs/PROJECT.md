@@ -9,7 +9,7 @@
 - SQLite через Drift (`drift_flutter`); generated Drift и l10n коммитятся.
 - `go_router`, `flutter_localizations` + `intl`, русская локаль.
 - Manual DI через конструкторы, feature-first внутри `lib/core/features/`.
-- UI-ядро `shadcn_flutter` (`ShadcnApp.router`); дизайн-система — пакет `glfuikit` (`package:glfuikit/glfuikit.dart`).
+- UI-ядро `shadcn_flutter` (`ShadcnApp.router`); дизайн-система — пакет `glfuikit ^0.4.0` (`package:glfuikit/glfuikit.dart`): `AppPeriodField`, `AppCollapsibleFilterPanel`, `AppScrollAwareArea/Header/Section` и др.
 - Тема — «весёлая» палитра `AppThemePalette.cheerful` (тёплые кремовые поверхности + коралловый/бирюзовый/ягодный акценты; WCAG AA в светлой и тёмной темах), задана в `glfuikit` и подключена через `AppBrandTheme.palette`. Никаких других дизайн-систем.
 - Системные уведомления — `flutter_local_notifications` + `timezone` + `flutter_timezone`; разрешения/точные будильники/оптимизация батареи адаптированы из FitnessAppAI. In-app лента уведомлений — Drift-таблица `notifications`, колокольчик с бейджем.
 - Backup — полный SQLite snapshot (`VACUUM INTO`), импорт с candidate-валидацией, rollback и перезапуском приложения.
@@ -33,7 +33,7 @@
 - Удаление питомца каскадно удаляет его записи и напоминания (в транзакции).
 - Системные напоминания планируются на каждый выбранный день недели (`dayOfWeekAndTime`), id = `reminderId * 10 + weekday`; при отсутствии точных будильников используется inexact с fallback при `exact_alarms_not_permitted`.
 - Мгновенные системные уведомления (`showActionNotification`) отправляются о сохранении/импорте резервной копии и о найденном обновлении; in-app лента пополняется событиями «питомец добавлен», «запись добавлена», «напоминание создано», «резервная копия», «обновление».
-- Backup проверяется до закрытия рабочей БД; `application_id = PDRY (0x50445259)`; `schemaVersion = 1`. Rollback snapshot восстанавливает прежние данные при любой ошибке replace/reopen.
+- Backup проверяется до закрытия рабочей БД; `application_id = PDRY (0x50445259)`; `schemaVersion = 8`. Rollback snapshot восстанавливает прежние данные при любой ошибке replace/reopen.
 - Импорт и обновления находятся в Settings (`/more/settings`); после успешного импорта — blocking restart dialog.
 - Приложение работает без сети; сеть нужна только для проверки обновлений на GitHub.
 
@@ -41,4 +41,4 @@
 
 - Android-эмулятор: любой доступный AVD (x86_64, Android 16); SDK `~/Android/Sdk`; JDK 21. Детали — `docs/AGENTS_DETAILS.md`.
 - Integration: `flutter test integration_test -d linux`, только после вопроса владельцу перед PR; в CI не запускается.
-- Зависимость `glfuikit: ^0.3.0` (pub.dev, исходный `garryk3/flutter-uikit`) с палитрой `AppThemePalette.cheerful`.
+- Зависимость `glfuikit: ^0.4.0` (pub.dev, исходный `garryk3/flutter-uikit`) с палитрой `AppThemePalette.cheerful`.

@@ -33,4 +33,9 @@ class ProceduresDao extends DatabaseAccessor<AppDatabase>
 
   Future<void> deleteById(int id) =>
       (delete(procedures)..where((p) => p.id.equals(id))).go();
+
+  Future<int> countByMedicine(int medicineId) =>
+      (select(procedures)..where((p) => p.medicineId.equals(medicineId)))
+          .get()
+          .then((rows) => rows.length);
 }

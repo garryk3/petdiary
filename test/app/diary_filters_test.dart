@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glfuikit/glfuikit.dart';
-import 'package:petdiary/core/presentation/app_period_field.dart';
 import 'package:petdiary/app/app.dart';
 import 'package:petdiary/core/database/app_database.dart';
 import 'package:petdiary/core/di/service_locator.dart';
@@ -70,6 +69,9 @@ void main() {
     expect(find.text('Утренняя прогулка'), findsOneWidget);
     expect(find.text('Корм вечером'), findsOneWidget);
     expect(find.text('Таблетка'), findsOneWidget);
+    expect(find.text('Все виды'), findsNothing);
+    await tester.tap(find.text('Фильтры'));
+    await _settle(tester);
     expect(find.text('Все виды'), findsOneWidget);
 
     final search = find.descendant(

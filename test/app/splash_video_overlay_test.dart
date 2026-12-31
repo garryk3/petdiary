@@ -69,6 +69,9 @@ void main() {
     await tester.pump();
 
     expect(find.byType(VideoPlayer), findsOneWidget);
+    final fitted = tester.widget<FittedBox>(find.byType(FittedBox));
+    expect(fitted.fit, BoxFit.cover);
+    expect(fitted.alignment, Alignment.center);
     expect(find.text('Нажмите, чтобы пропустить'), findsOneWidget);
     expect(find.text('Приложение'), findsOneWidget);
 

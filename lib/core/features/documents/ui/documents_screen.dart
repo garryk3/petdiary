@@ -64,15 +64,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         builder: (context) {
           final vm = _viewModel;
           if (vm.loading.value) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  AppSkeleton(width: double.infinity, height: 84),
-                  SizedBox(height: AppSpacing.xs),
-                  AppSkeleton(width: double.infinity, height: 84),
-                ],
-              ),
+            return const AppSkeletonList(
+              itemCount: 2,
+              itemHeight: 84,
+              spacing: AppSpacing.xs,
             );
           }
           if (vm.failed.value) {

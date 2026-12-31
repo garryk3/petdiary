@@ -4,6 +4,9 @@ const themePreferenceSettingKey = 'themePreference';
 /// Ключ настройки пропуска видеозаставки в app_settings.
 const skipSplashVideoSettingKey = 'skipSplashVideo';
 
+/// Ключ настройки беззвучных напоминаний (только уведомления).
+const silentRemindersSettingKey = 'silentReminders';
+
 /// Выбор темы оформления: системная, светлая или тёмная.
 enum AppThemePreference { system, light, dark }
 
@@ -20,4 +23,10 @@ abstract interface class DisplaySettingsRepository {
   Future<bool> getSkipSplashVideo();
 
   Future<void> setSkipSplashVideo(bool skip);
+
+  Stream<bool> watchSilentReminders();
+
+  Future<bool> getSilentReminders();
+
+  Future<void> setSilentReminders(bool silent);
 }

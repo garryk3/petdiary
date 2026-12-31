@@ -6,6 +6,8 @@ abstract interface class DiaryEntryRepository {
 
   Stream<List<DiaryEntry>> watchForPet(int petId);
 
+  Future<DiaryEntry?> findById(int id);
+
   Future<int> create({
     required int petId,
     required DiaryEntryKind kind,
@@ -14,6 +16,7 @@ abstract interface class DiaryEntryRepository {
     int? durationMinutes,
     int? amountGrams,
     int? medicineId,
+    int? procedureId,
     required DateTime occurredAt,
   });
 

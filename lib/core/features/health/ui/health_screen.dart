@@ -2,6 +2,7 @@ import 'package:glfuikit/glfuikit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:petdiary/app/routes.dart';
+import 'package:petdiary/core/domain/local_date.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/health/domain/health_record.dart';
 import 'package:petdiary/core/features/health/ui/health_view_model.dart';
@@ -77,7 +78,7 @@ class _HealthScreenState extends State<HealthScreen> {
           final pet = vm.activePetValue;
           if (pet == null) {
             return AppEmptyState(
-              icon: shadcn.LucideIcons.stethoscope,
+              icon: shadcn.LucideIcons.heartPulse,
               title: vm.hasPets ? l10n.healthNoPetTitle : l10n.petsEmptyTitle,
               message: l10n.healthNoPetMessage,
               actionLabel: l10n.homeAddPet,
@@ -87,7 +88,9 @@ class _HealthScreenState extends State<HealthScreen> {
           final formatter = const DateFormatter();
           final upcoming = vm.upcomingHealthProcedures;
           final records = vm.healthRecordsForActivePet;
-          final medications = vm.recentMedicationEntries;
+          final weights = vm.weightsForActivePet;
+          final latestWeight = vm.latestWeightGrams;
+          final today = LocalDate.fromDateTime(DateTime.now());
           final symptoms = vm.recentSymptomVetEntries;
           return AppListView(
             padding: const EdgeInsets.only(
@@ -105,248 +108,271 @@ class _HealthScreenState extends State<HealthScreen> {
               const SizedBox(height: AppSpacing.sm),
               AppSection(
                 header: l10n.healthUpcomingSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: upcoming.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthUpcomingEmpty),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < upcoming.length; i++) ...[
-                              if (i > 0)
-                                const AppDivider(
-                                  indent: AppSpacing.md,
-                                  endIndent: AppSpacing.md,
-                                ),
-                              AppListTile(
-                                title: upcoming[i].procedure.title.isEmpty
-                                    ? upcoming[i].category.name
-                                    : upcoming[i].procedure.title,
-                                subtitle: [
-                                  formatter.formatDateTime(
-                                    upcoming[i].occurrence.scheduledAt,
-                                  ),
-                                  upcoming[i].category.name,
-                                ].join(' · '),
-                                leading: AppIcon(
-                                  ProcedureCategoryIcons.iconFor(
-                                    upcoming[i].category.iconKey,
-                                  ),
-                                  color: AppTheme.of(context)
-                                      .colorScheme
-                                      .primary,
-                                ),
-                                trailing: const AppIcon(
-                                  shadcn.LucideIcons.chevronRight,
-                                ),
-                                onTap: () => context.push(
-                                  AppRoutes.procedureEditPath(
-                                    upcoming[i].procedure.id,
-                                  ),
-                                ),
+                child: AppListCard(
+                  children: [
+                    if (upcoming.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: AppText(l10n.healthUpcomingEmpty),
+                      )
+                    else
+                      for (final item in upcoming)
+                        AppListTile(
+                          title: item.procedure.title.isEmpty
+                              ? item.category.name
+                              : item.procedure.title,
+                          subtitle: [
+                            formatter.formatDateTime(
+                              item.occurrence.scheduledAt,
+                            ),
+                            l10n.healthStatusUpcoming,
+                            if (item.procedure.healthKind != null)
+                              healthProcedureKindLabel(
+                                l10n,
+                                item.procedure.healthKind!,
                               ),
+                            item.category.name,
+                          ].join(' · '),
+                          leading: AppIcon(
+                            ProcedureCategoryIcons.iconFor(
+                              item.category.iconKey,
+                            ),
+                            color: AppTheme.of(context).colorScheme.primary,
+                          ),
+                          trailing: const AppIcon(
+                            shadcn.LucideIcons.chevronRight,
+                          ),
+                          onTap: () => context.push(
+                            AppRoutes.procedureEditPath(item.procedure.id),
+                          ),
+                        ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppButton(
+                            label: l10n.healthAdd,
+                            variant: AppButtonVariant.tonal,
+                            icon: shadcn.LucideIcons.plus,
+                            onPressed: () => context.push(
+                              '${AppRoutes.procedureNew}?category=health'
+                              '&petId=${pet.id}',
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          AppButton(
+                            label: l10n.healthProceduresHistory,
+                            variant: AppButtonVariant.text,
+                            icon: shadcn.LucideIcons.history,
+                            onPressed: () =>
+                                context.push(AppRoutes.healthHistory),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppSection(
+                header: l10n.healthRecordsSection,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final kind in HealthRecordKind.values)
+                      if (kind != HealthRecordKind.other ||
+                          records.any((record) => record.kind == kind)) ...[
+                        AppText(
+                          healthRecordKindLabel(l10n, kind),
+                          style: AppTheme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        if (records.where((r) => r.kind == kind).isEmpty)
+                          AppCard(child: AppText(l10n.healthKindEmpty))
+                        else
+                          AppListCard(
+                            children: [
+                              for (final record in records)
+                                if (record.kind == kind)
+                                  _healthRecordTile(
+                                    context,
+                                    l10n,
+                                    record,
+                                    today,
+                                    formatter,
+                                  ),
                             ],
-                          ],
-                        ),
+                          ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                    AppButton(
+                      label: l10n.healthPassportAdd,
+                      variant: AppButtonVariant.tonal,
+                      icon: shadcn.LucideIcons.plus,
+                      onPressed: () => context.push(
+                        '${AppRoutes.healthNew}?petId=${pet.id}',
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
-                header: l10n.healthMedicinesSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (medications.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthMedicationsEmpty),
-                        )
-                      else
-                        for (var i = 0; i < medications.length; i++) ...[
-                          if (i > 0)
-                            const AppDivider(
-                              indent: AppSpacing.md,
-                              endIndent: AppSpacing.md,
+                header: l10n.petWeightHistorySection,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppCard(
+                      child: Row(
+                        children: [
+                          AppIcon(
+                            shadcn.LucideIcons.scale,
+                            color: AppTheme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: AppMetric(
+                              label: l10n.weightLatestLabel,
+                              value: latestWeight == null
+                                  ? '—'
+                                  : l10n.weightKgValue(
+                                      (latestWeight / 1000).toStringAsFixed(1),
+                                    ),
                             ),
-                          _medicationTile(
-                            context,
-                            l10n,
-                            vm,
-                            medications[i],
-                            formatter,
                           ),
                         ],
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AppButton(
-                              label: l10n.healthAddMedicine,
-                              variant: AppButtonVariant.tonal,
-                              icon: shadcn.LucideIcons.pill,
-                              onPressed: () =>
-                                  context.push(AppRoutes.medicineNew),
+                    ),
+                    if (weights.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      AppListCard(
+                        children: [
+                          for (final entry in weights)
+                            AppListTile(
+                              title: l10n.weightKgValue(
+                                (entry.weightGrams / 1000).toStringAsFixed(1),
+                              ),
+                              subtitle: [
+                                formatter.format(entry.measuredOn),
+                                if (entry.note.trim().isNotEmpty)
+                                  entry.note.trim(),
+                              ].join(' · '),
+                              leading: const AppIcon(shadcn.LucideIcons.scale),
+                              trailing: const AppIcon(
+                                shadcn.LucideIcons.chevronRight,
+                              ),
+                              onTap: () => context.push(
+                                AppRoutes.weightEditPath(entry.id),
+                              ),
                             ),
-                            const SizedBox(height: AppSpacing.xs),
-                            AppButton(
-                              label: l10n.healthMedicationHistoryOpen,
-                              variant: AppButtonVariant.text,
-                              onPressed: () =>
-                                  context.push(AppRoutes.medicationHistory),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppSection(
-                header: l10n.healthPassportSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (records.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthPassportEmpty),
-                        )
-                      else
-                        for (var i = 0; i < records.length; i++) ...[
-                          if (i > 0)
-                            const AppDivider(
-                              indent: AppSpacing.md,
-                              endIndent: AppSpacing.md,
-                            ),
-                          _healthRecordTile(
-                            context,
-                            l10n,
-                            vm,
-                            records[i],
-                            formatter,
-                          ),
                         ],
-                      const AppDivider(
-                        indent: AppSpacing.md,
-                        endIndent: AppSpacing.md,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: AppButton(
-                          label: l10n.healthPassportAdd,
-                          variant: AppButtonVariant.tonal,
-                          icon: shadcn.LucideIcons.plus,
-                          onPressed: () =>
-                              context.push(AppRoutes.healthNewPath(pet.id)),
-                        ),
                       ),
                     ],
-                  ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppButton(
+                      label: l10n.petAddWeight,
+                      variant: AppButtonVariant.tonal,
+                      icon: shadcn.LucideIcons.plus,
+                      onPressed: () => _showAddWeightDialog(l10n, vm),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.healthAllergiesSection,
-                child: AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppText(
-                        l10n.petAllergiesLabel,
-                        style: AppTheme.of(context).textTheme.bodySmall,
+                child: AppInfoGrid(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            l10n.petAllergiesLabel,
+                            style: AppTheme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          AppText(
+                            pet.allergies.trim().isEmpty
+                                ? l10n.healthAllergiesEmpty
+                                : pet.allergies.trim(),
+                            style: AppTheme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      AppText(
-                        pet.allergies.trim().isEmpty
-                            ? l10n.healthAllergiesEmpty
-                            : pet.allergies.trim(),
-                        style: AppTheme.of(context).textTheme.bodyLarge,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            l10n.petChronicLabel,
+                            style: AppTheme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          AppText(
+                            pet.chronicDiseases.trim().isEmpty
+                                ? l10n.healthAllergiesEmpty
+                                : pet.chronicDiseases.trim(),
+                            style: AppTheme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppText(
-                        l10n.petChronicLabel,
-                        style: AppTheme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      AppText(
-                        pet.chronicDiseases.trim().isEmpty
-                            ? l10n.healthAllergiesEmpty
-                            : pet.chronicDiseases.trim(),
-                        style: AppTheme.of(context).textTheme.bodyLarge,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppButton(
-                        label: l10n.healthOpenPassport,
-                        variant: AppButtonVariant.text,
-                        onPressed: () =>
-                            context.push(AppRoutes.petEditPath(pet.id)),
-                      ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton(
+                    label: l10n.healthOpenPassport,
+                    variant: AppButtonVariant.text,
+                    onPressed: () =>
+                        context.push(AppRoutes.petEditPath(pet.id)),
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppSection(
                 header: l10n.healthSymptomsSection,
-                child: AppCard(
-                  padding: EdgeInsets.zero,
-                  child: symptoms.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: AppText(l10n.healthSymptomsEmpty),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < symptoms.length; i++) ...[
-                              if (i > 0)
-                                const AppDivider(
-                                  indent: AppSpacing.md,
-                                  endIndent: AppSpacing.md,
-                                ),
-                              AppListTile(
-                                title: symptoms[i].title.isEmpty
-                                    ? diaryKindLabel(l10n, symptoms[i].kind)
-                                    : symptoms[i].title,
-                                subtitle: [
-                                  diaryKindLabel(l10n, symptoms[i].kind),
-                                  formatter.formatDateTime(
-                                    symptoms[i].occurredAt,
-                                  ),
-                                  if (symptoms[i].notes.trim().isNotEmpty)
-                                    symptoms[i].notes.trim(),
-                                ].join(' · '),
-                                leading: AppIcon(
-                                  symptoms[i].kind == DiaryEntryKind.vet
-                                      ? shadcn.LucideIcons.stethoscope
-                                      : shadcn.LucideIcons.heartPulse,
-                                  color: AppTheme.of(context)
-                                      .colorScheme
-                                      .primary,
-                                ),
-                                trailing: const AppIcon(
-                                  shadcn.LucideIcons.chevronRight,
-                                ),
-                                onTap: () => context.push(
-                                  AppRoutes.entryEditPath(symptoms[i].id),
-                                ),
-                              ),
-                            ],
-                          ],
+                child: AppListCard(
+                  children: [
+                    if (symptoms.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: AppText(l10n.healthSymptomsEmpty),
+                      )
+                    else
+                      for (final symptom in symptoms)
+                        AppListTile(
+                          title: symptom.title.isEmpty
+                              ? diaryKindLabel(l10n, symptom.kind)
+                              : symptom.title,
+                          subtitle: [
+                            diaryKindLabel(l10n, symptom.kind),
+                            formatter.formatDateTime(symptom.occurredAt),
+                            if (symptom.notes.trim().isNotEmpty)
+                              symptom.notes.trim(),
+                          ].join(' · '),
+                          leading: AppIcon(
+                            symptom.kind == DiaryEntryKind.vet
+                                ? shadcn.LucideIcons.stethoscope
+                                : shadcn.LucideIcons.heartPulse,
+                            color: AppTheme.of(context).colorScheme.primary,
+                          ),
+                          trailing: const AppIcon(
+                            shadcn.LucideIcons.chevronRight,
+                          ),
+                          onTap: () =>
+                              context.push(AppRoutes.entryEditPath(symptom.id)),
                         ),
+                  ],
                 ),
               ),
             ],
@@ -356,56 +382,135 @@ class _HealthScreenState extends State<HealthScreen> {
     );
   }
 
-  Widget _medicationTile(
-    BuildContext context,
-    AppLocalizations l10n,
-    HealthViewModel vm,
-    DiaryEntry entry,
-    DateFormatter formatter,
-  ) {
-    final name = vm.medicineNameFor(entry) ?? entry.title;
-    return AppListTile(
-      title: name.isEmpty ? l10n.entryKindMedication : name,
-      subtitle: [
-        formatter.formatDateTime(entry.occurredAt),
-        if (entry.notes.trim().isNotEmpty) entry.notes.trim(),
-      ].join(' · '),
-      leading: AppIcon(
-        shadcn.LucideIcons.pill,
-        color: AppTheme.of(context).colorScheme.primary,
-      ),
-      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
-      onTap: () => context.push(AppRoutes.entryEditPath(entry.id)),
-    );
-  }
-
   Widget _healthRecordTile(
     BuildContext context,
     AppLocalizations l10n,
-    HealthViewModel vm,
     HealthRecord record,
-    DateFormatter formatter,
+    LocalDate today,
+    DateFormatter date,
   ) {
-    final status = record.statusOn(vm.today);
+    final status = record.statusOn(today);
     final statusLabel = switch (status) {
       HealthStatus.done => l10n.healthStatusDone,
       HealthStatus.upcoming => l10n.healthStatusUpcoming,
       HealthStatus.dueSoon => l10n.healthStatusDueSoon,
       HealthStatus.overdue => l10n.healthStatusOverdue,
     };
-    final next = record.nextDate;
-    final dateText = next == null
-        ? formatter.format(record.performedOn)
-        : formatter.format(next);
+    final tone = switch (status) {
+      HealthStatus.done => AppStatusTone.success,
+      HealthStatus.upcoming => AppStatusTone.neutral,
+      HealthStatus.dueSoon => AppStatusTone.warning,
+      HealthStatus.overdue => AppStatusTone.error,
+    };
+    final meta = <String>[
+      healthRecordKindLabel(l10n, record.kind),
+      date.format(record.performedOn),
+      if (record.nextDate != null)
+        l10n.healthNextDateValue(date.format(record.nextDate!)),
+    ].join(' · ');
     return AppListTile(
-      title: record.title.isEmpty ? l10n.healthTitle : record.title,
-      subtitle: '$statusLabel · $dateText',
+      title: record.title,
+      subtitle: meta,
       leading: AppIcon(
-        shadcn.LucideIcons.syringe,
+        _recordIcon(record.kind),
         color: AppTheme.of(context).colorScheme.primary,
       ),
-      trailing: const AppIcon(shadcn.LucideIcons.chevronRight),
+      trailing: AppText(
+        statusLabel,
+        style: AppTheme.of(context).textTheme.labelMedium
+            .copyWith(color: resolveStatusToneColor(context, tone)),
+      ),
       onTap: () => context.push(AppRoutes.healthEditPath(record.id)),
     );
+  }
+
+  static IconData _recordIcon(HealthRecordKind kind) => switch (kind) {
+    HealthRecordKind.vaccination => shadcn.LucideIcons.syringe,
+    HealthRecordKind.deworming => shadcn.LucideIcons.pill,
+    HealthRecordKind.parasite => shadcn.LucideIcons.shieldCheck,
+    HealthRecordKind.checkup => shadcn.LucideIcons.stethoscope,
+    HealthRecordKind.other => shadcn.LucideIcons.heartPulse,
+  };
+
+  Future<void> _showAddWeightDialog(
+    AppLocalizations l10n,
+    HealthViewModel vm,
+  ) async {
+    final weightController = TextEditingController();
+    final noteController = TextEditingController();
+    var date = DateTime.now();
+    final added = await showAppDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AppDialog(
+          title: AppText(
+            l10n.petAddWeight,
+            style: AppTheme.of(dialogContext).textTheme.titleLarge,
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                label: l10n.weightValueLabel,
+                controller: weightController,
+                hint: l10n.weightValueHint,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                errorText: vm.weightEntryInvalid.value
+                    ? l10n.weightValueInvalid
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppDatePickerField(
+                label: l10n.weightDateLabel,
+                valueText: const DateFormatter().format(
+                  LocalDate.fromDateTime(date),
+                ),
+                firstDate: DateTime(1990),
+                lastDate: DateTime.now().add(const Duration(days: 1)),
+                onChanged: (value) => setDialogState(() => date = value),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.weightNoteLabel,
+                controller: noteController,
+                hint: l10n.weightNoteHint,
+              ),
+            ],
+          ),
+          actions: [
+            AppButton(
+              label: l10n.commonCancel,
+              variant: AppButtonVariant.text,
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+            ),
+            AppButton(
+              label: l10n.save,
+              onPressed: () async {
+                final ok = await vm.addWeight(
+                  measuredOn: LocalDate.fromDateTime(date),
+                  weightRaw: weightController.text,
+                  note: noteController.text,
+                );
+                if (!dialogContext.mounted) return;
+                if (ok) {
+                  Navigator.of(dialogContext).pop(true);
+                } else {
+                  setDialogState(() {});
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    weightController.dispose();
+    noteController.dispose();
+    if (!mounted) return;
+    if (added == true) {
+      showAppSnackBar(context, message: l10n.petWeightAdded);
+    }
   }
 }

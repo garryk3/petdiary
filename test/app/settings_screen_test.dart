@@ -38,6 +38,15 @@ void main() {
 
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
+      find.text('Беззвучные напоминания'),
+      250,
+      scrollable: scrollable,
+    );
+    await _settle(tester);
+    await tester.tap(find.text('Беззвучные напоминания'));
+    await _settle(tester);
+    expect(await settings.getSilentReminders(), isTrue);
+    await tester.scrollUntilVisible(
       find.text('Резервная копия'),
       300,
       scrollable: scrollable,

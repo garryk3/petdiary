@@ -42,26 +42,18 @@ class _ProceduresTodaySectionState extends State<ProceduresTodaySection> {
         } else if (vm.loading.value) {
           content = const AppSkeleton(width: double.infinity, height: 64);
         } else {
-          content = AppCard(
-            padding: EdgeInsets.zero,
-            child: items.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: AppText(l10n.proceduresTodayEmpty),
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < items.length; i++) ...[
-                        if (i > 0)
-                          const AppDivider(
-                            indent: AppSpacing.md,
-                            endIndent: AppSpacing.md,
-                          ),
-                        _itemTile(context, l10n, vm, items[i]),
-                      ],
-                    ],
-                  ),
+          content = AppListCard(
+            children: items.isEmpty
+                ? [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: AppText(l10n.proceduresTodayEmpty),
+                    ),
+                  ]
+                : [
+                    for (final item in items)
+                      _itemTile(context, l10n, vm, item),
+                  ],
           );
         }
         return AppSection(header: l10n.proceduresTodaySection, child: content);

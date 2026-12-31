@@ -41,17 +41,23 @@ class SystemNotificationService {
     FlutterLocalNotificationsPlugin? plugin,
     Future<String> Function()? localTimezoneName,
     tz.TZDateTime Function()? now,
+    Future<bool> Function()? silentReminders,
   }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
        // ignore: prefer_initializing_formals
        _localTimezoneName = localTimezoneName,
        // ignore: prefer_initializing_formals
-       _now = now;
+       _now = now,
+       // ignore: prefer_initializing_formals
+       _silentReminders = silentReminders;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final Future<String> Function()? _localTimezoneName;
   final tz.TZDateTime Function()? _now;
+  final Future<bool> Function()? _silentReminders;
 
   static const String _channelId = 'pet_reminders';
+  static const String _silentChannelId = 'pet_reminders_silent';
+  static const String _silentChannelName = 'Напоминания без звука';
   static const String _channelName = 'Напоминания о питомце';
   static const String _channelDescription =
       'Прогулки, кормление, лекарства и визиты к врачу';
@@ -135,7 +141,8 @@ class SystemNotificationService {
     );
     final android = _androidPlugin;
     if (android != null) {
-      await android.createNotificationChannel(_buildChannel());
+      await android.createNotificationChannel(_buildChannel(silent: false));
+      await android.createNotificationChannel(_buildChannel(silent: true));
       await _logPermissionState(android);
     }
     _initialized = true;
@@ -224,6 +231,7 @@ class SystemNotificationService {
       logNotificationIssue('Уведомления отключены, пропуск планирования $id');
       return;
     }
+    final details = _notificationDetails(silent: await _isSilent());
     final now = _now?.call() ?? tz.TZDateTime.now(tz.local);
     final scheduled = nextInstance(
       now,
@@ -238,7 +246,7 @@ class SystemNotificationService {
         title: title,
         body: body,
         scheduledDate: scheduled,
-        notificationDetails: _notificationDetails(),
+        notificationDetails: details,
         androidScheduleMode: canExact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -258,7 +266,7 @@ class SystemNotificationService {
         title: title,
         body: body,
         scheduledDate: scheduled,
-        notificationDetails: _notificationDetails(),
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         payload: payload,
@@ -282,6 +290,7 @@ class SystemNotificationService {
       logNotificationIssue('Уведомления отключены, пропуск планирования $id');
       return;
     }
+    final details = _notificationDetails(silent: await _isSilent());
     final now = _now?.call() ?? tz.TZDateTime.now(tz.local);
     final scheduled = nextDailyInstance(now, hour: hour, minute: minute);
     final canExact = await android.canScheduleExactNotifications() ?? false;
@@ -291,7 +300,7 @@ class SystemNotificationService {
         title: title,
         body: body,
         scheduledDate: scheduled,
-        notificationDetails: _notificationDetails(),
+        notificationDetails: details,
         androidScheduleMode: canExact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -309,7 +318,7 @@ class SystemNotificationService {
         title: title,
         body: body,
         scheduledDate: scheduled,
-        notificationDetails: _notificationDetails(),
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
         payload: payload,
@@ -336,6 +345,7 @@ class SystemNotificationService {
       logNotificationIssue('Уведомления отключены, пропуск планирования $id');
       return;
     }
+    final details = _notificationDetails(silent: await _isSilent());
     final now = _now?.call() ?? tz.TZDateTime.now(tz.local);
     final scheduled = tz.TZDateTime(
       tz.local,
@@ -356,7 +366,7 @@ class SystemNotificationService {
         title: title,
         body: body,
         scheduledDate: scheduled,
-        notificationDetails: _notificationDetails(),
+        notificationDetails: details,
         androidScheduleMode: canExact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -376,7 +386,7 @@ class SystemNotificationService {
         title: title,
         body: body,
         scheduledDate: scheduled,
-        notificationDetails: _notificationDetails(),
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: null,
         payload: payload,
@@ -400,13 +410,14 @@ class SystemNotificationService {
     if (android == null) return;
     final enabled = await android.areNotificationsEnabled() ?? false;
     if (!enabled) return;
+    final details = _notificationDetails(silent: await _isSilent());
     final id = _actionId++;
     try {
       await _plugin.show(
         id: id,
         title: title,
         body: body,
-        notificationDetails: _notificationDetails(),
+        notificationDetails: details,
         payload: payload,
       );
     } on PlatformException catch (e, st) {
@@ -453,28 +464,42 @@ class SystemNotificationService {
     return scheduled;
   }
 
-  NotificationDetails _notificationDetails() => NotificationDetails(
-    android: AndroidNotificationDetails(
-      _channelId,
-      _channelName,
-      channelDescription: _channelDescription,
-      importance: Importance.high,
-      priority: Priority.high,
-      playSound: true,
-      sound: const RawResourceAndroidNotificationSound(_soundName),
-      enableVibration: true,
-    ),
-  );
+  Future<bool> _isSilent() async {
+    try {
+      return await _silentReminders?.call() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 
-  AndroidNotificationChannel _buildChannel() => AndroidNotificationChannel(
-    _channelId,
-    _channelName,
-    description: _channelDescription,
-    importance: Importance.high,
-    playSound: true,
-    sound: const RawResourceAndroidNotificationSound(_soundName),
-    enableVibration: true,
-  );
+  NotificationDetails _notificationDetails({required bool silent}) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          silent ? _silentChannelId : _channelId,
+          silent ? _silentChannelName : _channelName,
+          channelDescription: _channelDescription,
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: !silent,
+          sound: silent
+              ? null
+              : const RawResourceAndroidNotificationSound(_soundName),
+          enableVibration: true,
+        ),
+      );
+
+  AndroidNotificationChannel _buildChannel({required bool silent}) =>
+      AndroidNotificationChannel(
+        silent ? _silentChannelId : _channelId,
+        silent ? _silentChannelName : _channelName,
+        description: _channelDescription,
+        importance: Importance.high,
+        playSound: !silent,
+        sound: silent
+            ? null
+            : const RawResourceAndroidNotificationSound(_soundName),
+        enableVibration: true,
+      );
 
   Future<void> _initTimeZone() async {
     tz_data.initializeTimeZones();

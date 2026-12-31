@@ -3069,5 +3069,132 @@
   "procedureCategoryKindSystemHint": "Системный тип категории изменить нельзя",
   "@procedureCategoryKindSystemHint": {
     "description": "procedureCategoryKindSystemHint"
+  },
+  "diaryFiltersShow": "Фильтры",
+  "@diaryFiltersShow": {
+    "description": "diaryFiltersShow"
+  },
+  "diaryFiltersHide": "Скрыть фильтры",
+  "@diaryFiltersHide": {
+    "description": "diaryFiltersHide"
+  },
+  "diaryFiltersCount": "Фильтры ({count})",
+  "@diaryFiltersCount": {
+    "description": "diaryFiltersCount"
+  },
+  "diaryLoadMore": "Показать ещё",
+  "@diaryLoadMore": {
+    "description": "diaryLoadMore"
+  },
+  "settingsSilentRemindersLabel": "Беззвучные напоминания",
+  "@settingsSilentRemindersLabel": {
+    "description": "settingsSilentRemindersLabel"
+  },
+  "settingsSilentRemindersHint": "Только уведомления, без звука.",
+  "@settingsSilentRemindersHint": {
+    "description": "settingsSilentRemindersHint"
+  },
+  "healthProceduresHistory": "История процедур здоровья",
+  "@healthProceduresHistory": {
+    "description": "healthProceduresHistory"
+  },
+  "procedureMedicineLabel": "Лекарство",
+  "@procedureMedicineLabel": {
+    "description": "procedureMedicineLabel"
+  },
+  "procedureMedicineNone": "Без лекарства",
+  "@procedureMedicineNone": {
+    "description": "procedureMedicineNone"
+  },
+  "procedureMedicineAdd": "Добавить новое",
+  "@procedureMedicineAdd": {
+    "description": "procedureMedicineAdd"
+  },
+  "procedureMedicineInvalid": "Выберите лекарство из справочника",
+  "@procedureMedicineInvalid": {
+    "description": "procedureMedicineInvalid"
+  },
+  "procedureCompletedOnCreateLabel": "Уже выполнена",
+  "@procedureCompletedOnCreateLabel": {
+    "description": "procedureCompletedOnCreateLabel"
+  },
+  "diaryFilterHealthProcedures": "Процедуры здоровья",
+  "@diaryFilterHealthProcedures": {
+    "description": "diaryFilterHealthProcedures"
+  },
+  "analyticsDynamicsSection": "Динамика",
+  "@analyticsDynamicsSection": {
+    "description": "analyticsDynamicsSection"
+  },
+  "analyticsWalkChartTitle": "Время прогулок",
+  "@analyticsWalkChartTitle": {
+    "description": "analyticsWalkChartTitle"
+  },
+  "analyticsWalkChartNeedTwo": "Нужно минимум 2 дня с прогулками, чтобы построить график",
+  "@analyticsWalkChartNeedTwo": {
+    "description": "analyticsWalkChartNeedTwo"
+  },
+  "analyticsFoodChartTitle": "Кормление",
+  "@analyticsFoodChartTitle": {
+    "description": "analyticsFoodChartTitle"
+  },
+  "analyticsFoodChartNeedTwo": "Нужно минимум 2 дня с кормлением, чтобы построить график",
+  "@analyticsFoodChartNeedTwo": {
+    "description": "analyticsFoodChartNeedTwo"
+  },
+  "procedureScheduleOnce": "Один раз",
+  "@procedureScheduleOnce": {
+    "description": "procedureScheduleOnce"
+  },
+  "procedureOnceDateLabel": "Дата",
+  "@procedureOnceDateLabel": {
+    "description": "procedureOnceDateLabel"
+  },
+  "analyticsTrendSummary": "График «{title}» ({granularity}): {count} точек, последнее {last}",
+  "@analyticsTrendSummary": {
+    "description": "analyticsTrendSummary",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "granularity": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleOnceSummary": "Один раз · {times}",
+  "@scheduleOnceSummary": {
+    "description": "scheduleOnceSummary",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRecordsSection": "Прививки и обработки",
+  "@healthRecordsSection": {
+    "description": "healthRecordsSection"
+  },
+  "healthRecordsEmpty": "Записей о прививках и обработках пока нет",
+  "@healthRecordsEmpty": {
+    "description": "healthRecordsEmpty"
+  },
+  "healthKindEmpty": "Записей нет",
+  "@healthKindEmpty": {
+    "description": "healthKindEmpty"
+  },
+  "procedureHealthKindLabel": "Подкатегория",
+  "@procedureHealthKindLabel": {
+    "description": "procedureHealthKindLabel"
+  },
+  "procedureHealthKindNone": "Не указано",
+  "@procedureHealthKindNone": {
+    "description": "procedureHealthKindNone"
   }
 }

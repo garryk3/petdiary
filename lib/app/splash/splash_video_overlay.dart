@@ -200,7 +200,7 @@ class _SplashVideoOverlayState extends State<SplashVideoOverlay> {
                           }
                           return SizedBox.expand(
                             child: FittedBox(
-                              fit: BoxFit.contain,
+                              fit: BoxFit.cover,
                               child: SizedBox(
                                 width: value.size.width,
                                 height: value.size.height,

@@ -8,9 +8,7 @@ import 'package:petdiary/core/features/diary/domain/diary_entry.dart';
 import 'package:petdiary/core/features/diary/domain/diary_entry_repository.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_plan.dart';
 import 'package:petdiary/core/features/feeding/domain/feeding_repository.dart';
-import 'package:petdiary/core/features/health/domain/medicine_repository.dart';
 import 'package:petdiary/core/features/pets/domain/pet_repository.dart';
-import 'package:petdiary/core/presentation/app_period_field.dart';
 
 import 'test_app_locator.dart';
 
@@ -65,6 +63,8 @@ void main() {
       await tester.pumpWidget(PetDiaryApp(locator: locator));
       await _settle(tester);
       await tester.tap(find.bySemanticsLabel('Дневник').first);
+      await _settle(tester);
+      await tester.tap(find.textContaining('Фильтры').first);
       await _settle(tester);
       expect(find.byType(AppPeriodField), findsOneWidget);
       await tester.tap(find.byType(AppPeriodField));
@@ -157,7 +157,7 @@ void main() {
     await _dispose(tester, locator);
   });
 
-  testWidgets('история лекарств на 320dp/1.3: даты периода вертикально', (
+  testWidgets('история процедур здоровья открывает Дневник с фильтром', (
     tester,
   ) async {
     _useNarrowLargeText(tester);
@@ -169,46 +169,45 @@ void main() {
       notes: '',
       emoji: '🐶',
     );
-    final medicineId = await locator.get<MedicineRepository>().create(
-      name: 'Антигистамин',
-      description: '',
+    await locator.get<DiaryEntryRepository>().create(
+      petId: petId,
+      kind: DiaryEntryKind.vet,
+      title: 'Вакцинация',
+      notes: '',
+      procedureId: 1,
+      occurredAt: DateTime.now(),
     );
     await locator.get<DiaryEntryRepository>().create(
       petId: petId,
-      kind: DiaryEntryKind.medication,
-      title: 'Приём',
+      kind: DiaryEntryKind.walk,
+      title: 'Прогулка',
       notes: '',
-      medicineId: medicineId,
       occurredAt: DateTime.now(),
     );
 
     await tester.pumpWidget(PetDiaryApp(locator: locator));
     await _settle(tester);
-    await tester.tap(find.bySemanticsLabel('Здоровье').first);
+    await tester.tap(find.bySemanticsLabel('Здоровье').last);
     await _settle(tester);
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Вся история'),
+      find.text('История процедур здоровья'),
       250,
       scrollable: scrollable,
     );
     await _settle(tester);
-    await tester.tap(find.text('Вся история'));
+    await tester.tap(find.text('История процедур здоровья'));
     await _settle(tester);
-    await tester.ensureVisible(find.text('Период'));
-    await tester.pump();
-    await tester.tap(find.text('Период'));
+    expect(find.text('История процедур здоровья'), findsWidgets);
+    expect(find.text('Вакцинация'), findsOneWidget);
+    expect(find.text('Прогулка'), findsNothing);
+    await tester.tap(find.textContaining('Фильтры').first);
     await _settle(tester);
-
-    final pickers = find.byType(AppDatePickerField);
-    expect(pickers, findsNWidgets(2));
-    expect(
-      tester.getRect(pickers.at(0)).bottom,
-      lessThanOrEqualTo(tester.getRect(pickers.at(1)).top),
-    );
+    expect(find.byType(AppPeriodField), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _dispose(tester, locator);
   });
+
   testWidgets(
     'диалог периода на 411dp/1.3: пресеты не обрезаются, заголовок крупный',
     (tester) async {
@@ -239,6 +238,8 @@ void main() {
       await tester.pumpWidget(PetDiaryApp(locator: locator));
       await _settle(tester);
       await tester.tap(find.bySemanticsLabel('Дневник').first);
+      await _settle(tester);
+      await tester.tap(find.textContaining('Фильтры').first);
       await _settle(tester);
       await tester.tap(find.byType(AppPeriodField));
       await _settle(tester);

@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:petdiary/core/features/settings/domain/update_service.dart';
 import 'package:petdiary/core/features/settings/logic/update_check_view_model.dart';
 import 'package:petdiary/l10n/app_localizations.dart';
-import 'package:shadcn_flutter/shadcn_flutter.dart' as shadcn;
 import 'package:signals_flutter/signals_flutter.dart';
 
 /// Версия и ручная проверка обновлений через GitHub Releases.
@@ -66,37 +65,14 @@ class UpdateSection extends StatelessWidget {
                 ),
                 if (statusText != null) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Semantics(
+                  AppInlineMessage(
+                    message: statusText,
+                    tone:
+                        status == UpdateStatus.error ||
+                            status == UpdateStatus.openFailed
+                        ? AppStatusTone.error
+                        : AppStatusTone.neutral,
                     liveRegion: true,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (status == UpdateStatus.error ||
-                            status == UpdateStatus.openFailed) ...[
-                          AppIcon(
-                            shadcn.LucideIcons.circleAlert,
-                            size: 18,
-                            color: AppTheme.of(context).colorScheme.error,
-                          ),
-                          const SizedBox(width: AppSpacing.xxs),
-                        ],
-                        Expanded(
-                          child: AppText(
-                            statusText,
-                            style:
-                                status == UpdateStatus.error ||
-                                    status == UpdateStatus.openFailed
-                                ? AppTheme.of(context).textTheme.bodySmall
-                                      .copyWith(
-                                        color: AppTheme.of(context)
-                                            .colorScheme
-                                            .error,
-                                      )
-                                : null,
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ],
               ],

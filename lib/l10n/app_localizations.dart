@@ -4318,6 +4318,173 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Системный тип категории изменить нельзя'**
   String get procedureCategoryKindSystemHint;
+
+  /// diaryFiltersShow
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры'**
+  String get diaryFiltersShow;
+
+  /// diaryFiltersHide
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть фильтры'**
+  String get diaryFiltersHide;
+
+  /// diaryFiltersCount
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры ({count})'**
+  String diaryFiltersCount(Object count);
+
+  /// diaryLoadMore
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать ещё'**
+  String get diaryLoadMore;
+
+  /// settingsSilentRemindersLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Беззвучные напоминания'**
+  String get settingsSilentRemindersLabel;
+
+  /// settingsSilentRemindersHint
+  ///
+  /// In ru, this message translates to:
+  /// **'Только уведомления, без звука.'**
+  String get settingsSilentRemindersHint;
+
+  /// healthProceduresHistory
+  ///
+  /// In ru, this message translates to:
+  /// **'История процедур здоровья'**
+  String get healthProceduresHistory;
+
+  /// procedureMedicineLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Лекарство'**
+  String get procedureMedicineLabel;
+
+  /// procedureMedicineNone
+  ///
+  /// In ru, this message translates to:
+  /// **'Без лекарства'**
+  String get procedureMedicineNone;
+
+  /// procedureMedicineAdd
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить новое'**
+  String get procedureMedicineAdd;
+
+  /// procedureMedicineInvalid
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите лекарство из справочника'**
+  String get procedureMedicineInvalid;
+
+  /// procedureCompletedOnCreateLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже выполнена'**
+  String get procedureCompletedOnCreateLabel;
+
+  /// diaryFilterHealthProcedures
+  ///
+  /// In ru, this message translates to:
+  /// **'Процедуры здоровья'**
+  String get diaryFilterHealthProcedures;
+
+  /// analyticsDynamicsSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамика'**
+  String get analyticsDynamicsSection;
+
+  /// analyticsWalkChartTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Время прогулок'**
+  String get analyticsWalkChartTitle;
+
+  /// analyticsWalkChartNeedTwo
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно минимум 2 дня с прогулками, чтобы построить график'**
+  String get analyticsWalkChartNeedTwo;
+
+  /// analyticsFoodChartTitle
+  ///
+  /// In ru, this message translates to:
+  /// **'Кормление'**
+  String get analyticsFoodChartTitle;
+
+  /// analyticsFoodChartNeedTwo
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно минимум 2 дня с кормлением, чтобы построить график'**
+  String get analyticsFoodChartNeedTwo;
+
+  /// procedureScheduleOnce
+  ///
+  /// In ru, this message translates to:
+  /// **'Один раз'**
+  String get procedureScheduleOnce;
+
+  /// procedureOnceDateLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get procedureOnceDateLabel;
+
+  /// analyticsTrendSummary
+  ///
+  /// In ru, this message translates to:
+  /// **'График «{title}» ({granularity}): {count} точек, последнее {last}'**
+  String analyticsTrendSummary(
+    String title,
+    String granularity,
+    int count,
+    String last,
+  );
+
+  /// scheduleOnceSummary
+  ///
+  /// In ru, this message translates to:
+  /// **'Один раз · {times}'**
+  String scheduleOnceSummary(String times);
+
+  /// healthRecordsSection
+  ///
+  /// In ru, this message translates to:
+  /// **'Прививки и обработки'**
+  String get healthRecordsSection;
+
+  /// healthRecordsEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей о прививках и обработках пока нет'**
+  String get healthRecordsEmpty;
+
+  /// healthKindEmpty
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей нет'**
+  String get healthKindEmpty;
+
+  /// procedureHealthKindLabel
+  ///
+  /// In ru, this message translates to:
+  /// **'Подкатегория'**
+  String get procedureHealthKindLabel;
+
+  /// procedureHealthKindNone
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указано'**
+  String get procedureHealthKindNone;
 }
 
 class _AppLocalizationsDelegate

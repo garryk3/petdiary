@@ -365,6 +365,74 @@ void main() {
     },
   );
 
+  test('динамика прогулок и кормления считается по реальным дням', () async {
+    final petId = await createPet('Рекс');
+    await addEntry(
+      petId: petId,
+      kind: DiaryEntryKind.walk,
+      occurredAt: DateTime(2026, 12, 29, 8),
+      durationMinutes: 20,
+    );
+    await addEntry(
+      petId: petId,
+      kind: DiaryEntryKind.walk,
+      occurredAt: DateTime(2026, 12, 29, 19),
+      durationMinutes: 30,
+    );
+    await addEntry(
+      petId: petId,
+      kind: DiaryEntryKind.walk,
+      occurredAt: DateTime(2026, 12, 30, 9),
+      durationMinutes: 45,
+    );
+    await addEntry(
+      petId: petId,
+      kind: DiaryEntryKind.walk,
+      occurredAt: DateTime(2026, 12, 28, 9),
+      durationMinutes: 0,
+    );
+    await addEntry(
+      petId: petId,
+      kind: DiaryEntryKind.feeding,
+      occurredAt: DateTime(2026, 12, 28, 9),
+      amountGrams: 120,
+    );
+    await addEntry(
+      petId: petId,
+      kind: DiaryEntryKind.feeding,
+      occurredAt: DateTime(2026, 12, 30, 18),
+      amountGrams: 80,
+    );
+    vm.init();
+    await _waitFor(
+      () =>
+          !vm.loading.value &&
+          vm.activePetId == petId &&
+          vm.entries.value.length == 6,
+    );
+    vm.setPeriod(AnalyticsPeriod.week);
+
+    final walks = vm.walkDurationTrend;
+    expect(walks.granularity.name, 'day');
+    expect(walks.hasEnoughData, isTrue);
+    expect(
+      walks.points.map((point) => (point.bucketStart, point.value)).toList(),
+      [
+        (const LocalDate(2026, 12, 29), 50),
+        (const LocalDate(2026, 12, 30), 45),
+      ],
+    );
+    final food = vm.foodAmountTrend;
+    expect(food.hasEnoughData, isTrue);
+    expect(
+      food.points.map((point) => (point.bucketStart, point.value)).toList(),
+      [
+        (const LocalDate(2026, 12, 28), 120),
+        (const LocalDate(2026, 12, 30), 80),
+      ],
+    );
+  });
+
   test('вес берётся из профиля, если взвешиваний ещё нет', () async {
     final petId = await createPet(
       'Рекс',

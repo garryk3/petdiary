@@ -39,6 +39,8 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
   final Signal<bool?> _skipSplashPreference = signal(null);
   StreamSubscription<AppThemePreference>? _themeSubscription;
   StreamSubscription<bool>? _splashSubscription;
+  StreamSubscription<bool>? _silentRemindersSubscription;
+  bool _silentRemindersLoaded = false;
   late final SystemNotificationService _notifications = widget.locator
       .get<SystemNotificationService>();
 
@@ -55,6 +57,13 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
       (skip) => _skipSplashPreference.value = skip,
       onError: (Object _) => _skipSplashPreference.value = false,
     );
+    _silentRemindersSubscription = display.watchSilentReminders().listen((_) {
+      if (!_silentRemindersLoaded) {
+        _silentRemindersLoaded = true;
+        return;
+      }
+      unawaited(_rescheduleReminders());
+    }, onError: (Object _) {});
     unawaited(_initNotifications());
   }
 
@@ -136,6 +145,7 @@ class _PetDiaryAppState extends State<PetDiaryApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_themeSubscription?.cancel());
     unawaited(_splashSubscription?.cancel());
+    unawaited(_silentRemindersSubscription?.cancel());
     _notifications.onNotificationTapped = null;
     super.dispose();
   }
